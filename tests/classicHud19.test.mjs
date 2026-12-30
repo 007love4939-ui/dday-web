@@ -68,7 +68,9 @@ test('Classic mobile aim honors structure targeting and spells centered on the c
   const tower={kind:'tower',id:3,hp:1000,x:h.x+490,y:h.y,team:1}
   const cast=d=>skillPoint({...state,units:[tower]},h,d,1,0,1,3)
   assert.equal(cast(bolt).target,3)
-  assert.deepEqual(cast(clap),{x:h.x,y:h.y,range:0,radius:400})
+  // AHtc inherits ranks 1–3 from JDay's AbilityData. Only rank 4 overrides aare.
+  assert.deepEqual(cast(clap),{x:h.x,y:h.y,range:0,radius:250})
+  assert.deepEqual([1,2,3,4].map(r=>cast(classicSkill(state,def(h).skills[0],r)).radius),[250,300,350,400])
   assert.equal(cast(def(h).skills[1]).target,undefined)
 })
 

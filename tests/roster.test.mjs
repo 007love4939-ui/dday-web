@@ -1,3 +1,5 @@
+import {classicSkill} from '../public/classicSkill19.js'
+import {learning} from '../public/learningRules.js'
 import { forge,chains } from '../public/equipCatalog.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -41,10 +43,20 @@ test('All 78 hero entries instantiate and all active skills cast with an eligibl
     const a=structuredClone(s),b=a.units.find(u=>u.id===h.id),e=a.units.find(u=>u.id===enemy.id)
     b.x=0;b.y=-1952;e.x=150;e.y=-1952
     b.level=16;b.skillLevels=[4,4,4,3];b.mp=b.maxMp=999;b.hp-=100
-    const target=skill.kind==='heal'?b:e
+    const r=b.skillLevels[index]=learning(b,index).max
+    const d=classicSkill(a,skill,r)
+    const target=d.kind==='heal'||d.allyTarget?b:e
     const err=command(a,b.slot,{type:'cast',index,target:target.id,x:target.x,y:target.y})
+    if(d.passiveAura){
+      assert.equal(err,'Kỹ năng bị động',data.id+'/'+d.id)
+      assert.equal(b.cd[index],0)
+      continue
+    }
     assert.equal(err,undefined,data.id+'/'+skill.name+' '+err)
-    if(skill.id==='AEim'){
+    if(d.type==='manaShield'){
+      assert.ok(b.shellUntil>a.time)
+      assert.equal(b.cd[index],d.cd)
+    }else if(skill.id==='AEim'){
       assert.equal(b.cd[index],0)
       assert.ok(b.immolate)
     }else assert.ok(b.cd[index]>0,data.id+'/'+skill.id)
@@ -56,7 +68,7 @@ test('All 78 hero entries instantiate and all active skills cast with an eligibl
  console.log({total,activeSkills:count})
  assert.equal(total,312)
 })
-test('Classic gear changes stats except the portal scroll and selling restores base stats',()=>{
+test('Classic active-only items preserve stats, selling restores base stats',()=>{
  for (const d of ITEMS) {
   let s=solo(1),h=s.units.find(u=>u.slot===0)
   h.gold=h.wood=99999
@@ -69,7 +81,7 @@ test('Classic gear changes stats except the portal scroll and selling restores b
     continue
   }
   assert.equal(command(s,0,{type:'buy',item:d.id}),undefined,d.id)
-  if(d.id==='stwp')assert.deepEqual(stats(),initial,d.name)
+  if(['stwp','I000','I009'].includes(d.id))assert.deepEqual(stats(),initial,d.name)
   else assert.notDeepEqual(stats(),initial,d.name)
   assert.equal(command(s,0,{type:'sell',index:0}),undefined)
   assert.deepEqual(stats(),initial,d.name)

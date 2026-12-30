@@ -8,7 +8,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const life=u=>u.hp/Math.max(1,u.maxHp)
 const durability=u=>u.hp+(u.shield||0)
 const hitOn=(u,v)=>physicalHit({
-  damage:u.damage*classicDamageFactor(u,v,false),buff:u.buff,bonus:u.bonus,aura:u.aura,boost:u.boost
+  damage:u.damage*classicDamageFactor(u,v,false),fx25:u.fx25,buff:u.buff,bonus:u.bonus,aura:u.aura,boost:u.boost
 },v)
 const articles=new Map(classicItems.map(d=>[d.id,d]))
 

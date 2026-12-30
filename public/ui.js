@@ -46,7 +46,12 @@ export const options=(list,value)=>list.map(([v,t])=>`<option value="${esc(v)}"$
 export const cost = (gold,wood,showBoth=false) => `<span class="gold">${icon('coin')}${Math.floor(gold)}</span> ${wood||showBoth?`<span class="wood">${icon('wood')}${Math.floor(wood??0)}</span>`:''}`
 export const teamTabs = t => choices('team',teams.map((l,i)=>[i,icon(i?'moon':'sun')+l]),t)
 export const attrs = d=>`<div class="attrs">${role[d?.role]||''} · ${d?.range>250?'Đánh xa':'Cận chiến'}</div>`
-export const describe = s=>`${s.name} · ${s.toggle?'Bật/tắt · '+s.drain+' MP/s':s.cost+' MP · '+s.cd+'s'}\n${s.desc||''}`
+export const toggleLabel = s=>s.drain>0?'Bật/tắt · '+s.drain+' MP/s':'Bật/tắt'
+export const describe = s=>`${s.name} · ${s.passiveAura?'Hào quang nội tại':s.toggle?toggleLabel(s):s.cost+' MP · '+s.cd+'s'}\n${s.desc||''}`
+export const toggleActive = (state,h,d)=>!!(d.toggle&&(d.type==='manaShield'?h.shellUntil>state.time:h.immolate))
+export const selfCast = d=>!d.allyTarget&&(d.selfCast||['aura','shield','buff','summon'].includes(d.kind))
+export const allyTarget = (h,u,d)=>u.hp>0&&!u.invulnerable&&!u.judge&&u.team===h.team&&
+  (u.kind==='hero'||u.kind==='creep')&&!(d.type==='link'&&u.mechanical)
 export const heroCard = (d,state={})=>`<button class="heroCard" id="roster" title="Chọn tướng">${pic(d,'portrait')}<span><strong>${esc(d.name)}</strong>${attrs(d)}<span class="miniSkills">${d.skills.map(sk=>`<span title="${esc(describe(classicSkill(state,sk,1)))}">${pic(sk)}</span>`).join('')}</span></span><span class="choose">${icon('roster')}<span>Đổi tướng</span></span></button>`
 export const toolbar=(muted)=>iconBtn('audio24','music','Chỉnh nhạc và hiệu ứng')+iconBtn('mute',muted?'muted':'sound',muted?'Bật âm thanh':'Tắt âm thanh')+iconBtn('help','help','Hướng dẫn')+iconBtn('full','full','Toàn màn hình')
 export const manual = `<div class="manual">
@@ -70,5 +75,5 @@ export const manual = `<div class="manual">
 <dt>Space</dt><dd>Bám theo tướng. Chạm chân dung để bật lại.</dd>
 </dl>
 <h3>Chơi chung</h3>
-<p>Trên PC cùng mạng, mở CHOI_LAN_V24.cmd và bấm Tạo phòng hoặc Tham gia. Trên điện thoại, quét mã trong Mời · QR rồi bấm Tham gia. Online dùng chung địa chỉ máy chủ công khai. Đổi phe hoặc tướng nếu muốn rồi bấm Sẵn sàng. Chủ phòng có thể thêm Bot vào ô trống.</p>
+<p>Trên PC cùng mạng, mở CHOI_LAN_V25.cmd và bấm Tạo phòng hoặc Tham gia. Trên điện thoại, quét mã trong Mời · QR rồi bấm Tham gia. Online dùng chung địa chỉ máy chủ công khai. Đổi phe hoặc tướng nếu muốn rồi bấm Sẵn sàng. Chủ phòng có thể thêm Bot vào ô trống.</p>
 <p class="muted">Bản đồ DDay Judgement 19.9b của Dh-Neo và DDay Team. Bản chuyển thể dùng luật và chỉ số đã điều chỉnh.</p></div>`

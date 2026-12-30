@@ -1,3 +1,4 @@
+import {slow25,stun25} from './status25.js'
 // Classic timers and unit codes from source/map.j. See EVENTS.md for the
 // conversion of Warcraft III attacks, stat overrides and independent rules.
 import { LANES } from './world.js'
@@ -347,7 +348,7 @@ function judgeSpells(s,b,api) {
     for(const v of targets) {
       if(distance(v,b)>250**2)break
       api.damage(b,v,25)
-      if(v.hp>0)v.stun=Math.max(v.stun||0,v.kind==='hero'?2:3)
+      if(v.hp>0)stun25(s,v,'bossStomp',b,v.kind==='hero'?2:3)
     }
   } else if(!(b.chainAt>s.time)&&distance(targets[0],b)<=800**2) {
     cast(targets[0],'A044','Sét phán xét','lightning')
@@ -408,7 +409,7 @@ function pulse(s,api) {
       if(b.hp<=0)break
       if(b.judge)api.emit('shot',v,'',prev,{team:b.team,element:'lightning',source:b.id,target:v.id})
       api.damage(b,v,b.judge?300:Math.round(b.damage*1.2))
-      if(v.hp>0)v.slow=Math.max(v.slow||0,b.judge?2:1)
+      if(v.hp>0)slow25(s,v,'bossChill',b,b.judge?2:1)
       prev=v
     }
   }

@@ -35,7 +35,7 @@ async function serve(req, res) {
   if (url === '/health') {
     res.setHeader('Content-Type','application/json')
     res.setHeader('Cache-Control','no-store')
-    return finish(200, JSON.stringify({ok:true,game:'Judgement',version:'0.24.0'}))
+    return finish(200, JSON.stringify({ok:true,game:'Judgement',version:'0.25.0'}))
   }
   if (url === '/') url = '/index.html'
   if (!url.startsWith('/') || /[\\:\u0000-\u001f]/.test(url) ||

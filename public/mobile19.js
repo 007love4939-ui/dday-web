@@ -1,6 +1,7 @@
 import { physicalHit } from './heroStats19.js'
 import { HEROES } from './data.js'
 import { classicSkill } from './classicSkill19.js'
+import { allyTarget, selfCast, toggleActive } from './ui.js'
 import { attackControls } from './attackIcons19.js'
 import { BOUNDS, walkable } from './world.js'
 
@@ -109,6 +110,7 @@ const targeted=kind=>['bolt','stun','slow','heal'].includes(kind)
 const skillRange=(s,d)=>s.rules==='classic'&&Number.isFinite(d.range)?d.range:
   d.kind==='dash'||d.kind==='blink'?620:800
 function canAim(s,h,d,u){
+  if(d.allyTarget)return allyTarget(h,u,d)
   if(!(u.hp>0)||u.invulnerable||u.spawnUntil>s.time||(!d.targetsStructures&&building(u)))return false
   return d.kind==='heal'?u.team===h.team&&u.kind==='hero':validEnemy(s,h,u)
 }
@@ -116,15 +118,16 @@ function canAim(s,h,d,u){
 // Explicit targeting keeps taps on the same visible units as the preview.
 // Healing always uses allied health and ignores an offensive portrait lock.
 export function tapSkillTarget(s,h,d,lock,priority){
-  if(d.selfCast||['dash','blink','shield','buff','aura','summon','passive'].includes(d.kind))return {}
-  const range=skillRange(s,d)
+  if(d.allyTarget)return {target:h.id}
+  if(selfCast(d)||['dash','blink','passive'].includes(d.kind))return {}
+  const range=Math.min(skillRange(s,d),d.waveDistance??Infinity)
   const list=s.units.filter(u=>canAim(s,h,d,u))
   const near=list.filter(u=>distance(h,u)<=range)
   if(lock!=null&&list.some(u=>u.id===lock)&&!near.some(u=>u.id===lock))
     return {invalid:'Mục tiêu đang khóa ở ngoài tầm chiêu'}
   const u=preferredTarget(near,h,d.kind==='heal'?'percent':priority,lock)
   if(u)return {target:u.id}
-  return targeted(d.kind)?{invalid:'Không có mục tiêu trong tầm'}:{x:h.x,y:h.y}
+  return targeted(d.kind)||d.waveDistance?{invalid:'Không có mục tiêu trong tầm'}:{x:h.x,y:h.y}
 }
 
 // A short thumb drag selects by direction and distance from the hero. A long
@@ -154,12 +157,12 @@ export function skillPoint(s,h,d,dx,dy,strength,lock){
   const range=skillRange(s,d)
   const area=d.kind==='aoe'||['AHtc','AOws','A03R','A01X'].includes(d.id)
   const radius=s.rules==='classic'&&d.radius>0?d.radius:area?335:d.kind==='dash'?245:75
-  if(d.selfCast)return {x:h.x,y:h.y,range,radius}
+  if(d.selfCast&&!d.allyTarget)return {x:h.x,y:h.y,range,radius}
   const vector=Math.hypot(dx,dy)
   const r=Math.max(0,range-1)*clamp(strength,0,1)/(vector||1)
   const [l,b,right,top]=BOUNDS
   const p={x:clamp(h.x+dx*r,l,right-1),y:clamp(h.y+dy*r,b,top-1),range,radius}
-  if(targeted(d.kind)){
+  if(d.allyTarget||targeted(d.kind)){
     let best=Infinity
     for(const u of s.units){
       if(!canAim(s,h,d,u)||distance(h,u)>range)continue
@@ -490,14 +493,14 @@ export function initMobile({getState,getHero,view,issue,skill,aim,toast,modal,cl
     releaseAttack()
     aim(null)
     // Keep short taps separate from holds, including cooldown and passive skills.
-    const mana=s.freeCast||(d.toggle&&h.immolate)?0:d.cost
+    const mana=s.freeCast||toggleActive(s,h,d)?0:d.cost
     if(!h.skillLevels[index]||h.cd[index]>0||h.mp<mana||d.kind==='passive'){
       button.setPointerCapture(e.pointerId)
       drag={id:e.pointerId,button,index,simple:true,self:true,x0:e.clientX,y0:e.clientY}
       return
     }
     button.setPointerCapture(e.pointerId)
-    const self=d.selfCast||['shield','buff','summon','aura'].includes(d.kind)
+    const self=selfCast(d)
     const b=button.getBoundingClientRect()
     drag={id:e.pointerId,button,index,def:d,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,
       travel:clamp(b.width*1.55,50,99)*100/cfg.sensitivity,moved:false,self}

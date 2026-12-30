@@ -130,6 +130,12 @@ export function spellPlan(e,units=[],preview=false){
     put(d.c,from,{...caster,life:Infinity})
     return result
   }
+  // In Classic the armor and cloak belong to the chosen ally.
+  if(!preview&&e.corridorRank&&to.id!=null&&(k==='frostArmor'||e.skillId==='A03L')){
+    put(d.c,to,{...caster,owner:to.id})
+    put(d.t,to,{owner:to.id,z:52*scale})
+    return result
+  }
   if(preview||d.kind!=='aura'||!e.passiveAura)put(d.c,from,caster)
   put(d.a,p,{life:1.2})
   if(d.kind==='aura'){
@@ -150,6 +156,16 @@ export function spellPlan(e,units=[],preview=false){
     return result
   }
   if(k==='link'){
+    const anchor=e.corridorRank&&units.find(u=>u.id===to.id)
+    if(!preview&&anchor?.link25?.source===from.id){
+      for(const id of anchor.link25.ids){
+        const u=units.find(v=>v.id===id)
+        if(!u)continue
+        put(d.t,u,{owner:u.id,z:52*scale})
+        if(d.l&&id!==anchor.id)beam(anchor,u)
+      }
+      return result
+    }
     put(d.t,from,{owner:from.id,z:52*scale})
     if(preview||to.id&&to.id!==from.id){
       if(d.l)beam(from,to)

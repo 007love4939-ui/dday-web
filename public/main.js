@@ -58,7 +58,7 @@ import { createGame,step,command,DEFAULT_BOT_LEVEL,migrateGame } from './sim.js'
 import { createRenderer } from './renderer.js'
 import { sound,setMuted,voiceLine,setEffectsVolume,musicBus } from './sfx.js'
 import { soundtrack,percent } from './music24.js'
-import { $,esc,role,levels,teams,clock,keys,icon,pic,iconBtn,choices,options,cost,teamTabs,attrs,describe,heroCard,toolbar,manual } from './ui.js'
+import { $,esc,role,levels,teams,clock,keys,icon,pic,iconBtn,choices,options,cost,teamTabs,attrs,describe,heroCard,toolbar,manual,selfCast,toggleActive } from './ui.js'
 
 const lookup=(list,id)=>list.find(d=>d.id===id)
 const hero=id=>lookup(HEROES,id)
@@ -506,7 +506,7 @@ function updateHud(){
   $('skill'+i).classList.toggle('canLearn',!lvl&&info.can)
   const d=classicSkill(state,hero(h.code).skills[i],lvl||1)
   $('skill'+i).classList.toggle('dim',cd>0||!lvl||h.mp<castCost(h,d))
-  $('skill'+i).classList.toggle('on',i===pending||!!(d.toggle&&h.immolate))
+  $('skill'+i).classList.toggle('on',i===pending||toggleActive(state,h,d))
   if(spectator())$('rank'+i).textContent='◆'.repeat(lvl)
  })
  if(inventory!==JSON.stringify(h.items)){
@@ -589,13 +589,14 @@ function issue(action){
  if(action.type==='attack'||action.type==='move')voiceLine(myHero()?.code,action.type)
  if(!online){vision=null;updateHud()}
 }
-function castCost(h,d){return state.freeCast||(d.toggle&&h.immolate)?0:d.cost}
+function castCost(h,d){return state.freeCast||toggleActive(state,h,d)?0:d.cost}
 function aim(i){
  pending=i;view.target(i)
  visible('aim',i!=null)
  if(i!=null){
   const h=myHero(),s=classicSkill(state,hero(h.code).skills[i],h.skillLevels[i]||1)
-  $('aim').textContent=`${s.name} · ${castCost(h,s)} MP · Chọn mục tiêu   ×`
+  const hint=s.allyTarget?'Chọn đồng minh hoặc nhấn lại để dùng cho mình':'Chọn mục tiêu'
+  $('aim').textContent=`${s.name} · ${castCost(h,s)} MP · ${hint}   ×`
  }
 }
 function pick({x,y,target}){
@@ -611,8 +612,8 @@ function skill(index){
  if(!h.skillLevels[index]||s.kind==='passive'){aim(null);return skillHud?.show(index)}
  if(h.cd[index]>0)return toast('Hồi chiêu sau '+Math.ceil(h.cd[index])+'s')
  if(h.mp<castCost(h,s))return toast('Không đủ năng lượng.')
- if(pending===index||s.selfCast||['aura','shield','buff','summon'].includes(s.kind)){
-  issue({type:'cast',index});aim(null)
+ if(pending===index||selfCast(s)){
+  issue(s.allyTarget?{type:'cast',index,target:h.id}:{type:'cast',index});aim(null)
  }else aim(index)
 }
 function scoreboard(){

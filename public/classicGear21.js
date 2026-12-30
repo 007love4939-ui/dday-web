@@ -52,7 +52,20 @@ for(const [n,chain] of chains.entries())for(const [i,id] of chain.entries()){
     {damage:[5,7,9,12][i],pierce:1+i*2}
   ][n]
 }
-const passive={I01B:25,I018:50,I015:75,I016:100}
+// war3map.w3t iabi -> war3map.w3a. None of the seven nonhero,player
+// auras grants the carrier the extra stats from the accelerated mode.
+const revised={
+  I01B:{creepAura:25,creepArmor:4},   // A04S, A04R
+  I018:{creepAura:50,creepArmor:8},   // A04U, A04T
+  I015:{creepAura:75,creepArmor:12},  // A04W, A04V
+  I016:{creepAura:100},               // A04N
+  I019:{creepArmor:18},               // A04M
+  I01A:{creepSpeed:40,creepRate:25},  // A04Y
+  I017:{creepRegenPct:1},             // A04O Oar1 = .01, using AIgx percent regeneration
+  I000:{},I009:{}                     // AIxk, A014
+}
+Object.assign(fixed,revised)
+export const revisedGear25=id=>Object.hasOwn(revised,id)
 export function classicArticle(d,labels){
   const {id,source}=d
   // sror only overrides stock, not price. Retain the accelerated fallback
@@ -63,7 +76,9 @@ export function classicArticle(d,labels){
     Object.assign(row,{hp:0,mp:0,speed:0,armor:0,damage:0},fixed[id])
     if(id==='I02E')delete row.active
   }
-  if(passive[id])row.creepAura=passive[id]
+  if(id==='I000')row.active={...row.active,cd:50,desc:'Tăng 100% tốc đánh và 30% tốc chạy, chịu thêm 30% sát thương trong 40 giây.'}
+  if(id==='I009')row.active={...row.active,cd:90,desc:'Miễn sát thương trong 30 giây.'}
+  if(id==='wcyc')row.active={...row.active,cd:10,desc:'Hất tung địch gần nhất trong bán kính 500. Kéo dài 1,5 giây trên tướng và 5,6 giây trên lính.'}
   if(bonus[id]){
     const [str,agi,int]=bonus[id]
     row.attributes={str,agi,int}
@@ -75,9 +90,14 @@ export function classicArticle(d,labels){
   if(forge[id])row.recipe={...forge[id],source:forge[id]}
   row.tierOnly=tierOnly(id)
   const tags=Object.entries(labels).filter(([k])=>row[k]).map(([k,fn])=>fn(row[k]))
+  const conflicts=[]
+  if(row.creepAura)conflicts.push('Command Aura')
+  if(row.creepArmor)conflicts.push('Devotion Aura')
+  if(row.creepSpeed)conflicts.push('Endurance Aura')
+  if(conflicts.length)tags.push('Không cộng dồn với '+conflicts.join(' hoặc '))
   if(row.attributes)for(const [k,v] of Object.entries(row.attributes))if(v)tags.push('+'+v+' '+k.toUpperCase())
   row.desc=id==='stwp'?'Tối đa 1 cuộn trong hành trang.':tags.join(' · ').replace('bán kính 270','bán kính 250')
-  row.category=row.active?'active':row.creepAura||row.creepRegen||row.creepShield?'aura':
+  row.category=row.active?'active':conflicts.length||row.creepRegenPct?'aura':
     row.speed>=60?'speed':row.damage||row.leech||row.burn?'attack':row.mp||row.attributes?.int>=30?'mana':'defense'
   return row
 }

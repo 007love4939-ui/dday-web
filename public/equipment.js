@@ -4,7 +4,8 @@ import { rules as heroRules } from './heroData19.js'
 import { HEROES, ITEMS } from './data.js'
 import { BASES } from './world.js'
 import { newGear, forge, chains } from './equipCatalog.js'
-import { classicArticle, classicConflict, gearFamily, rateFromGear } from './classicGear21.js'
+import { classicArticle, classicConflict, gearFamily, rateFromGear, revisedGear25 } from './classicGear21.js'
+import { put25,slow25,stun25,cleanSlow25,armor25 } from './status25.js'
 import { classicAtShop } from './classicShop19.js'
 import { levelStats } from './heroStats19.js'
 
@@ -73,7 +74,9 @@ const labels = {
   frost:v=>'Làm chậm '+String(v).replace('.',',')+' giây',shock:v=>v+'% gây thêm sát thương sét và làm chậm',
   splash:v=>'Đánh lan '+v+'%',pierce:v=>'Xuyên '+v+' giáp',ward:v=>'Khiên '+v+' trong 5 giây mỗi 12 giây',
   creepAura:v=>'Lính gần tăng '+v+'% sát thương',creepRegen:v=>'Lính gần hồi '+v+' máu/giây',
-  creepShield:v=>'Lính gần nhận khiên '+v
+  creepShield:v=>'Lính gần nhận khiên '+v,
+  creepArmor:v=>'Lính gần tăng '+v+' giáp',creepSpeed:v=>'Lính gần tăng '+v+'% tốc chạy',
+  creepRate:v=>'Lính gần tăng '+v+'% tốc đánh',creepRegenPct:v=>'Lính gần hồi '+v+'% máu tối đa/giây'
 }
 function adapt(item){
   const x=stats[item.id]
@@ -139,19 +142,23 @@ function replace(h,indices,article,rules){
   const classic=rules==='classic'
   const alive=h.hp>0,beforeHp=h.hp,beforeMp=h.mp,oldMaxHp=h.maxHp,oldMaxMp=h.maxMp
   const legacy=classic&&!h.gearVersion
-  const fastest=()=>h.items.reduce((best,id)=>Math.max(best,classicItems.get(id)?.speed||0),0)
-  const oldSpeed=classic?(legacy?h.items.reduce((sum,id)=>sum+(id==='stwp'?0:items.get(id).speed),0):fastest()):0
+  // V21–24 used the accelerated carrier stats on the revised articles.
+  // Remove those once, including on a sell before the first simulation tick.
+  const old25=classic&&h.gearVersion===21
+  const priorItem=id=>legacy||(old25&&revisedGear25(id))?items.get(id):classicItems.get(id)
+  const fastest=(lookup=id=>classicItems.get(id))=>h.items.reduce((best,id)=>Math.max(best,lookup(id)?.speed||0),0)
+  const oldSpeed=classic?(legacy?h.items.reduce((sum,id)=>sum+(id==='stwp'?0:items.get(id).speed),0):fastest(priorItem)):0
   // Apply one combined stat delta, preventing free HP from intermediate clamps.
   const delta={hp:0,mp:0,damage:0,armor:0,speed:0}
   const account=(d,dir)=>{for(const k in delta)delta[k]+=dir*(d[k]||0)}
   const slot=indices.length?Math.min(...indices):h.items.length
-  if(legacy)for(const id of h.items)account(items.get(id),-1)
+  if(legacy||old25)for(const id of h.items)account(priorItem(id),-1)
   for(const i of indices.sort((a,b)=>b-a)){
     const [id]=h.items.splice(i,1)
-    if(!legacy)account(ruleItem(rules,items.get(id)),-1)
+    if(!legacy&&!old25)account(ruleItem(rules,items.get(id)),-1)
   }
-  if(article){h.items.splice(slot,0,article.id);if(!legacy)account(article,1)}
-  if(legacy)for(const id of h.items)account(classicItems.get(id),1)
+  if(article){h.items.splice(slot,0,article.id);if(!legacy&&!old25)account(article,1)}
+  if(legacy||old25)for(const id of h.items)account(classicItems.get(id),1)
   if(classic)delta.speed=fastest()-oldSpeed
   h.maxHp+=delta.hp
   h.maxMp+=delta.mp
@@ -170,7 +177,7 @@ function replace(h,indices,article,rules){
     if(part)for(const k in part)bonuses[k]=Math.max(bonuses[k]||0,part[k])
   }
   if(classic){
-    h.gearVersion=21
+    h.gearVersion=25
     if((h.gearAttributes||Object.values(attributes).some(Boolean))&&heroRows.has(h.code)){
       h.gearAttributes=attributes
       levelStats(h,heroRows.get(h.code))
@@ -201,6 +208,7 @@ function trigger(s,h,d,index,api){
   if(!x)return 'Trang bị này không có kỹ năng kích hoạt'
   if(h.hp<=0)return 'Chờ hồi sinh'
   if(h.stun>0)return 'Đang bị choáng'
+  if(s.rules==='classic'&&h.hexUntil>s.time)return 'Đang bị biến hình'
   if(h.portalAt>s.time)return 'Đang dịch chuyển'
   if(h.gearCD?.[x.effect]>0)return 'Còn '+Math.ceil(h.gearCD[x.effect])+' giây hồi'
   const allies=()=>s.units.filter(u=>u.hp>0&&u.team===h.team&&mobile(u)&&within(h,u,550))
@@ -215,7 +223,7 @@ function trigger(s,h,d,index,api){
       break
     case 'mana': if(h.mp>=h.maxMp)return 'Năng lượng đã đầy'; break
     case 'return':{
-      if(s.rules==='classic' && (h.root>0 || h.boltUntil>s.time))return 'Chưa thể dịch chuyển'
+      if(s.rules==='classic' && (h.root>0 || h.boltUntil>s.time || h.scrollLock25>s.time))return 'Chưa thể dịch chuyển'
       const [x0,y0]=BASES[h.team]
       point=api.snap(x0+(h.team?-360:360),y0)
       if(!point||within(h,point,125))return 'Đã ở gần nhà chính'
@@ -223,6 +231,7 @@ function trigger(s,h,d,index,api){
     }
     case 'cyclone':case 'nuke':
       foes=enemies(x.effect==='nuke'?480:500)
+      if(s.rules==='classic'&&x.effect==='cyclone')foes=foes.filter(u=>!protectedTarget(s,u))
       if(!foes.length)return 'Không có mục tiêu trong tầm'
       break
     case 'prayer': if(!allies().some(u=>u.hp<u.maxHp))return 'Đồng minh đã đầy máu';break
@@ -243,16 +252,27 @@ function trigger(s,h,d,index,api){
       delete h.route;delete h.goal
       break
     case 'protect':for(const u of allies())shield(s,u,180,5);break
-    case 'stone':shield(s,h,700,4);break
-    case 'roar':for(const u of allies()){u.aura=Math.max(u.aura||0,6);u.boost=Math.max(u.boost||0,.2)}break
+    case 'stone':
+      if(s.rules==='classic')h.immuneUntil=Math.max(h.immuneUntil||0,s.time+30)
+      else shield(s,h,700,4)
+      break
+    case 'roar':
+      for(const u of allies()){
+        if(s.rules==='classic')put25(s,u,'scrollRoar',h,6,{power:.2})
+        else{u.aura=Math.max(u.aura||0,6);u.boost=Math.max(u.boost||0,.2)}
+      }
+      break
     case 'prayer':for(const u of allies())if(u.hp<u.maxHp)heal(u,260);break
-    case 'haste':h.slow=0;if(!h.gearHaste)h.speed+=90;h.gearHaste=5;break
-    case 'fury':h.buff=Math.max(h.buff||0,7);h.bonus=Math.max(h.bonus||0,d.id==='I02E'?.35:.25);break
+    case 'haste':cleanSlow25(s,h);if(!h.gearHaste)h.speed+=90;h.gearHaste=5;break
+    case 'fury':
+      if(s.rules==='classic')put25(s,h,'fanaticism',h,40,{rate:1,speed:.3,taken:.3})
+      else{h.buff=Math.max(h.buff||0,7);h.bonus=Math.max(h.bonus||0,d.id==='I02E'?.35:.25)}
+      break
     case 'nuke':for(const u of foes)damage(u,350);break
     case 'cyclone':{
       const dist=u=>(u.x-h.x)**2+(u.y-h.y)**2
       const target=foes.reduce((a,b)=>dist(a)<=dist(b)?a:b)
-      target.stun=Math.max(target.stun||0,1.5)
+      stun25(s,target,'cyclone',h,s.rules==='classic'&&target.kind==='creep'?5.6:1.5)
       api.emit('skill',target,'Lốc xoáy',h,{element:'ice'})
       break
     }
@@ -304,7 +324,28 @@ export function transact(s,h,a,api){
   if(craft)api.emit('skill',h,'Ghép '+d.name,null,{element:'holy'})
 }
 
+function protectedTarget(s,u){
+  return u.invulnerable||u.judge||u.immuneUntil>s.time||u.spawnUntil>s.time||u.magicUntil>s.time||u.liftUntil>s.time
+}
+
+// JDay Units/AbilityData.slk has 900 for AIad, AIcd, AIae and 500 for AIgx.
+// Player-owned summons have an owner id. Wave units are shared by each side.
+function creepEffects25(s,h,u,b){
+  if(u.owner&&u.owner!==h.id)return
+  // Unit ids start at 1. A separate source allows the carrier's own hero
+  // aura to remain active when the item is sold, in either refresh order.
+  const source={id:-h.id}
+  if(b.creepAura)put25(s,u,'command',source,1.1,{power:b.creepAura/100})
+  if(b.creepArmor)put25(s,u,'devotion',source,1.1,{armor:b.creepArmor})
+  if(b.creepSpeed)put25(s,u,'endurance',source,1.1,{speed:b.creepSpeed/100,rate:b.creepRate/100})
+  if(b.creepRegenPct&&within(h,u,500))put25(s,u,'dragonHeart',source,1.1,{regen:b.creepRegenPct/100})
+}
 export function gearTick(s,h,dt,api){
+  if(s.rules==='classic'&&h.gearVersion===21&&h.items.some(revisedGear25)){
+    const level=h.gearLevel
+    replace(h,[],null,s.rules)
+    h.gearLevel=level
+  }
   if(s.rules==='classic'&&h.gear?.attackRate)h.attackFactor=rateFromGear(h)
   if(h.gearCD)for(const k in h.gearCD){
     const n=h.gearCD[k]-dt
@@ -344,12 +385,13 @@ export function gearTick(s,h,dt,api){
   if(b.hpRegen)h.hp=Math.min(h.maxHp,h.hp+b.hpRegen)
   if(b.ward&&s.time>=(h.gearWardAt||0)){shield(s,h,b.ward,5);h.gearWardAt=s.time+12}
   if(b.mpRegen)h.mp=Math.min(h.maxMp,h.mp+b.mpRegen)
-  if(!b.burn&&!b.creepAura&&!b.creepShield&&!b.creepRegen)return
+  if(!b.burn&&!b.creepAura&&!b.creepShield&&!b.creepRegen&&!b.creepArmor&&!b.creepSpeed&&!b.creepRegenPct)return
   for(const u of s.units){
     if(u.hp<=0||u===h||!mobile(u))continue
     if(u.team!==h.team){
       if(b.burn&&within(h,u,s.rules==='classic'?250:270))api.damage(h,u,b.burn)
-    }else if(u.kind==='creep'&&within(h,u,650)){
+    }else if(u.kind==='creep'&&within(h,u,s.rules==='classic'?900:650)){
+      if(s.rules==='classic'){creepEffects25(s,h,u,b);continue}
       if(b.creepAura){
         u.boost=Math.max(u.aura>0?u.boost||0:0,b.creepAura/100)
         u.aura=Math.max(u.aura||0,1.1)
@@ -364,14 +406,17 @@ export function gearTick(s,h,dt,api){
 export function gearHit(s,h,v,amount,api){
   const b=h.gear
   if(!b||!mobile(v)||v.hp<=0||v.spawnUntil>s.time)return amount
-  if(b.frost)v.slow=Math.max(v.slow||0,b.frost)
+  const classic=s.rules==='classic'
+  const eligible=!classic||!protectedTarget(s,v)
+  if(b.frost&&eligible)slow25(s,v,'orbFrost',h,b.frost,.4,.25)
   if(b.pierce){
-    const armor=Math.max(0,v.armor||0)
+    const armor=Math.max(0,classic?armor25(v):v.armor||0)
     amount*=(1+heroRules.DefenseArmor*armor)/(1+heroRules.DefenseArmor*Math.max(0,armor-b.pierce))
   }
-  if(b.shock&&((h.swings||0)*37+h.id*17+s.seed)%100<b.shock){
+  if(b.shock&&eligible&&((h.swings||0)*37+h.id*17+s.seed)%100<b.shock){
     amount+=75
-    v.slow=Math.max(v.slow||0,1.2)
+    // AIlp Prg1 = 5. Use one fifth of movement speed during the purge.
+    slow25(s,v,'orbLightning',h,classic?3:1.2,.8)
     api.emit('skill',v,'Sét',h,{element:'lightning'})
   }
   if(b.splash)for(const u of s.units){

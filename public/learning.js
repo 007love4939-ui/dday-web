@@ -11,7 +11,7 @@ export const attribute = {
  id:'Aamk', name:'Cộng chỉ số', icon:'assets/icons/BTNStatUp.png',
  desc:`Mỗi bậc +${attributeStep} STR, AGI và INT. Tối đa +${10*attributeStep} mỗi chỉ số.`
 }
-export const kindLabel=d=>d.toggle?'Bật/tắt':d.kind==='passive'?'Nội tại':d.kind==='aura'?'Hào quang':'Chủ động'
+export const kindLabel=d=>d.passiveAura?'Hào quang nội tại':d.toggle?'Bật/tắt':d.kind==='passive'?'Nội tại':d.kind==='aura'?'Hào quang':'Chủ động'
 export const fmt=n=>Number(n.toFixed(2)).toLocaleString('vi-VN',{maximumFractionDigits:2})
 const nextText=({rank,max})=>rank===max?'Tối đa':rank?'Bậc '+rank+' → '+(rank+1):'Chưa học → Bậc 1'
 const row=(label,values)=>'<tr><th scope="row">'+esc(label)+'</th>'+values.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>'
@@ -45,7 +45,7 @@ export function detailTable(d,h,info,state){
    if(values.every(v=>v===value))fixed.push(`<span>${esc(name)} <b>${esc(value)}</b></span>`)
    else variable.push(row(name,values))
  }
- const meta=d.kind==='passive'?'Kích hoạt tự động':fixed.join('')
+ const meta=ranks[0].kind==='passive'?'Kích hoạt tự động':fixed.join('')
  return `${meta?'<div class="lr-meta">'+meta+'</div>':''}
  <table class="lr-table"><colgroup><col>${levels.map((_,i)=>'<col class="'+(i===rank?'next':i===rank-1?'past':'')+'">').join('')}</colgroup>
  <thead><tr><th>Bậc kỹ năng</th>${levels.map((_,i)=>'<th scope="col" class="'+(i===rank?'next':i===rank-1?'past':'')+'">'+(i+1)+(i===rank-1?' ✓':'')+'</th>').join('')}</tr></thead>
@@ -144,7 +144,7 @@ export function openLearning({hero,index,getHero,getState,modal,close,issue,toas
    demo.hidden=false
    demo.innerHTML=stageMarkup()+'<button id="learnReplay">'+icon('reload')+' Phát lại</button>'
    show.innerHTML=icon('back')+'Xem chỉ số'
-   const spell=skills[current]
+   const spell=classicSkill(getState(),skills[current],learning(getHero(),current).rank||1)
    stage=preview(demo,hero.team,{silentSelection:true})
    stage.select(hero)
    stage.cast(spell)

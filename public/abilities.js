@@ -1,3 +1,6 @@
+import { put25, slow25, stun25, wake25, clear25, cleanSlow25, armor25 } from './status25.js'
+import { auraTick25 } from './classicAura25.js'
+import { castBuff25 } from './classicBuff25.js'
 // JDay 19.9b. No frame timers, object references or RNG in saved game state.
 import { spells } from './abilityData.js'
 import { classicSkill } from './classicSkill19.js'
@@ -193,7 +196,7 @@ const live=(h,u)=>u.hp>0&&!building(u)&&u.team!==h.team&&!u.invulnerable
 const resistsSpell=(s,u)=>u.invulnerable||u.judge||u.immuneUntil>s.time||u.magicUntil>s.time||u.liftUntil>s.time||u.spawnUntil>s.time
 const near=(s,h,p,r)=>s.units.filter(u=>live(h,u)&&sq(u,p)<=r*r)
 const team=(s,h,p,r)=>s.units.filter(u=>u.hp>0&&u.team===h.team&&!building(u)&&sq(u,p)<=r*r)
-const spent=(s,h,k,t)=>h[k]=(s.time+t)
+const spent=(s,h,k,t)=>h[k]=s.rules==='classic'?Math.max(h[k]||0,s.time+t):s.time+t
 const mana=(h,n)=>{if(h.kind==='hero')h.mp=clamp(h.mp+Math.round(n),0,h.maxMp)}
 const limit=(u,k,n)=>{if(u.hp>0)u[k]=Math.max(u[k]||0,n)}
 const perk=(h,type)=>{
@@ -234,32 +237,35 @@ function undo(h) {
   if(!form)return
   h.maxHp-=form.hp
   if(h.hp>0)h.hp=Math.max(1,h.hp-form.hp)
+  if(form.speed)h.speed=Math.round((h.speed-form.speed)*100)/100
   h.damage-=form.damage;h.armor=Math.round((h.armor-form.armor)*100)/100;h.range-=form.range
   delete h.form;delete h.formScale
 }
 export function clearAbilities(h){
+  clear25(h)
   undo(h)
   delete h.pendingSpells
   delete h.boltUntil
   if(h.disarmedUntil&&h.attackAt===h.disarmedUntil)h.attackAt=0
-  for(const k of ['root','windSpeed','moveSlow','attackSlow','immolate','disarmedUntil','missChance','serenityRank','reactionAt'])delete h[k]
+  for(const k of ['root','windSpeed','windUntil','moveSlow','attackSlow','immolate','disarmedUntil','missChance','serenityRank','reactionAt'])delete h[k]
   delete h.ambushDamage
   for(const k of ['magicUntil','immuneUntil','cloakUntil','shellUntil','voodooUntil','frostUntil','rageUntil',
-    'hazeUntil','weakUntil','auraArmorUntil','silenceUntil','sleepUntil','liftUntil','hasteUntil','hexUntil',
+    'absorption','hazeUntil','weakUntil','auraArmorUntil','silenceUntil','sleepUntil','liftUntil','hasteUntil','hexUntil',
     'serenityUntil','roarUntil','assaultUntil','swiftUntil','armorCutUntil','permaCloakUntil'])if(h[k])delete h[k]
 }
 function transform(s,h,d,r) {
   undo(h)
   const armored=d.type==='avatar',mech=d.type==='robot', ranged=d.type==='ranged'
   const hp=Math.round(field(d,'Hav2',r,field(d,'Eme5',r,250+125*r)))
-  const armor=field(d,'Hav1',r,mech?5+3*r:2*r)
-  const damage=field(d,'Hav3',r,16+10*r), range=ranged?Math.max(0,525-h.range):0
-  const seconds=d.classicRank&&d.levelData.base==='AHav'?d.heroDuration:Math.min(24,Math.max(9,field(d,'ahdu',r,12+3*r)))
+  const armor=d.formPeriod?0:field(d,'Hav1',r,mech?5+3*r:2*r)
+  const damage=d.formPeriod?0:field(d,'Hav3',r,16+10*r), range=ranged?Math.max(0,525-h.range):0
+  const seconds=d.classicRank&&d.heroDuration>0?d.heroDuration:Math.min(24,Math.max(9,field(d,'ahdu',r,12+3*r)))
   h.form={id:d.id,hp,armor,damage,range,mech,until:s.time+seconds}
+  if(d.formSpeed){h.form.speed=d.formSpeed;h.speed+=d.formSpeed;h.form.period=d.formPeriod}
   h.formScale=d.id==='T00W'?.75:1.25
   h.hp+=hp;h.maxHp+=hp;h.armor=Math.round((h.armor+armor)*100)/100;h.damage+=damage;h.range+=range
   if(armored)spent(s,h,'magicUntil',seconds)
-  if(!d.classicRank||d.levelData.base!=='AHav'){h.buff=seconds;h.bonus=.05*r}
+  if(!d.classicRank){h.buff=seconds;h.bonus=.05*r}
 }
 function summonPack(s,h,d,r,api,p=h,override) {
   const mirror=['mirror','clone'].includes(d.type)
@@ -349,6 +355,14 @@ function pulse(s,h,e,api) {
       api.emit?.('skill',h,'',h,{team:h.team,source:h.id,element:'lightning',skillId:e.id,rank:r,victims})
       return false
     }
+    case 'trapPull':case 'trapTick':case 'trapOrder':
+      if(!v||(v.deaths||0)!==e.deaths||resistsSpell(s,v)||v.trapUntil+1e-6<e.next)return false
+      if(e.type==='trapTick'){api.damage(h,v,n);break}
+      if(e.type==='trapPull'){
+        relocate(v,api.snap(h.x,h.y))
+        queue(s,h,e,r,v,1,0,.25,{type:'trapOrder',deaths:e.deaths})
+      }else{h.mode='attack';h.target=v.id;delete h.route;delete h.goal}
+      return false
     case 'deadfall':
       if(!v||resistsSpell(s,v)||(v.deaths||0)!==e.deaths)return false
       if(sq(h,v)>e.distance**2)pull(h,v,api,Math.sqrt(sq(h,v))-e.distance)
@@ -357,7 +371,7 @@ function pulse(s,h,e,api) {
     case 'intervention':{
       const point={x:h.x+roll(s,h)%601-300,y:h.y+roll(s,h)%601-300}
       const targets=near(s,h,point,e.radius).filter(u=>!resistsSpell(s,u))
-      for(const target of targets){api.damage(h,target,n);limit(target,'slow',e.slowTime)}
+      for(const target of targets){api.damage(h,target,n);if(!resistsSpell(s,target))slow25(s,target,e.id,h,e.slowTime,.4,.25)}
       api.emit?.('skill',point,'',h,{team:h.team,x:point.x,y:point.y,source:h.id,element:'holy',
         skillId:e.id,rank:r,pulse:true,radius:e.radius,victims:targets.slice(0,12).map(u=>u.id)})
       if(e.n%5===1)e.next+=.2
@@ -385,7 +399,7 @@ function pulse(s,h,e,api) {
         if(weak)api.heal(h,weak,35*r)
       }else if(e.type==='factory')minion('hfoo')
       else for(const u of near(s,h,v,265)){
-        if(e.type==='scout')limit(u,'slow',.7)
+        if(e.type==='scout')slow25(s,u,e.id,h,.7)
         else api.damage(h,u,25*r)
       }
       break
@@ -399,7 +413,7 @@ function pulse(s,h,e,api) {
     }
     case 'quake':case 'decay':
       for(const u of s.units)if(u.team!==h.team&&u.hp>0&&sq(u,e)<400**2){
-        if(e.type==='quake'){if(!building(u))limit(u,'slow',1.25);else api.damage(h,u,40*r)}
+        if(e.type==='quake'){if(!building(u))slow25(s,u,e.id,h,1.25);else api.damage(h,u,40*r)}
         else api.damage(h,u,Math.min(100*r,u.maxHp*(building(u)?.006:.025*r)))
       }break
     case 'omni':case 'starsphere':{
@@ -421,7 +435,7 @@ function pulse(s,h,e,api) {
       const enemies=near(s,h,around,e.radius||345)
       for(const u of enemies){
         api.damage(h,u,n)
-        if(e.type==='blizzard')limit(u,'slow',1.2)
+        if(e.type==='blizzard')slow25(s,u,e.id,h,1.2)
         if(e.type==='locust')api.heal(h,h,n*.23)
       }
       if(e.type==='intervene')for(const a of team(s,h,h,460))api.heal(h,a,n*.5)
@@ -431,7 +445,8 @@ function pulse(s,h,e,api) {
 }
 
 function breakWindWalk(h){
-  h.cloakUntil=0
+  h.cloakUntil=h.permaCloakUntil||0
+  delete h.windUntil
   h.ambushDamage=0
   delete h.windSpeed
 }
@@ -456,7 +471,7 @@ export function tickClassicMines(s,h,api){
 export function abilityTick(s,h,dt,api) {
   if(h.form?.until<=s.time)undo(h)
   if(s.rules==='classic'){
-    if(h.windSpeed!=null&&h.cloakUntil<=s.time)breakWindWalk(h)
+    if(h.windSpeed!=null&&(h.windUntil??h.cloakUntil)<=s.time)breakWindWalk(h)
     if(h.mines)tickClassicMines(s,h,api)
     if(h.immolate&&s.time>=h.immolate.next){
       const i=defs.get(h.code)?.skills.findIndex(d=>d.id==='AEim')
@@ -488,7 +503,8 @@ export function abilityTick(s,h,dt,api) {
     const r=h.skillLevels[i]
     if(!r)continue
     const d=classicSkill(s,skills[i],r)
-    if(d.kind==='aura')aura(s,h,d,r,api)
+    if(d.passiveAura)auraTick25(s,h,d,r,api)
+    else if(d.kind==='aura')aura(s,h,d,r,api)
     if(d.type==='rebirth'&&h.cd[i]<=0)h.reincarnate=s.time+1.2
     if(d.type==='sagacity'){
       if(d.manaRegen!=null){
@@ -506,7 +522,7 @@ function roll(s,h) {
   v=Math.imul(v^(v>>>16),0x45d9f3b)
   return (v^(v>>>16))>>>0
 }
-function proc(s,h,chance) {
+export function proc(s,h,chance) {
   return roll(s,h)%10000<100*chance
 }
 function procArt(api,h,v,d,text=''){
@@ -528,9 +544,9 @@ export function passiveHit(s,h,v,n,api){
     const d=classicSkill(s,def.skills[i],r)
     switch(d.type){
       case 'bash':
-        if(!building(v)&&proc(s,h,field(d,'Hbh1',r,8+4*r))){
-          limit(v,'stun',(d.classicRank&&v.kind!=='hero'?d.unitDuration:d.heroDuration)??clamp(field(d,'ahdu',r,.35*r),.2,2))
-          n+=field(d,'Hbh3',r,15*r)
+        if(!building(v)&&(!d.classicRank||!resistsSpell(s,v))&&proc(s,h,d.chance??field(d,'Hbh1',r,8+4*r))){
+          stun25(s,v,d.id,h,(d.classicRank&&v.kind!=='hero'?d.unitDuration:d.heroDuration)??clamp(field(d,'ahdu',r,.35*r),.2,2))
+          n+=d.fixedDamage??field(d,'Hbh3',r,15*r)
           procArt(api,h,v,d)
         }break
       case 'crit':case 'brawler':
@@ -558,7 +574,7 @@ export function defendHit(s,u,h,n,api) {
   const def=defs.get(h.code)
   if(!def)return n
   if(h.cloakUntil>s.time||h.immuneUntil>s.time||h.liftUntil>s.time)return 0
-  if(u.hazeUntil>s.time&&proc(s,h,u.missChance??32))return 0
+  if(s.rules!=='classic'&&u.hazeUntil>s.time&&proc(s,h,u.missChance??32))return 0
   if(h.voodooUntil>s.time&&!building(u))limit(u,'stun',.7)
   if(h.frostUntil>s.time&&u.range<=300)limit(u,'slow',1.35)
   if(h.serenityUntil>s.time&&proc(s,h,h.serenityRank?3*h.serenityRank:16))api.heal(h,h,h.serenityRank?20*h.serenityRank:.065*h.maxHp)
@@ -569,7 +585,7 @@ export function defendHit(s,u,h,n,api) {
     // Incorporate flat armor in the same curve as hurt() without changing
     // permanent stats, creating multiple stacks or requiring a save migration.
     if(d.armorBonus){
-      const armor=(h.armor||0)+(h.buff>0?3:0),k=heroRules.DefenseArmor
+      const armor=armor25(h),k=heroRules.DefenseArmor
       const multiplier=x=>x<0?2-Math.pow(1-k,-x):1/(1+x*k)
       if(d.reflect&&u.range<=300&&!building(u)){procArt(api,h,u,d);api.damage(h,u,n*d.reflect)}
       n*=multiplier(armor+d.armorBonus)/multiplier(armor)
@@ -588,7 +604,7 @@ export function defendHit(s,u,h,n,api) {
         if(!building(u)&&proc(s,h,d.chance??7+4*r)){
           if(d.procCooldown)spent(s,h,'reactionAt',d.procCooldown)
           procArt(api,h,u,d)
-          if(!d.classicRank||!resistsSpell(s,u))limit(u,'stun',d.stunTime??.45+.15*r)
+          if(!d.classicRank||!resistsSpell(s,u))stun25(s,u,d.id,h,d.stunTime??.45+.15*r)
           api.damage(h,u,d.fixedDamage??28*r)
         }break
       case 'plunder':
@@ -617,7 +633,8 @@ export function defendHit(s,u,h,n,api) {
 }
 export function incoming(s,from,v,n,magic) {
   if(v.immuneUntil>s.time||v.liftUntil>s.time||magic&&v.magicUntil>s.time)return 0
-  if(v.sleepUntil>s.time){v.stun=0;v.sleepUntil=0}
+  if(v.sleepUntil>s.time)wake25(s,v)
+  if(v.fx25?.taken)n*=1+v.fx25.taken
   if(v.rageUntil>s.time)n*=1.12
   if(!magic){
     if(from?.weakUntil>s.time)n*=1-from.weak
@@ -625,7 +642,12 @@ export function incoming(s,from,v,n,magic) {
     if(v.auraArmorUntil>s.time)n*=1-v.auraDefense
     if(v.armorCutUntil>s.time)n*=1+v.armorCut
   }
-  if(v.shellUntil>s.time&&v.mp>0){
+  if(s.rules==='classic'&&v.shellUntil>s.time){
+    const absorbed=Math.min(n,v.mp*v.absorption)
+    v.mp=Math.max(0,v.mp-absorbed/v.absorption)
+    n-=absorbed
+    if(v.mp<=0){delete v.shellUntil;delete v.absorption}
+  }else if(v.shellUntil>s.time&&v.mp>0){
     const spent=Math.min(v.mp,Math.ceil(n*.65/v.absorption))
     v.mp-=spent;n=Math.max(0,n-spent*v.absorption)
   }
@@ -636,7 +658,7 @@ export function incoming(s,from,v,n,magic) {
 function line(s,h,d,r,p,n,api,event) {
   const angle=Math.atan2(p.y-h.y,p.x-h.x),dx=Math.cos(angle),dy=Math.sin(angle)
   const cone=['fork','swarm','breath'].includes(d.type)
-  const length=d.classicRank&&cone?field(d,'Ucs3',r,880):880
+  const length=d.waveDistance??(d.classicRank&&cone?field(d,'Ucs3',r,880):880)
   const halfWidth=d.classicRank&&cone?field(d,'Ucs4',r,85+length*.45):85+length*.45
   let hits=0
   const candidates=[]
@@ -654,8 +676,8 @@ function line(s,h,d,r,p,n,api,event) {
     hits++
     if(event&&hits<=12)(event.victims??=[]).push(u.id)
     api.damage(h,u,amount)
-    if(d.type==='impale')limit(u,'stun',.7+.23*r)
-    if(d.id==='A09G')limit(u,'slow',2)
+    if(d.type==='impale')stun25(s,u,d.id,h,(u.kind==='hero'?d.heroDuration:d.unitDuration)??(.7+.23*r))
+    if(!d.classicRank&&d.id==='A09G')limit(u,'slow',2)
     if(d.burn){
       if(u.hp>0&&(!d.requiresHaze||u.hazeUntil>s.time))queue(s,h,d,r,u,d.burnTicks,d.burn,1,{type:'burn',attached:true,deaths:u.deaths||0})
     }else if(d.type==='fireline'||d.type==='breath')queue(s,h,d,r,u,u.hazeUntil>s.time?6:3,n*.16,1,{type:'burn'})
@@ -688,7 +710,7 @@ function hitBolt(s,h,t,damage,seconds,api){
   if(t.hp<=0||t.invulnerable||t.judge||t.immuneUntil>s.time||t.magicUntil>s.time||
       t.liftUntil>s.time||t.spawnUntil>s.time)return
   api.damage(h,t,damage)
-  if(t.hp>0)limit(t,'stun',seconds)
+  if(t.hp>0)stun25(s,t,'stormBolt',h,seconds)
 }
 
 export function tickClassicBolts(s,units,api){
@@ -698,7 +720,7 @@ export function tickClassicBolts(s,units,api){
   for(const shot of shots){
     const t=units.get(shot.target),h=units.get(shot.source)
     if(!h||!t||t.hp<=0||t.team===h.team||shot.deaths!==(t.deaths||0))continue
-    if(s.time+1e-7<shot.release && (h.stun>0 || h.hp<=0 || h.portalAt>s.time || h.silenceUntil>s.time)){
+    if(s.time+1e-7<shot.release && (h.stun>0 || h.hexUntil>s.time || h.hp<=0 || h.portalAt>s.time || h.silenceUntil>s.time)){
       delete h.boltUntil
       continue
     }
@@ -725,15 +747,19 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
       if(upgrade)procArt(api,h,h,upgrade)
     }
   }
+  if(d.passiveAura)return
+  if(d.classicRank&&castBuff25(s,h,d,r,t,p,api))return
   if(d.kind==='aura'){aura(s,h,d,r,api,true);return}
   if(d.kind==='summon'){
     if(k==='infernal')for(const v of near(s,h,h,390)){
       if(d.classicRank&&protectedUnit(v))continue
-      api.damage(h,v,n);limit(v,'stun',duration(v,1.1+.45*r))
+      api.damage(h,v,n);stun25(s,v,d.id,h,duration(v,1.1+.45*r))
     }
     if(k==='split')shield(s,h,145*r)
     if(k==='mirror'){
+      cleanSlow25(s,h)
       h.slow=h.stun=h.silenceUntil=h.hazeUntil=h.weakUntil=0
+      if(h.mod25){for(const m of h.mod25)if(m.values.penalty)put25(s,h,m.key,{id:m.id},.01,{penalty:0})}
       if(h.root>0)h.root=0
       delete h.moveSlow;delete h.attackSlow
       if(h.disarmedUntil&&h.disarmedUntil===h.attackAt)h.attackAt=s.time
@@ -776,20 +802,40 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
         if(k==='net')limit(u,'root',duration(u,7))
         if(k==='manaBlast')mana(u,-d.manaBurn)
         if(k==='haze'){
-          limit(u,'slow',duration(u,12))
-          limit(u,'moveSlow',d.runPenalty)
-          spent(s,u,'hazeUntil',duration(u,12))
-          u.missChance=100*d.missChance
+          slow25(s,u,d.id,h,duration(u,12),d.runPenalty,0,100*d.missChance)
         }
       }
       return
     }
-    if(k==='burn'||k==='oxidize'){
+    if(d.id==='A03L'){
+      const ally=t??h
+      ally.permaCloakUntil=s.time+30
+      ally.cloakUntil=Math.max(ally.cloakUntil||0,ally.permaCloakUntil)
+      put25(s,ally,'cloaking',h,15,{speed:d.speedBonus})
+      return
+    }
+    if(k==='terror'){
+      for(const u of near(s,h,h,rad))if(!protectedUnit(u))
+        put25(s,u,'terror',h,duration(u,15),{penalty:d.damagePenalty??.15})
+      return
+    }
+    if(k==='trap'){
+      if(protectedUnit(t))return
+      const seconds=duration(t,5)
+      t.trapUntil=s.time+seconds
+      t.scrollLock25=s.time+(d.scrollLock??3.25)
+      const attached={attached:true,deaths:t.deaths||0}
+      queue(s,h,d,r,t,1,0,d.pullDelay??2.5,{...attached,type:'trapPull'})
+      queue(s,h,d,r,t,seconds,d.damagePerSecond,1,{...attached,type:'trapTick'})
+      return
+    }
+    if(k==='chill'||k==='venom'||k==='burn'||k==='oxidize'){
       if(protectedUnit(t))return
       const seconds=duration(t,3)
       api.damage(h,t,d.missingHealth?(t.maxHp-t.hp)*d.missingHealth:n)
-      limit(t,'slow',seconds)
-      if(t.hp>0&&d.damagePerSecond)queue(s,h,d,r,t,seconds,d.damagePerSecond,1,{attached:true,deaths:t.deaths||0})
+      slow25(s,t,d.id,h,seconds,d.moveSlow,d.attackSlow)
+      if(d.damagePenalty)put25(s,t,'cripple',h,seconds,{penalty:d.damagePenalty})
+      if(t.hp>0&&d.damagePerSecond)queue(s,h,d,r,t,d.ticks??seconds,d.tickDamage??d.damagePerSecond,d.interval??1,{attached:true,deaths:t.deaths||0})
       return
     }
     if(k==='leap'){
@@ -818,9 +864,7 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
         api.damage(h,u,n)
         if(u.hp<=0)continue
         pull(h,u,api,rad)
-        limit(u,'slow',duration(u,4))
-        limit(u,'moveSlow',d.runPenalty)
-        limit(u,'attackSlow',d.attackPenalty)
+        slow25(s,u,d.id,h,duration(u,4),d.runPenalty,d.attackPenalty)
       }
       return
     }
@@ -829,16 +873,14 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
       queue(s,h,d,r,h,d.ticks,n,1,{follow:true,radius:rad})
       return
     }
-    if(d.pause)limit(h,'stun',d.pause)
-    if(d.moveSlow!=null){
+    if(d.pause)stun25(s,h,d.id,h,d.pause)
+    if(d.moveSlow!=null&&['clap','wrath','sacrifice'].includes(k)){
       for(const u of s.units){
         if(u.team===h.team||u.hp<=0||u.invulnerable||protectedUnit(u)||
             (building(u)&&!d.targetsStructures)||sq(u,h)>rad*rad)continue
         if(event&&(event.victims?.length||0)<12)(event.victims??=[]).push(u.id)
         api.damage(h,u,n)
-        limit(u,'slow',duration(u,0))
-        limit(u,'moveSlow',d.moveSlow)
-        limit(u,'attackSlow',d.attackSlow)
+        slow25(s,u,d.id,h,duration(u,0),d.moveSlow,d.attackSlow)
       }
       return
     }
@@ -849,7 +891,8 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
       return
     }
     if(d.windSpeed!=null){
-      h.cloakUntil=s.time+d.unitDuration
+      h.windUntil=s.time+d.unitDuration
+      h.cloakUntil=Math.max(h.permaCloakUntil||0,h.windUntil)
       h.ambushDamage=d.ambushDamage
       h.windSpeed=d.windSpeed
       if(d.id==='A07K')for(const u of near(s,h,h,rad))api.damage(h,u,n)
@@ -866,7 +909,7 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
     case 'rage':case 'haste':case 'fury':
       if(k==='fury'){
         relocate(h,p)
-        for(const v of near(s,h,h,255)){api.damage(h,v,n);limit(v,'stun',1)}
+        for(const v of near(s,h,h,255)){api.damage(h,v,n);stun25(s,v,d.id,h,1)}
       }
       if(k==='rage')spent(s,h,'rageUntil',5+r)
       h.buff=5+r;h.bonus=k==='haste'?.08:.13*r;break
@@ -887,7 +930,7 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
       if(k==='ambush')spent(s,h,'immuneUntil',1.8)
       for(const v of near(s,h,h,k==='ambush'?440:230)){
         api.damage(h,v,n)
-        if(k==='ambush'&&v.hp>0){pull(h,v,api,330);limit(v,'slow',2.5)}
+        if(k==='ambush'&&v.hp>0){pull(h,v,api,330);slow25(s,v,d.id,h,2.5)}
       }
       break
     case 'hammer':case 'shard':{
@@ -904,14 +947,14 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
       }else if(d.classicRank)hitBolt(s,h,t,n,seconds,api)
       else{
         api.damage(h,t,k==='shard'?n+h.level*7:n)
-        limit(t,'stun',seconds)
+        stun25(s,t,d.id,h,seconds)
       }
       break
     }
     case 'burn':case 'venom':case 'oxidize':case 'root':case 'trap':
       api.damage(h,t,n*(k==='root'?.25:.65)+(k==='oxidize'?.12*(t.maxHp-t.hp):0))
-      if(k==='root'||k==='trap')limit(t,'stun',1.5+.4*r)
-      else limit(t,'slow',2+r*.6)
+      if(k==='root'||k==='trap')stun25(s,t,d.id,h,1.5+.4*r)
+      else slow25(s,t,d.id,h,2+r*.6)
       queue(s,h,d,r,t,k==='trap'?5:3,n*.19,k==='trap'?.6:1)
       break
     case 'flame':api.damage(h,t,n+h.damage*.6);break
@@ -923,8 +966,8 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
     case 'soul':case 'coil':
       {const old=t.hp;api.damage(h,t,n);api.heal(h,h,(old-t.hp)*(k==='soul'?.8:.35))}break
     case 'chill':
-      api.damage(h,t,n);limit(t,'slow',1.5+.55*r);limit(t,'attackAt',s.time+1.2);break
-    case 'haze':limit(t,'slow',2+r);spent(s,t,'hazeUntil',4+r);break
+      api.damage(h,t,n);slow25(s,t,d.id,h,1.5+.55*r);limit(t,'attackAt',s.time+1.2);break
+    case 'haze':slow25(s,t,d.id,h,2+r);spent(s,t,'hazeUntil',4+r);break
     case 'manaBlast':case 'burnMana':
       for(const u of k==='burnMana'?[t]:near(s,h,p,rad)){
         const burn=Math.min(u.mp||0,n)
@@ -934,8 +977,8 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
     case 'cyclone':case 'sleep':case 'hex':{
       if(d.classicRank&&protectedUnit(t))break
       const time=duration(t,clamp(field(d,'ahdu',r,1+r*.5),1,4))
-      limit(t,'stun',time)
-      spent(s,t,k==='sleep'?'sleepUntil':k==='cyclone'?'liftUntil':'hexUntil',time)
+      stun25(s,t,k,h,time)
+      if(!d.classicRank)spent(s,t,k==='sleep'?'sleepUntil':k==='cyclone'?'liftUntil':'hexUntil',time)
       if(d.id==='A071'&&d.classicRank)for(const u of near(s,h,t,rad))api.damage(h,u,n)
       break
     }
@@ -943,7 +986,7 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
       for(const v of near(s,h,p,rad)){
         if(d.classicRank&&protectedUnit(v))continue
         if(k==='silence')spent(s,v,'silenceUntil',duration(v,2+r))
-        else limit(v,'stun',.7+r*.48)
+        else stun25(s,v,d.id,h,.7+r*.48)
       }break
     case 'chain':chain(s,h,d,r,p,n,api,false);break
     case 'chainHeal':chain(s,h,d,r,t,n,api,true);break
@@ -956,13 +999,13 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
           if(protectedUnit(u))continue
           const hit=u===targets[0]?n:d.splashDamage
           if(hit)api.damage(h,u,hit)
-          if(k==='frost')limit(u,'slow',duration(u,d.heroDuration))
+          if(k==='frost'||d.moveSlow!=null)slow25(s,u,d.id,h,duration(u,d.heroDuration),d.moveSlow??.4,d.attackSlow??.25)
           continue
         }
         const bonus=u===targets[0]?field(d,'Ufn1',r,n*.37):0
         api.damage(h,u,(k==='meteor'&&u!==targets[0]?.4:1)*n+bonus)
-        if(k==='frost')limit(u,'slow',2+.5*r)
-        if(k==='meteor'||k==='radial')limit(u,'stun',.6)
+        if(k==='frost')slow25(s,u,d.id,h,2+.5*r)
+        if(k==='meteor'||k==='radial')stun25(s,u,d.id,h,.6)
       }break
     }
     case 'fate':
@@ -983,8 +1026,8 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
       for(const u of victims){
         if(event&&(event.victims?.length||0)<12)(event.victims??=[]).push(u.id)
         api.damage(h,u,hit)
-        if(k==='stomp')limit(u,'stun',duration(u,clamp(field(d,'ahdu',r,.9+.35*r),.75,3.35)))
-        if(k==='clap'||k==='sacrifice'){limit(u,'slow',1.6+r*.5);limit(u,'attackAt',s.time+1.35)}
+        if(k==='stomp')stun25(s,u,d.id,h,duration(u,clamp(field(d,'ahdu',r,.9+.35*r),.75,3.35)))
+        if(k==='clap'||k==='sacrifice'){slow25(s,u,d.id,h,1.6+r*.5);limit(u,'attackAt',s.time+1.35)}
       }
       if(k==='balance')for(const a of team(s,h,h,535).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp).slice(0,3))api.heal(h,a,n*.65)}
       break
@@ -997,8 +1040,8 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
       {const damage=k==='firefield'?n*.95:k==='storm'?n*.75:k==='cluster'?n*.13:k==='rockets'?n*(.38+.055*perk(h,'engineering')):n*.55
       for(const v of near(s,h,p,rad)){
         api.damage(h,v,damage)
-        if(k==='rockets')limit(v,'stun',.65)
-        if(k==='blizzard')limit(v,'slow',2)
+        if(k==='rockets')stun25(s,v,d.id,h,.65)
+        if(k==='blizzard')slow25(s,v,d.id,h,2)
       }
       queue(s,h,d,r,p,k==='cluster'?17:k==='storm'?5:3,damage,k==='cluster'?.14:.8,{radius:rad})}
       break
@@ -1039,4 +1082,3 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
 
 // The training panel uses the same rank lookup and scaling as combat.
 export { clamp, field, perk, radius, strength, summonPack, transform }
-

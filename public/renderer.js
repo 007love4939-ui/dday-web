@@ -6,6 +6,7 @@ import { createModels } from './models.js'
 import { BOUNDS } from './world.js'
 import { HEROES } from './data.js'
 import { classicSkill } from './classicSkill19.js'
+import { allyTarget } from './ui.js'
 import { soundEvent, warmAudio, stopAudio } from './sfx.js'
 import { art as spellArt } from './spellArt.js'
 import { createSpellLayer, warmSpells, warmLevelUp, levelDuration } from './classicSpells.js'
@@ -130,12 +131,17 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     }
     return {x:intersection.x,y:-intersection.z}
   }
+  function aimedSkill(){
+    const raw=aim!=null&&me&&metadata.get(me.code)?.skills[aim]
+    return raw&&classicSkill(current,raw,me.skillLevels[aim]||1)
+  }
   function select(x,y,touch){
     const p=unproject(x,y)
+    const skill=aimedSkill()
     let best=Infinity
     for(const a of visible){
       const u=a.u
-      if(u.hp<=0||u.id===me?.id)continue
+      if(skill?.allyTarget ? !allyTarget(me,u,skill) : u.hp<=0||u.id===me?.id)continue
       const r=Math.max(touch?23:12,a.radius)
       const d=Math.hypot(a.x-x,(a.y-a.tall*.42-y)*.82)/r
       const bias=u.team===me?.team ? 0.29 : 0
@@ -381,7 +387,7 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
       if(p.x<-90||p.y<-90||p.x>w+90||p.y>h+90){
         // Global spells can land inside the camera when the caster is offscreen.
         if(e.skill==='aoe'&&e.victims?.some(id=>visible.some(a=>a.u.id===id))){
-          spells?.cast({...e},s.units,now)
+          spells?.cast({...e,corridorRank:s.rules==='classic'?e.rank||1:undefined},s.units,now)
           soundEvent(e)
         }else if(e.kind==='skill'&&e.source===me?.id)soundEvent(e)
         continue
@@ -421,7 +427,9 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
   function drawRange(p){
     if(current?.rules==='classic'&&me&&p?.skillId){
       const index=metadata.get(me.code)?.skills.findIndex(d=>d.id===p.skillId)
-      p={...p,corridorRank:me.skillLevels?.[index]||1}
+      const rank=me.skillLevels?.[index]||1
+      const d=index>=0&&classicSkill(current,metadata.get(me.code).skills[index],rank)
+      p={...p,corridorRank:rank,allyTarget:d?.allyTarget}
     }
     drawTarget22(ctx,p,me,project,now,low)
   }
@@ -455,8 +463,7 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     drawFog(ctx,s,project,w,h,w/worldW)
     if(selection)drawRange(selection)
     else if(aim!=null&&cursor&&me){
-      const raw=metadata.get(me.code)?.skills[aim]
-      const d=raw&&classicSkill(s,raw,me.skillLevels[aim]||1)
+      const d=aimedSkill()
       drawRange({...unproject(cursor.x,cursor.y),skillId:d?.id,range:d?.range||(['blink','dash'].includes(d?.kind)?620:800),radius:d?.radius||175})
     }
     const hovered=cursor?select(cursor.x,cursor.y,false).target:null

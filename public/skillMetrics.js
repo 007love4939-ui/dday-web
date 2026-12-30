@@ -72,6 +72,7 @@ function auraMetrics(d,r) {
 export function skillMetrics(d,h,r,state) {
   if(!(r>0))return []
   if(state||d.classicRank)d=classicSkill(state??{rules:'classic'},d,r)
+  if(d.metrics25)return d.metrics25
   const k=d.type
   const value=(key,fallback)=>field(d,key,r,fallback)
   const duration=(fallback,min,max)=>clamp(value('ahdu',fallback),min,max)
@@ -133,6 +134,7 @@ export function skillMetrics(d,h,r,state) {
     if(d.splash)return [['Đánh lan',pct(d.splash)],area(rad)]
     if(k==='mine')return [damage(n),['Gài sau',sec(d.armTime)],['Kích nổ',num(d.triggerRadius)],area(rad)]
     if(k==='immolate')return [['ST/giây',amount(d.damagePerSecond)],['MP/giây',num(d.drain)],area(rad)]
+    if(k==='impale')return [damage(n),['Choáng tướng',sec(d.heroDuration??d.unitDuration)],['Choáng lính',sec(d.unitDuration)],['Bề rộng','314']]
     if(k==='hammer'||k==='shard')return [damage(n),['Choáng tướng',sec(d.heroDuration)],['Choáng lính',sec(d.unitDuration)]]
     if(k==='rebirth')return [['Hồi sinh sau',sec(3)],['Chờ tái sinh',sec(d.cd)]]
     if(k==='death'&&d.fixedDamage!=null)return [damage(n)]
@@ -163,7 +165,8 @@ export function skillMetrics(d,h,r,state) {
       const copy={...h}
       transform({time:0},copy,d,r)
       const f=copy.form
-      return [['Thêm máu',amount(f.hp)],['Thêm giáp',num(f.armor)],['Thêm công',num(f.damage)],time(f.until)]
+      const seconds=d.classicRank&&d.heroDuration>0?d.heroDuration:f.until
+      return [['Thêm máu',amount(f.hp)],['Thêm giáp',num(f.armor)],['Thêm công',num(f.damage)],time(seconds)]
     }
     case 'fury':return [damage(n),stun(1),['Tăng công',pct(.13*r)],time(5+r)]
     case 'rage':return [['Tăng công',pct(.13*r)],['ST nhận','+12%'],time(5+r)]

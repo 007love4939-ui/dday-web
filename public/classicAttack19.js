@@ -1,3 +1,4 @@
+import {attackRate25} from './status25.js'
 // Primary weapons in JDay Classic. Persist pending attacks as IDs and plain
 // numbers so a saved game or host transfer can resume on the next tick.
 import { timing } from './attackTiming19.js'
@@ -8,7 +9,7 @@ const distance = (a,b) => Math.hypot(a.x-b.x, a.y-b.y)
 const clock = t => Math.round(t*1e6)/1e6
 const radians = Math.PI/180
 const turnFrame = .03 // approximate WC3 turn-rate step, independent of render FPS
-const ready = (s,u) => u.hp>0 && !(u.stun>0 || u.portalAt>s.time || u.castAt>s.time)
+const ready = (s,u) => u.hp>0 && !(u.stun>0 || u.hexUntil>s.time || u.disarmedUntil>s.time || u.portalAt>s.time || u.castAt>s.time)
 const valid = (u,v) => v && v.hp>0 && v.team!==u.team && !v.invulnerable
 
 function angleTo(u,v) {
@@ -65,8 +66,8 @@ export function classicHitDelay(s,u,v) {
   const wait = Math.max(turn,(u.attackAt||0)-s.time,(u.castAt||0)-s.time,u.stun||0)
   const scale = u.kind==='hero' ? Math.max(.2,(u.attackFactor||1)*(u.buff>0 ? .64/.87 : 1))
     : (u.cooldown||row[6])/row[6]
-  const rate = u.slow>0 ? Math.max(.1,1-(u.attackSlow||0)) : 1
-  return wait + row[0]*scale/rate + travel
+  const rate = attackRate25(u)
+  return wait + row[0]*scale*(u.form?.period??1)/rate + travel
 }
 
 export function classicAttack(s,u,v,dt,delay,roll,impact,emit) {

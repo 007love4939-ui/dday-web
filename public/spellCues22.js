@@ -22,7 +22,8 @@ export function corridor22(origin,point,type){
   const world=(f,s=0)=>({x:origin.x+f*dx-s*dy,y:origin.y+f*dy+s*dx})
   const rank=point.corridorRank,data=rank&&cones.has(type)?spells[point.skillId]:null
   const atRank=values=>values?.[Math.min(rank,values.length)-1]
-  const length=atRank(data?.Ucs3)||880,edge=atRank(data?.Ucs4)||85+length*.45
+  const length=rank&&type==='impale' ? spells[point.skillId]?.Uim1?.[rank-1]??600 : atRank(data?.Ucs3)||880
+  const edge=atRank(data?.Ucs4)||85+length*.45
   const width=f=>cones.has(type)?85+f*(edge-85)/length:157
   return {world,width,length,corners:[world(-35,-width(-35)),world(length,-width(length)),world(length,width(length)),world(-35,width(-35))]}
 }
@@ -56,7 +57,7 @@ export function drawTarget22(c,p,hero,project,time,low=false){
   const kind=typeOf(p)??p.type,shape=corridor22(hero,p,kind)
   const max=clamp(Number(p.range)||800,1,5000),radius=clamp(Number(p.radius)||75,16,2500)
   const valid=!p.invalid&&Math.hypot(p.x-hero.x,p.y-hero.y)<=max+.5
-  const color=valid?(art[p.skillId]?.kind==='heal'?'#82ffb2':'#77f5ff'):'#ff735d'
+  const color=valid?(p.allyTarget||art[p.skillId]?.kind==='heal'?'#82ffb2':'#77f5ff'):'#ff735d'
   const from=project(hero.x,hero.y),to=project(p.x,p.y)
   c.save()
   c.lineCap='round';c.lineJoin='round';c.strokeStyle='#c4efffba';c.fillStyle='#78ddff0c'
@@ -126,7 +127,8 @@ export function drawSignature22(c,e,age,project,low=false){
   const duration=shape?.57:cc?.51:move?.44:kind==='stomp'?.74:.82
   const t=(age-(cc?e.flight||0:0))/duration
   if(t<0||t>=1)return
-  const {x,y}=centered?from:e
+  const onAlly=e.corridorRank&&e.target!=null&&(kind==='frostArmor'||kind==='link')
+  const {x,y}=centered&&!onAlly?from:e
   const [tint,bright]=palette[elementOf(e)]
   const radius=clamp(e.radius||(centered?370:270),70,1500)
   const alpha=(1-t*t)*(e.classic?.7:.91)

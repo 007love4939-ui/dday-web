@@ -18,20 +18,20 @@ const startURL=local?url:url+'?mode=lan'
 const stop=async()=>{await app.close();process.exit(0)}
 process.once('SIGINT',stop)
 process.once('SIGTERM',stop)
-console.log('DDay Judgement V24   '+startURL)
+console.log('DDay Judgement V25   '+startURL)
 if(!local)for(const list of Object.values(networkInterfaces()))for(const a of list){
   if(a.family==='IPv4'&&!a.internal&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a.address))console.log('LAN   http://'+a.address+':'+port+'/')
 }
 if(check){
   try{
     const health=await (await fetch(url+'health')).json()
-    assert.equal(health.version,'0.24.0')
-    for(const p of ['','main.js','menu19.js','sim.js','abilities.js','net19.js','lan19.js','renderer.js','showcase.js','lobby19.js']){
+    assert.equal(health.version,'0.25.0')
+    for(const p of ['','main.js','menu19.js','sim.js','abilities.js','classicAura25.js','classicBuff25.js','classicControl25.js','status25.js','net19.js','lan19.js','renderer.js','showcase.js','lobby19.js']){
       const res=await fetch(url+p)
       assert.equal(res.status,200,p)
       assert.ok((await res.text()).length>500,p)
     }
-    console.log('V24 HTTP OK')
+    console.log('V25 HTTP OK')
   }finally{await app.close()}
 }else{
   console.log('Giữ cửa sổ này mở khi chơi. Nhấn Ctrl+C để dừng máy chủ.')

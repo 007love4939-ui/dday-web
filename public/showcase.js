@@ -3,7 +3,7 @@ import {HEROES} from './data.js'
 import {classicSkill} from './classicSkill19.js'
 import {damageRange,MAX_HERO_LEVEL} from './heroStats19.js'
 import {spellSound,stopAudio,voiceLine} from './sfx.js'
-import {esc,icon,keys,role,teams,pic,clock} from './ui.js'
+import {esc,icon,keys,role,teams,pic,clock,toggleLabel} from './ui.js'
 const heroes=new Map(HEROES.map(d=>[d.id,d]))
 const number=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0})
 const n=v=>number.format(Number(v)||0)
@@ -30,7 +30,7 @@ export function preview(root,team,{silentSelection=false}={}){
  let spells,project,preload,shown=false
  function playSpell(){
    if(!spell||!spells||!ready||shown)return
-   const event={id:1,kind:'skill',skillId:spell.id,team,x:Math.min(139,camera.right*.68),y:0,source:1,fromX:0,fromY:0}
+   const event={id:1,kind:'skill',skillId:spell.id,team,x:spell.passiveAura?0:Math.min(139,camera.right*.68),y:0,source:1,fromX:0,fromY:0}
    shown=spells.cast(event,[],now)
    el.dataset.spell=shown?spell.id:''
  }
@@ -109,7 +109,7 @@ export function preview(root,team,{silentSelection=false}={}){
    if(auto)yaw+=dt*.47
    const age=now-cast
    actor.rotation.y=yaw
-   actor.userData.animate(age<.47?(spell?.kind==='passive'?'attack':'spell'):'stand',now,dt)
+   actor.userData.animate(age<.47&&!spell?.passiveAura?(spell?.kind==='passive'?'attack':'spell'):'stand',now,dt)
    gl.render(scene,camera)
    face.hidden=true
    surface.style.opacity='1'
@@ -117,7 +117,7 @@ export function preview(root,team,{silentSelection=false}={}){
    playSpell()
    spells?.frame(camera,ctx,[],now,()=>0,project,w/(2*camera.right))
    if(spell&&!shown&&age<1.25&&drawEffects){
-     const self=['buff','shield','heal','aura','summon','blink'].includes(spell.kind)
+     const self=spell.passiveAura||['buff','shield','heal','aura','summon','blink'].includes(spell.kind)
      const x=self?w*.5:w*.5+Math.min(w*.31,h*.51),y=self?h*.59:h*.64
      const event={id:1,t:cast,kind:spell.kind==='heal'?'heal':'skill',team,x,y,
        element:spell.element,skillId:spell.id,skill:spell.kind,fromX:w*.50,fromY:h*.45}
@@ -247,7 +247,7 @@ export function openPicker({team,pick,taken=new Set(),modal,chooseHero,toast=off
    if(!base)return
    const s=classicSkill({rules},base,1)
    for(const b of $('sc-skills').children)b.setAttribute('aria-pressed',String(+b.dataset.scSkill===i))
-   const meta=s.toggle?'Bật/tắt · '+n(s.drain)+' MP/s':s.kind==='passive'||(!s.cd&&!s.cost)?'Nội tại':n(s.cost)+' MP · '+n(s.cd)+' giây'
+   const meta=s.passiveAura?'Hào quang nội tại':s.toggle?toggleLabel(s):s.kind==='passive'||(!s.cd&&!s.cost)?'Nội tại':n(s.cost)+' MP · '+n(s.cd)+' giây'
    $('sc-detail').innerHTML=`<div><b>${esc(s.name)}</b><small>${meta}</small></div><p>${esc(s.desc)}</p>`
    if(animate)stage.cast(s)
  }

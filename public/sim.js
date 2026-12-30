@@ -1,3 +1,5 @@
+import { tick25,clear25,slow25,stun25,attackRate25,attackDamage25,armor25 } from './status25.js'
+import { auraOnAttack25,auraPulse25 } from './classicAura25.js'
 // JDay 19.9b battlefield. All state that affects the next tick survives JSON.
 // No client clocks, DOM, network, or per-frame renderer state are used here.
 import { HEROES, ITEMS } from './data.js'
@@ -10,7 +12,7 @@ import { findPath } from './nav.js'
 import { steerClassic } from './classicMove19.js'
 import { workerTurn } from './classicRepair19.js'
 
-import { prepareHeroes,initStats,levelStats,afterSpell,abilityTick,passiveHit,defendHit,incoming,clearAbilities,tickClassicMines,tickClassicBolts } from './abilities.js'
+import { prepareHeroes,initStats,levelStats,afterSpell,abilityTick,proc,passiveHit,defendHit,incoming,clearAbilities,tickClassicMines,tickClassicBolts } from './abilities.js'
 import { prepareItems,transact,gearTick,gearHit,ruleItem } from './equipment.js'
 import { initEvents,eventTick,eventDeath,classicDamageFactor } from './events19.js'
 import { classicKill, CLASSIC_START } from './classicEconomy19.js'
@@ -342,6 +344,7 @@ function die(s, u, killer) {
   const isHero = u.kind === 'hero', tower = u.kind === 'tower'
   const owner = killer.kind === 'hero' ? killer : killer.owner ? byId(s, killer.owner) : null
   if(isHero)clearAbilities(u)
+  else clear25(u)
   if (isHero && u.reincarnate > s.time) {
     const index=heroes.get(u.code).skills.findIndex(d=>d.id==='AOre')
     if(index>=0)u.cd[index]=s.rules==='classic'?classicSkill(s,heroes.get(u.code).skills[index],u.skillLevels[index]).cd:75
@@ -413,7 +416,7 @@ function hurt(s, from, u, amount, magic = false) {
     resetAim(u)
     emit(s,'msg',u,'Dịch chuyển bị ngắt')
   }
-  const armor = magic ? (classic?0:u.armor*.3) : u.armor + (u.buff>0 ? 3 : 0)
+  const armor = magic ? (classic?0:u.armor*.3) : armor25(u)
   const mitigation = classic && armor<0 ? 2-Math.pow(1-heroRules.DefenseArmor,-armor)
     : 1/(1+Math.max(0,armor)*heroRules.DefenseArmor)
   let dmg = Math.max(1,Math.round(amount*mitigation))
@@ -432,6 +435,25 @@ function hurt(s, from, u, amount, magic = false) {
     u.shield -= blocked
     dmg -= blocked
   }
+  // Divide the post-mitigation damage once. A linked recipient does not
+  // reflect, re-link or apply a second armor multiplier to the same hit.
+  const link=u.link25
+  if(link&&link.until>s.time&&dmg>0){
+    const peers=s.units.filter(p=>p!==u&&p.team===u.team&&p.hp>0&&link.ids.includes(p.id)&&
+      p.link25?.source===link.source&&p.link25.until===link.until&&p.link25.ids.includes(u.id)&&
+      !(p.invulnerable||p.spawnUntil>s.time||p.immuneUntil>s.time||p.liftUntil>s.time))
+    if(peers.length){
+      const shared=Math.floor(dmg*link.fraction)
+      dmg-=shared
+      for(const [i,p] of peers.entries()){
+        const part=Math.floor(shared/peers.length)+(i<shared%peers.length?1:0)
+        if(part)applyLoss(s,from,p,part,magic)
+      }
+    }
+  }
+  applyLoss(s,from,u,dmg,magic)
+}
+function applyLoss(s,from,u,dmg,magic){
   const credit=from.kind==='hero'?from:from.owner?byId(s,from.owner):null
   if(credit?.kind==='hero')credit.damageDone+=Math.min(u.hp,dmg)
   u.hp = Math.max(0, u.hp - dmg)
@@ -449,6 +471,7 @@ function cast(s,h,a) {
   const rank = h.skillLevels[i]
   if (!rank) return 'Chưa học kỹ năng'
   const d=classicSkill(s,heroes.get(h.code).skills[i],rank), kind=d.kind
+  if(h.hexUntil>s.time)return 'Đang bị hóa thú'
   if(h.silenceUntil>s.time)return 'Đang bị câm lặng'
   if (kind === 'passive') return 'Kỹ năng bị động'
   if (h.stun > 0) return 'Đang bị choáng'
@@ -457,16 +480,17 @@ function cast(s,h,a) {
   if (h.mp < manaCost) return 'Thiếu năng lượng'
   const hasPoint = a.x !== undefined || a.y !== undefined
   if (hasPoint && !valid(a)) return 'Vị trí không hợp lệ'
-  const self = d.selfCast || ['shield','buff','aura','summon'].includes(kind)
-  const lock = ['bolt','slow','stun','heal'].includes(kind)
+  const self = !d.allyTarget && (d.selfCast || ['shield','buff','aura','summon'].includes(kind))
+  const lock = d.allyTarget || ['bolt','slow','stun','heal'].includes(kind)
   const jump = kind === 'dash' || kind === 'blink'
   if(h.root>0&&(jump||d.type==='portal'))return 'Đang bị trói chân'
   const range=s.rules==='classic'&&Number.isFinite(d.range)?d.range:jump?620:800
   let target = self || a.target == null ? null : byId(s, a.target)
+  if(d.allyTarget&&!hasPoint&&a.target==null)target=h
   const heal = kind === 'heal'
   const legal = u => !!u && u.hp > 0 && (d.targetsStructures||!structure(u)) &&
     (s.rules!=='classic'||!u.invulnerable) &&
-    (heal ? u.team === h.team && u.kind === 'hero' : u.team !== h.team && !hidden(s,u) && seenBy(s,h.team,u))
+    (d.allyTarget ? u.team===h.team&&!u.judge&&(d.id!=='A064'||!u.mechanical) : heal ? u.team === h.team && u.kind === 'hero' : u.team !== h.team && !hidden(s,u) && seenBy(s,h.team,u))
   if (a.target != null && !target && !self) return 'Mục tiêu không tồn tại'
   if(target&&target.team!==h.team&&!seenBy(s,h.team,target))return 'Ngoài tầm nhìn'
   if (lock && target && !legal(target)) return 'Sai mục tiêu'
@@ -548,7 +572,7 @@ function walk(s,u, dest, dt) {
     if(!turnClassic(u,next,dt))return false
   }else face(u,next)
   const d = Math.sqrt(dist2(u,next))
-  const adjusted=u.speed*(u.slow>0 ? 1-(u.moveSlow??.45) : 1)*(u.buff>0 ? 1.17 : 1)*(1+(u.windSpeed||0))
+  const adjusted=(u.hexUntil>s.time?100:u.speed)*Math.max(.01,1+(u.fx25?.speed||0))*(u.slow>0 ? 1-(u.moveSlow??.45) : 1)*(u.buff>0 ? 1.17 : 1)*(1+(u.windSpeed||0))
   const length = Math.min(adjusted,u.kind==='hero'?heroRules.MaxUnitSpeed:550)*dt
   if (d<=length) {
     u.x = next.x
@@ -593,7 +617,7 @@ function attack(s,u,v,dt) {
   const delay=u.kind==='hero' ? heroes.get(u.code).cooldown*Math.max(.2,u.attackFactor*(u.buff>0 ? .64/.87 : 1))
     : u.cooldown??(structure(u) ? .98 : 1.19)
   if(s.rules==='classic'){
-    const period=u.slow>0?delay/Math.max(.1,1-(u.attackSlow||0)):delay
+    const period=delay*(u.form?.period??1)/attackRate25(u)
     return classicAttack(s,u,v,dt,period,attackRoll,impact,emit)
   }
   face(u,v)
@@ -606,6 +630,11 @@ function attack(s,u,v,dt) {
   impact(s,u,v,amount)
 }
 function impact(s,u,v,amount) {
+  if(s.rules==='classic'){
+    if(v.hp<=0||v.invulnerable||v.immuneUntil>s.time||v.liftUntil>s.time||v.spawnUntil>s.time)return
+    if(u.hazeUntil>s.time&&proc(s,u,u.missChance??32))return
+    amount=attackDamage25(u,amount)
+  }
   if (u.kind==='hero' && u.hp>0) {
     amount=passiveHit(s,u,v,amount,apiFor(s))
     amount=gearHit(s,u,v,amount,apiFor(s))
@@ -619,7 +648,18 @@ function impact(s,u,v,amount) {
   if(v.kind==='hero')amount=defendHit(s,u,v,amount,apiFor(s))
   if(amount<=0)return
   const hp=v.hp
+  const {frost,voodoo,reflect}=v.fx25||{}
   hurt(s,u,v,amount)
+  if(s.rules==='classic'&&hp>v.hp&&!structure(u)&&!structure(v)&&u.hp>0){
+    const dealt=hp-v.hp
+    if(u.range<=300&&u.fx25?.leech)apiFor(s).heal(u,u,dealt*u.fx25.leech)
+    if(v.hp>0)auraOnAttack25(s,u,v,apiFor(s),proc)
+    if(u.range<=300&&reflect)hurt(s,v,u,dealt*reflect,true)
+    if(u.hp>0&&!(u.magicUntil>s.time||u.immuneUntil>s.time||u.liftUntil>s.time||u.judge)){
+      if(frost&&u.range<=300)slow25(s,u,'frostArmor',v,frost,.4,.25)
+      if(voodoo){hurt(s,v,u,1,true);stun25(s,u,'voodoo',v,voodoo)}
+    }
+  }
   if (u.hp>0 && u.aura>0 && u.auraId==='AUav' && !structure(v)) u.hp=Math.min(u.maxHp,u.hp+Math.floor((hp-v.hp)*0.25))
   if (v.aura>0 && v.auraId==='AEah' && !structure(u) && u.range<300 && v.hp>0)
     hurt(s,v,u,(hp-v.hp)*0.2,true)
@@ -629,6 +669,11 @@ function act(s,u,dt,units) {
   if (u.stun>0) {if(u.windup)cancelAttack(u);u.anim='stand';return}
   if (u.animUntil<=s.time || !u.animUntil) u.anim='stand'
   if (u.mode==='stop' || u.portalAt) return
+  if(u.hexUntil>s.time){
+    if(u.windup)cancelAttack(u)
+    if(u.mode==='move'&&walk(s,u,u.goal,dt))resetAim(u)
+    return
+  }
   if (u.worker && s.rules==='classic')return workerTurn(s,u,dt,units,walk)
   if (u.mode==='move') {
     if (walk(s,u,u.goal,dt)) resetAim(u)
@@ -700,7 +745,7 @@ function updateHero(s,h,dt,income) {
     if(s.rules!=='classic')reward(s,h,s.rules==='fast'?7:3)
   }
   if(h.portalAt){
-    if(h.stun>0 || h.root>0)resetAim(h)
+    if(h.stun>0 || h.root>0 || h.hexUntil>s.time)resetAim(h)
     else if(s.time+1e-7>=h.portalAt){
       Object.assign(h,h.portalGoal)
       resetAim(h)
@@ -723,15 +768,21 @@ function tick(s,dt) {
   for(let i=0;i<s.units.length;i++) {
     const u=s.units[first && i<countAtStart ? countAtStart-i-1 : i]
     units.set(u.id,u)
+    const controlled=!!u.control25
+    if(s.rules==='classic')tick25(s,u)
     if (u.kind==='hero') updateHero(s,u,dt,income)
     if (!structure(u)||s.rules==='classic') {
       cool(u,'root',dt)
-      cool(u,'stun',dt)
-      cool(u,'slow',dt)
+      if(!controlled&&!u.control25){cool(u,'stun',dt);cool(u,'slow',dt)}
       if(!u.slow && (u.moveSlow!=null||u.attackSlow!=null)){delete u.moveSlow;delete u.attackSlow}
       cool(u,'aura',dt)
       cool(u,'buff',dt)
     }
+  }
+  if(s.rules==='classic')for(const u of s.units){
+    if(u.hp<=0||!u.fx25)continue
+    if(u.fx25.plague||u.fx25.brilliance||u.fx25.unholy)auraPulse25(s,u,apiFor(s))
+    if(income&&u.fx25?.regen&&u.hp>0)u.hp=Math.min(u.maxHp,round(u.hp+u.maxHp*u.fx25.regen))
   }
   if (income) s.nextIncome++
   for (let t=0;t<2;t++) if (s.orders[t]?.until<=s.time) s.orders[t]=null
@@ -746,4 +797,3 @@ function tick(s,dt) {
   }
   if(s.bolts?.length)tickClassicBolts(s,units,apiFor(s))
 }
-

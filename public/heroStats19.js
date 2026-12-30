@@ -1,3 +1,4 @@
+import {armor25,attackDamage25} from './status25.js'
 // One set of base stats for the roster, simulation, skill book and saved games.
 import { attributes } from './abilityData.js'
 import { combat, rules } from './heroData19.js'
@@ -60,9 +61,9 @@ export function levelStats(h,d) {
 
 // Mean ordinary hit for choosing a creep. Excludes random and triggered effects.
 export function physicalHit(h,u){
-  const amount=h.damage*(h.buff>0?1+h.bonus:1)*(h.aura>0?1+h.boost:1)
-  const armor=Math.max(0,(u.armor||0)+(u.buff>0?3:0))
-  return Math.max(1,Math.round(amount/(1+armor*rules.DefenseArmor)))
+  const amount=attackDamage25(h,h.damage)*(h.buff>0?1+h.bonus:1)*(h.aura>0?1+h.boost:1)
+  const armor=armor25(u)
+  return Math.max(1,Math.round(amount*(armor<0?2-(1-rules.DefenseArmor)**(-armor):1/(1+armor*rules.DefenseArmor))))
 }
 
 export function damageRange(d,mean=d.damage) {

@@ -539,7 +539,8 @@ function cast(s,h,def,issue,ctx,focus,retreat,plan) {
     const a=classicSkill(s,def.skills[i],h.skillLevels[i]), kind=a.kind, ult=i===3
     if(h.mp<a.cost || kind==='passive')continue
     if(classic){
-      if(a.toggle && h.immolate){
+      if(a.type==='manaShield' && a.toggle && (h.shellUntil>s.time || h.mp<=0))continue
+      if(a.type==='immolate' && a.toggle && h.immolate){
         if(retreat || h.mp<h.maxMp*.12 || !ctx.enemies.some(u=>!building(u) && !u.judge &&
           !u.invulnerable && dist2(h,u)<(a.radius+130)**2))offer(32,i,h)
         continue
@@ -550,12 +551,25 @@ function cast(s,h,def,issue,ctx,focus,retreat,plan) {
         if(h.resting && !(h.root>0) && dist2(h,home)>1050**2)offer(186,i,h,false,'escape')
         continue
       }
-      if(a.type==='cloak'){
+      if(a.type==='cloak' && !a.allyTarget){
         if(retreat && (danger || ctx.pressure>0))offer(146,i,h,false,'escape')
         else if(hostile && !retreat && dist2(h,foe)<(h.range+230)**2)offer(62,i,h)
         continue
       }
       if((kind==='blink'||kind==='dash') && h.root>0)continue
+      if(a.allyTarget){
+        for(const v of ctx.allies){
+          if(v.kind!=='hero'||v.invulnerable||dist2(h,v)>a.range**2)continue
+          const threatened=ctx.enemies.some(u=>u.target===v.id)
+          if(!threatened && !(v===h&&(danger||hostile||fighting&&hp<.68)))continue
+          if(a.type==='frostArmor' && v.fx25?.frost || a.type==='cloak' && v.cloakUntil>s.time)continue
+          if(a.type==='link' && (v.link25?.until>s.time || v.mechanical ||
+            !ctx.allies.some(u=>u!==v&&!building(u)&&!u.invulnerable&&!u.mechanical&&!u.judge&&dist2(v,u)<=a.radius**2)))continue
+          const score=retreat&&v===h?134:46+(1-life(v))*54+(threatened?24:0)
+          offer(score,i,v,true,v===h?'spell':'save')
+        }
+        continue
+      }
       if(!retreat && !hostile && foe && !foe.boss && !ctx.defend && !ctx.push &&
           (kind==='stun'||kind==='slow') && (!a.power || h.mp-a.cost<h.maxMp*.35))continue
       if(a.pause && (hp<.65 || ctx.outnumbered || ctx.inside || !hostile && !foe?.boss && !ctx.siege))continue
@@ -633,14 +647,15 @@ function cast(s,h,def,issue,ctx,focus,retreat,plan) {
           break
         }
         for(const v of ctx.enemies){
-          if(building(v) || v.invulnerable || dist2(h,v)>(classic?a.range:780)**2)continue
+          const reach=classic?Math.min(a.range,a.waveDistance??a.range):780
+          if(building(v) || v.invulnerable || dist2(h,v)>reach**2)continue
           if(classic && ((v.judge && !canFightJudge(h,v,ctx)) || ctx.leaveForCarry?.has(v.id)))continue
           if(ctx.farm && !hostile && v.kind==='hero')continue
           const precision=classic && tier>=3
           if(precision && hostile && !covers(a,h,v,foe))continue
           let n=0, heroesHit=0
           for(const u of ctx.enemies)if(!building(u) && !u.invulnerable &&
-              (precision?covers(a,h,v,u):dist2(v,u)<325**2)){
+              (precision||a.waveDistance?covers(a,h,v,u):dist2(v,u)<325**2)){
             if(ctx.farm && !hostile && u.kind==='hero')continue
             n++;if(u.kind==='hero')heroesHit++
           }

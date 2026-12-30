@@ -37,8 +37,9 @@ export function burstDamage(s,h,u,a,rank){
     case 'oxidize': damage=n*.65+.12*(u.maxHp-u.hp);break
     case 'frost': case 'nova': case 'radial': case 'chain': case 'fork': damage=n*.8;break
   }
-  const hit=damage*classicDamageFactor(h,u,true)
-  return Math.max(0,Math.round(hit-(u.shellUntil>s.time?Math.min(hit*.65,(u.mp||0)*(u.absorption||1)):0)))
+  const hit=damage*classicDamageFactor(h,u,true)*(1+(u.fx25?.taken||0))
+  const shieldLimit=s.rules==='classic'?hit:hit*.65
+  return Math.max(0,Math.round(hit-(u.shellUntil>s.time?Math.min(shieldLimit,(u.mp||0)*(u.absorption||1)):0)))
 }
 
 export function forecast(s,h,def,u,d){
@@ -52,7 +53,7 @@ export function forecast(s,h,def,u,d){
       const rank=h.skillLevels[i]
       if(!rank || h.cd[i]>0)continue
       const a=classicSkill(s,def.skills[i],rank)
-      if(a.cost>h.mp || d>(a.selfCast?a.radius:a.range) || a.kind==='dash' && h.root>0)continue
+      if(a.cost>h.mp || d>(a.selfCast?a.radius:a.range) || (a.waveDistance!=null && d>a.waveDistance) || a.kind==='dash' && h.root>0)continue
       const damage=burstDamage(s,h,u,a,rank)
       if(!damage)continue
       best=Math.max(best,damage+hit)
@@ -101,7 +102,7 @@ export function covers(a,h,aim,u){
   if(!lines.has(a.type))return distance(aim,u)<=(a.radius||325)
   const dx=aim.x-h.x,dy=aim.y-h.y,len=Math.hypot(dx,dy)||1
   const x=u.x-h.x,y=u.y-h.y,along=(x*dx+y*dy)/len
-  return along>=-35 && along<=880 && Math.abs(x*dy-y*dx)/len<=(cones.has(a.type)?85+along*.45:157)
+  return along>=-35 && along<=(a.waveDistance??880) && Math.abs(x*dy-y*dx)/len<=(cones.has(a.type)?85+along*.45:157)
 }
 
 // A small, deterministic siege budget. Estimate the exposure while walking

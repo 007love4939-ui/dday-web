@@ -1,6 +1,9 @@
+import { auraData25 } from './classicAura25.js'
+import { applyBuffRank25 } from './classicBuff25.js'
+import { applyControlRank25 } from './classicControl25.js'
 // war3map.w3a contains sparse overrides. A hole is an inherited value, not
-// a zero or a copy of the previous rank. Use JDay's own tooltips for the
-// missing ranks they describe, and retain V19 values for unresolved fields.
+// a zero or a copy of the previous rank. Classic adapters use the embedded
+// AbilityData.slk and JASS where available, then tooltips or older defaults.
 import { spells } from './abilityData.js'
 import { applyClassicRank20 } from './classicSkill20.js'
 
@@ -112,10 +115,10 @@ export function classicSkill(s,d,rank) {
       break
     case 'cloak':
       if(data.base==='AOwk'){
-        // Use the other map variants' descriptions where AOwk only has
-        // references to parent SLK fields. These missing values are estimates.
-        skill.windSpeed=field('Owk2',[.1,.4,.5,.7][r-1])
-        skill.ambushDamage=field('Owk3',[50,75,100,125][r-1])
+        // Inherited values from Units/AbilityData.slk in the supplied map.
+        skill.unitDuration??=[20,40,60,60][r-1]
+        skill.windSpeed=field('Owk2',[.1,.4,.7,.7][r-1])
+        skill.ambushDamage=field('Owk3',[50,75,100,100][r-1])
         skill.desc='Ẩn thân và tăng tốc chạy. Tấn công hoặc dùng kỹ năng sẽ hiện hình.'
         if(skill.ambushDamage)skill.desc+=' Đòn đánh phá ẩn thân gây thêm sát thương.'
         if(d.id==='A07K'){
@@ -157,6 +160,29 @@ export function classicSkill(s,d,rank) {
       break
   }
   applyClassicRank20(skill,r,field)
+  applyBuffRank25(skill,r)
+  applyControlRank25(skill,r)
+  if(['avatar','robot','morph','ranged'].includes(skill.type)&&!skill.heroDuration)
+    skill.heroDuration=data.base==='TSBM'?[25,35,35,35][r-1]:60
+  if(d.id==='T00Q'){
+    // H00B -> H00N retains the same armor, attack dice and range.
+    skill.formSpeed=300
+    skill.formPeriod=1.3/2
+    skill.desc='Biến hình, tăng máu tối đa và tốc chạy, rút ngắn chu kỳ đánh và miễn phép. Tốc chạy tối đa là 470.'
+    skill.metrics25=[['Thêm máu','+'+field('Eme5',100*r)],['Tốc chạy cơ bản','600'],['Chu kỳ đánh gốc','1,3 s'],['Thời gian',skill.heroDuration+' s']]
+  }
+  if(d.id==='A03L'){
+    skill.allyTarget=true
+    skill.range=field('aran',600)
+    skill.heroDuration=skill.unitDuration=15
+    skill.speedBonus=field('Blo2',[.3,.5,.7,.8][r-1])
+    skill.desc='Ẩn thân cho một đồng minh. Tấn công vẫn giữ ẩn thân. Khi hết tăng tốc, tiếp tục ẩn thêm 15 giây.'
+    skill.metrics25=[['Tốc chạy','+'+Math.round(skill.speedBonus*100)+'%'],['Tăng tốc','15 s'],['Ẩn thân','30 s']]
+  }
+  if(d.kind==='aura'){
+    const view=auraData25(skill,r)
+    if(view)Object.assign(skill,{passiveAura:true,kind:'passive',cd:0,cost:0,range:0,radius:view.radius,desc:view.desc,metrics25:view.metrics})
+  }
   if(skill.fixedDamage!=null)skill.power=skill.fixedDamage
   rows[r]=Object.freeze(skill)
   originals.set(skill,d)

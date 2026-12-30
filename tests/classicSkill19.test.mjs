@@ -71,16 +71,24 @@ test('Ensnare locks movement alone, permits attacks and spells, and expires clea
 })
 
 test('Every active Classic rank casts with its advertised cost and cooldown, then remains finite',()=>{
-  let count=0
+  let count=0,auras=0
   for(const hero of HEROES){
     const {s}=hero.team?duel(hero.id):duel('Otcc',hero.id)
     for(const [i,d] of hero.skills.entries()){
       if(d.kind==='passive')continue
       for(let r=1;r<=learning(s.units[hero.team],i).max;r++){
         const branch=structuredClone(s)
-        const h=branch.units[hero.team],v=branch.units[1-hero.team],target=d.kind==='heal'?h:v
+        const h=branch.units[hero.team],v=branch.units[1-hero.team]
+        let target=d.kind==='heal'?h:v
         const skill=classicSkill(branch,d,r),msg=hero.id+' '+d.id+' '+r
         h.skillLevels[i]=r
+        if(skill.passiveAura){
+          assert.equal(command(branch,h.slot,{type:'cast',index:i}),'Kỹ năng bị động',msg)
+          assert.equal(skill.cost+skill.cd,0,msg)
+          auras++
+          continue
+        }
+        if(skill.allyTarget)target=h
         h.mp=h.maxMp=10000
         v.x=60
         assert.equal(command(branch,h.slot,{type:'cast',index:i,target:target.id,x:target.x,y:target.y}),undefined,msg)
@@ -95,7 +103,8 @@ test('Every active Classic rank casts with its advertised cost and cooldown, the
       }
     }
   }
-  assert.equal(count,977)
+  assert.ok(auras>0)
+  assert.equal(count+auras,977)
 })
 
 test('Storm Bolt uses map damage and separate target durations, without stat scaling',()=>{
