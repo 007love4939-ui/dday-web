@@ -81,6 +81,15 @@ let socket=null,session=null,code='',pass='',rooms=[],addresses=[],connected=fal
 const serverDefault=/JudgementAndroid/.test(navigator.userAgent)||location.hostname==='judgement.invalid'||!location.host?'':location.origin
 let endpoint=serverDefault
 let lanHomeURL=serverDefault
+function onlineServer(){
+ const savedURL=saved('onlineURL','')
+ // Only this static deployment needs a separate WebSocket server.
+ if(location.origin==='https://dday-web.007love4939.workers.dev'&&
+    (!savedURL||savedURL===location.origin||savedURL===location.origin+'/')){
+  return 'https://dday-web.onrender.com'
+ }
+ return savedURL||serverDefault
+}
 const listRequest=()=>mode==='lan'?{type:'list',lan:true}:{type:'list'}
 const lanMenu=lanBrowser({modal,close,toast,enter(row,password){
  if(!opts.name.trim())return toast('Nhập tên người chơi.')
@@ -711,7 +720,7 @@ document.addEventListener('click',e=>{
   if(mode!==d.mode){
    if(session)return toast('Đang kết nối lại phòng…')
    disconnect();mode=d.mode
-   endpoint=mode==='lan'&&serverDefault?serverDefault:saved(mode+'URL',serverDefault)
+   endpoint=mode==='online'?onlineServer():serverDefault||saved('lanURL','')
    if(mode==='lan')lanHomeURL=endpoint
    pass=code=''
    home()
