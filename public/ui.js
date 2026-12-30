@@ -63,7 +63,8 @@ export const manual = `<div class="manual">
 <dt>Học nhanh</dt><dd>Chạm dấu ＋ vàng ở góc chiêu để dùng 1 điểm. Dấu ＋ cạnh chân dung tăng cả ba chỉ số. Chấm vàng là bậc đã học.</dd>
 <dt>Xem kỹ năng</dt><dd>Rê chuột, giữ 0,4 giây hoặc chạm chiêu chưa học để xem thông tin. Thả sau khi xem sẽ không tung chiêu. Nhấn K hoặc chạm hình quyển sách để xem mọi bậc và thử hiệu ứng. Shift + Q/W/E/R mở đúng chiêu trong sách.</dd>
 <dt>Q W E R</dt><dd>Chọn chiêu rồi chạm mục tiêu. Bấm chiêu lần hai để tự chọn mục tiêu. Chạm vào chiêu chưa học để xem thông tin.</dd>
-<dt>F · X · H</dt><dd>Tự đánh · Dừng · Về nhà. Di chuyển sẽ hủy tự đánh.</dd>
+<dt>F · X</dt><dd>Tự đánh · Dừng. Di chuyển sẽ hủy tự đánh.</dd>
+<dt>Về căn cứ</dt><dd>Đi bộ, dùng Cuộn dịch chuyển trong túi hoặc dùng kỹ năng riêng của tướng. Ở chế độ Cổ điển, cuộn giá 400 vàng và cần 1 giây để niệm.</dd>
 <dt>B · Tab · Esc</dt><dd>Cửa hàng · Bảng điểm · Menu hoặc hủy chọn.</dd>
 <dt>Kéo · Mũi tên</dt><dd>Di chuyển camera. Dùng hai ngón hoặc con lăn để thu phóng.</dd>
 <dt>Space</dt><dd>Bám theo tướng. Chạm chân dung để bật lại.</dd>

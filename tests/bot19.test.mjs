@@ -14,7 +14,7 @@ function unit(s,code,team,x,y,lane=1,extras={}){
   const f={id,team,code,x,y,lane,kind:data?'hero':'creep',hp:1100,maxHp:1100,damage:60,speed:310,
     armor:4,range:data?.range||145,bot:true,difficulty:s.level,slot:team*5+s.units.filter(v=>v.team===team && v.kind==='hero').length,
     hpRegen:0,level:8,mode:'guard',points:0,skillLevels:[3,3,3,1],cd:[0,0,0,0],mp:1200,maxMp:1200,gold:0,wood:0,items:[],
-    aiShopAt:90,attackAt:0,castAt:0,target:0,kills:0,deaths:0,stun:0,recall:0,shield:0,...extras}
+    aiShopAt:90,attackAt:0,castAt:0,target:0,kills:0,deaths:0,stun:0,shield:0,...extras}
   s.units.push(f)
   return f
 }
@@ -74,7 +74,7 @@ test('Peel for a threatened ally, retaliate under cover, and obey a direct attac
   s.orders[0]={order:'attack',slot:ally.slot,until:52}
   assert.ok(orders(s,h).some(a=>a.type==='attack' && a.target===v.id))
 })
-test('Step away from ranged harassment, then recall only when critically wounded and safe',()=>{
+test('Step away from ranged harassment, then use a scroll only when safe and available',()=>{
   const s=board(), h=opener(s,'Hmkg',{hp:675})
   const archer=unit(s,'Nbrn',1,465,-1952,1,{range:600,target:h.id})
   unit(s,'ugho',1,100,-1952)
@@ -87,7 +87,15 @@ test('Step away from ranged harassment, then recall only when critically wounded
   assert.ok(orders(s,h).some(x=>x.type==='move' && x.x<0))
   assert.equal(h.tactic,'retreat')
   for(const u of s.units)if(u.team===archer.team)u.x=1600
-  assert.ok(orders(s,h).some(x=>x.type==='recall'))
+  assert.ok(orders(s,h).some(x=>x.type==='move' && x.x<0))
+  h.items=['hlst','stwp']
+  assert.deepEqual(orders(s,h).find(x=>x.type==='use'),{type:'use',index:1,item:'stwp'})
+  for(const state of [{temporaryBot:true},{temporaryBot:false,bot:false,auto:true}]){
+    Object.assign(h,state)
+    const actions=orders(s,h)
+    assert.ok(!actions.some(x=>x.type==='use'||x.type==='recall'))
+    assert.ok(actions.some(x=>x.type==='move' && x.x<0))
+  }
 })
 test('A nearby hero cannot steal guard aggro between bot decisions after a last hit',()=>{
   const s=createGame({rules:'classic',size:1,seed:33,slots:[
@@ -161,10 +169,12 @@ test('Expert flanks a wounded lone hero, grouping order overrides the hunt',()=>
   assert.ok(orders(s,me).some(a=>a.type==='move' && a.x<-1400))
   assert.equal(me.tactic,'follow')
 })
-test('Threat to the castle recalls one reserve and keeps another lane active',()=>{
+test('Threat to the castle sends back one reserve and keeps another lane active',()=>{
   const s=board(3), hero=unit(s,'Hmkg',0,0,-1952), other=unit(s,'H001',0,1200,280,0)
   unit(s,'ugho',1,BASES[0][0]+335,BASES[0][1])
-  assert.ok(orders(s,hero).some(a=>a.type==='recall'))
+  assert.ok(orders(s,hero).some(a=>a.type==='move' && a.x<0))
+  hero.items=['stwp']
+  assert.ok(orders(s,hero).some(a=>a.type==='use' && a.item==='stwp'))
   assert.equal(hero.tactic,'defend')
   assert.ok(orders(s,other).some(a=>a.type==='lane' && a.lane===0))
 })

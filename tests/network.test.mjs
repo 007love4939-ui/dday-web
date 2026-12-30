@@ -136,6 +136,8 @@ test('authoritative 3v3 Online, fixed ticks, Bot takeover and session handback',
   await a.wait('error')
   b.send('action',{action:{type:'move',x:'invalid',y:0}})
   await b.wait('error')
+  b.send('action',{action:{type:'recall'}})
+  await b.wait('error')
   b.send('action',{slot:5,action:{slot:5,type:'auto'}})
   const af = await a.wait('state',m=>hero(m,0).auto)
   assert.equal(hero(af,5).auto,false)

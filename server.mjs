@@ -117,7 +117,7 @@ function parseAction(a) {
   const point = Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) < 100000 && Math.abs(y) < 100000
   const skill = Number.isInteger(index) && index >= 0 && index <= 3
   switch (type) {
-    case 'recall': case 'auto': case 'stop': return {type}
+    case 'auto': case 'stop': return {type}
     case 'move': if (point) return {type,x,y}; break
     case 'attack':
       if (Number.isSafeInteger(target)) {

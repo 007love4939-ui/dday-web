@@ -97,7 +97,7 @@ function spawnHero(s, slot, index) {
     level: 1, xp: 0, nextXp: xpToNext(1), kills: 0, deaths: 0, respawn: 0, farm: 0,
     gold: 600, wood: 2,
     items: [], cd: [0, 0, 0, 0], skillLevels: [0, 0, 0, 0], attributeRank: 0, points: 1,
-    mode: 'guard', recall: 0, stun: 0, slow: 0, shield: 0, buff: 0, aura: 0,
+    mode: 'guard', stun: 0, slow: 0, shield: 0, buff: 0, aura: 0,
     thinkAt: 0.1 + (slot.id % 5) * 0.027, castAt: 0,
     damageDone:0, healingDone:0, assists:0, towers:0, earned:0,
     weapon: data.range>=300?(data.role==='archer'?'bow':'magic'):(data.role==='tank'?'hammer':'blade')
@@ -226,7 +226,6 @@ function resetAim(u, mode = 'guard') {
   if (u.attackOnly) delete u.attackOnly
   u.target = 0
   u.mode = mode
-  u.recall = 0
   u.scanAt = 0
   delete u.route
   delete u.goal
@@ -290,13 +289,6 @@ function issue(s, h, a, ai) {
       break
     }
     case 'stop': resetAim(h, 'stop'); break
-    case 'recall':
-      if (h.stun > 0) return 'Đang bị choáng'
-      if (h.root > 0) return 'Đang bị trói chân'
-      if (h.recall > 0) return 'Đang biến về'
-      resetAim(h, 'recall')
-      h.recall = 3
-      break
     case 'cast':
       if(h.portalAt>s.time)return 'Đang dịch chuyển'
       return cast(s, h, a)
@@ -417,9 +409,9 @@ function hurt(s, from, u, amount, magic = false) {
   if(!(amount>0))return
   amount=incoming(s,from,u,amount,magic)
   if(!(amount>0&&Number.isFinite(amount)))return
-  if (u.recall > 0 || u.portalAt) {
+  if (u.portalAt) {
     resetAim(u)
-    emit(s,'msg',u,'Biến về bị ngắt')
+    emit(s,'msg',u,'Dịch chuyển bị ngắt')
   }
   const armor = magic ? (classic?0:u.armor*.3) : u.armor + (u.buff>0 ? 3 : 0)
   const mitigation = classic && armor<0 ? 2-Math.pow(1-heroRules.DefenseArmor,-armor)
@@ -495,7 +487,6 @@ function cast(s,h,a) {
   if (!p) return 'Hãy chọn mục tiêu'
   if (dist2(h,p) > range ** 2) return 'Ngoài tầm kỹ năng'
   if (jump && !open(p.x,p.y)) return 'Không thể đáp tại đây'
-  if (h.recall > 0) resetAim(h)
   if(h.windup)cancelAttack(h)
   h.mp -= manaCost
   h.cd[i] = s.freeCast ? 0 : d.cd*s.settings.cooldown
@@ -637,7 +628,7 @@ function act(s,u,dt,units) {
   if (u.spawner || u.dummy || (structure(u)&&u.damage<=0)) return
   if (u.stun>0) {if(u.windup)cancelAttack(u);u.anim='stand';return}
   if (u.animUntil<=s.time || !u.animUntil) u.anim='stand'
-  if (u.mode==='stop' || u.recall>0 || u.portalAt) return
+  if (u.mode==='stop' || u.portalAt) return
   if (u.worker && s.rules==='classic')return workerTurn(s,u,dt,units,walk)
   if (u.mode==='move') {
     if (walk(s,u,u.goal,dt)) resetAim(u)
@@ -714,13 +705,6 @@ function updateHero(s,h,dt,income) {
       Object.assign(h,h.portalGoal)
       resetAim(h)
       emit(s,'msg',h,'Đã dịch chuyển về nhà')
-    }
-  }
-  if (h.recall>0) {
-    cool(h,'recall',dt)
-    if (!h.recall) {
-      restore(s,h)
-      emit(s,'heal',h,'Đã về nhà')
     }
   }
   if ((h.bot||h.auto) && h.thinkAt<=s.time) {

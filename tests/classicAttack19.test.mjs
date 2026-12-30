@@ -92,8 +92,8 @@ test('same target continues one swing and movement can cancel before damage at n
   assert.equal(h.windup,undefined)
 })
 
-test('stun, death, recall, casting, invalid target or changing targets prevents stale damage',()=>{
-  for (const [ally,enemy] of [[{stun:.2},{}],[{hp:0},{}],[{recall:3},{}],[{castAt:1},{}],
+test('stun, death, portal channel, casting, invalid target or changing targets prevents stale damage',()=>{
+  for (const [ally,enemy] of [[{stun:.2},{}],[{hp:0},{}],[{portalAt:3},{}],[{castAt:1},{}],
       [{},{team:0}],[{},{hp:0}],[{},{invulnerable:true}],[{},{id:3}]]) {
     const s=duel(), [h,v]=s.units
     attack(s)

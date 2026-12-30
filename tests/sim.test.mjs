@@ -85,12 +85,11 @@ test('Classic wave timing and faction spawns agree with JASS',()=>{
   assert.equal(s.nextWave,80)
 })
 
-test('A move detours around blocked cliffs and recall restores the hero out of combat',()=>{
+test('A move detours around blocked cliffs and legacy recall cannot return or heal a hero',()=>{
   const s=battle(), h=player(s)
   const target=[900,416]
   Object.assign(h,{x:-930,y:-3650})
-  // Isolate pathfinding and uninterrupted recall. The first wave reaches
-  // the destination during this route. Interrupted recall has its own test.
+  // Keep the route clear of the first wave.
   s.nextWave=90
   assert.equal(walkable(64,-1200),false)
   assert.ok(walkable(h.x,h.y))
@@ -113,25 +112,46 @@ test('A move detours around blocked cliffs and recall restores the hero out of c
   assert.equal(h.mode,'guard')
   assert.ok(near(h,target))
   h.hp=20
-  assert.equal(command(s,0,{type:'recall'}),undefined)
-  step(s,2.95)
-  assert.ok(h.recall>0)
-  step(s,0.05)
-  assert.ok(near(h,BASES[0],650))
-  assert.equal(h.hp,h.maxHp)
-  assert.equal(h.mp,h.maxMp)
+  assert.ok(command(s,0,{type:'recall'}))
+  step(s,3.1)
+  assert.ok(near(h,target))
+  assert.ok(h.hp<h.maxHp)
 })
 
-test('Incoming damage cancels recall, deaths pay bounty and respawn counts down',()=>{
+test('A legacy recall cannot bypass the rules even with a scroll in the bag',()=>{
+  for(const rules of ['classic','fast','training','survival','custom','random','mid']){
+    const s=battle(1,rules),h=player(s)
+    Object.assign(h,{items:['stwp'],x:0,y:-1952,hp:100})
+    const before=exact(h)
+    assert.equal(command(s,0,{type:'recall'}),'Lệnh không hợp lệ')
+    assert.deepEqual(exact(h),before)
+  }
+})
+
+test('Mercury can still use her own learned Town Portal with no scroll',()=>{
+  const s=createGame({rules:'classic',size:1,seed:42,slots:[{id:0,hero:'H00S',team:0,bot:false}]})
+  const h=player(s)
+  Object.assign(h,{x:0,y:-1952,hp:120,mp:500,level:5,points:1})
+  const index=HEROES.find(d=>d.id===h.code).skills.findIndex(d=>d.id==='A035')
+  assert.equal(command(s,0,{type:'upgrade',index}),undefined)
+  assert.equal(command(s,0,{type:'cast',index,x:h.x,y:h.y}),undefined)
+  assert.ok(near(h,BASES[0],650))
+  assert.ok(h.mp<500 && h.cd[index]>0)
+  assert.equal(h.hp,120)
+  assert.deepEqual(h.items,[])
+})
+
+test('Incoming damage interrupts a paid scroll, deaths pay bounty and respawn counts down',()=>{
   const s=battle(), a=player(s), b=player(s,5)
   Object.assign(a,{x:0,y:-1952})
   Object.assign(b,{x:90,y:-1952})
-  command(s,5,{type:'recall'})
+  b.items=['stwp']
+  assert.equal(command(s,5,{type:'use',index:0,item:'stwp'}),undefined)
   command(s,0,{type:'attack',target:b.id})
   step(s,0.1)
-  assert.ok(b.recall>0)
+  assert.ok(b.portalAt>s.time)
   step(s,.65)
-  assert.equal(b.recall,0)
+  assert.equal(b.portalAt,undefined)
   assert.ok(b.hp<b.maxHp)
   b.hp=1
   const initial=a.gold
@@ -176,10 +196,12 @@ test('Inventory cap, cooldowns, mana, level requirements and actions while stunn
   assert.equal(command(s,0,cast),undefined)
   assert.ok(command(s,0,cast))
   assert.equal(b.stun,0)
-  assert.equal(command(s,5,{type:'recall'}),undefined)
+  b.items=['stwp']
+  assert.equal(command(s,5,{type:'use',index:0,item:'stwp'}),undefined)
   step(s,.55)
-  assert.equal(b.recall,0)
-  assert.ok(command(s,5,{type:'recall'}))
+  assert.equal(b.portalAt,undefined)
+  b.items=['stwp']
+  assert.equal(command(s,5,{type:'use',index:0,item:'stwp'}),'Đang bị choáng')
   assert.ok(a.mp<a.maxMp && a.cd[i]>0 && b.stun>0)
 })
 

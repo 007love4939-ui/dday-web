@@ -203,7 +203,7 @@ const perk=(h,type)=>{
 }
 function relocate(h,p) {
   if(!p)return
-  h.x=p.x;h.y=p.y;h.target=0;h.recall=0;h.scanAt=0
+  h.x=p.x;h.y=p.y;h.target=0;h.scanAt=0
   if(h.kind==='hero')h.mode='guard'
   delete h.route;delete h.goal
 }
@@ -698,7 +698,7 @@ export function tickClassicBolts(s,units,api){
   for(const shot of shots){
     const t=units.get(shot.target),h=units.get(shot.source)
     if(!h||!t||t.hp<=0||t.team===h.team||shot.deaths!==(t.deaths||0))continue
-    if(s.time+1e-7<shot.release && (h.stun>0 || h.hp<=0 || h.recall>0 || h.silenceUntil>s.time)){
+    if(s.time+1e-7<shot.release && (h.stun>0 || h.hp<=0 || h.portalAt>s.time || h.silenceUntil>s.time)){
       delete h.boltUntil
       continue
     }

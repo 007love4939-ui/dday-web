@@ -72,19 +72,43 @@ test('Support leaves a last hit to a carry already targeting it and takes anothe
   assert.equal(decide(s,h).find(attack)?.target,creep.id)
 })
 
-test('Shopping recalls are staggered, avoid fights and respect human orders',()=>{
+test('Shopping trips are staggered, avoid fights and respect human orders',()=>{
   const [s,h,ally]=battle(['Hmkg','Hamg'])
   h.gold=ally.gold=2500
-  assert.ok(decide(s,h).some(a=>a.type==='recall'))
-  assert.ok(!decide(s,ally).some(a=>a.type==='recall'))
+  const returning=a=>a.type==='move' && Math.abs(a.x-BASES[0][0])<1 && Math.abs(a.y-BASES[0][1])<1
+  assert.ok(decide(s,h).some(returning))
+  s.time+=.5
+  assert.ok(decide(s,h).some(returning))
+  ally.items=['stwp']
+  const usesScroll=a=>a.type==='use' && a.item==='stwp'
+  assert.ok(!decide(s,ally).some(usesScroll))
   s.time+=20
   s.orders[0]={order:'push',slot:h.slot,until:s.time+5}
-  assert.ok(!decide(s,ally).some(a=>a.type==='recall'))
+  assert.ok(!decide(s,ally).some(usesScroll))
   s.time+=6
   const v=unit(s,560)
-  assert.ok(!decide(s,ally).some(a=>a.type==='recall'))
+  assert.ok(!decide(s,ally).some(usesScroll))
   v.hp=0
-  assert.ok(decide(s,ally).some(a=>a.type==='recall'))
+  assert.ok(decide(s,ally).some(usesScroll))
+})
+
+test('A bot buys a scroll at base, pays for it and channels when injured away from combat',()=>{
+  const [s,h]=battle()
+  s.nextWave=999
+  s.nextIncome=999
+  Object.assign(h,{x:BASES[0][0],y:BASES[0][1],aiShopAt:0,thinkAt:0,items:['hslv'],gold:400,wood:0})
+  step(s,.05)
+  assert.deepEqual(h.items,['hslv','stwp'])
+  assert.equal(h.gold,0)
+  Object.assign(h,{x:0,y:-1952,hp:130,thinkAt:0,aiShopAt:999})
+  step(s,.05)
+  assert.ok(h.portalAt>s.time)
+  assert.deepEqual(h.items,['hslv'])
+  step(s,.95)
+  assert.equal(h.x,0)
+  step(s,.05)
+  assert.ok(Math.abs(h.x-BASES[0][0])<650)
+  assert.equal(h.hp,130)
 })
 
 test('Only permanent bots donate surplus through the shop command, with a transfer cooldown',()=>{

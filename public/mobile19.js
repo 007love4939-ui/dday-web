@@ -557,7 +557,7 @@ export function initMobile({getState,getHero,view,issue,skill,aim,toast,modal,cl
   on(document,'visibilitychange',()=>{if(document.hidden)resetInput()})
   on(hud,'click',e=>{
     const id=e.target.closest('button')?.id
-    if(enabled()&&['auto','stop','recall','menu'].includes(id)){
+    if(enabled()&&['auto','stop','menu'].includes(id)){
       resetInput()
       if(id!=='menu')setLock()
     }

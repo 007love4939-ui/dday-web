@@ -5,7 +5,7 @@ import { BASES, LANES, BOUNDS, walkable } from './world.js'
 import { shopBot } from './equipment.js'
 import { learning } from './learningRules.js'
 import { physicalHit } from './heroStats19.js'
-import { classicPlan, classicFarm, classicRestock, classicSupply, canFightJudge } from './classicBot19.js'
+import { classicPlan, classicFarm, shouldRestock, classicSupply, canFightJudge } from './classicBot19.js'
 import { forecast, burstDamage, combatPriority, covers, planSiege } from './tacticsBot20.js'
 import { classicSkill } from './classicSkill19.js'
 
@@ -66,6 +66,25 @@ function move(h,p,issue,distance=Infinity) {
   return false
 }
 
+// Auto mode and disconnect substitutes must not spend the player's scroll.
+function useScroll(h,issue){
+  if(!h.bot || h.temporaryBot || h.root>0 || h.gearCD?.return>0)return false
+  const index=h.items.indexOf('stwp')
+  return index>=0 && !issue({type:'use',index,item:'stwp'})
+}
+
+function startRestock(s,h,plan,issue){
+  if(!useScroll(h,issue)){
+    if(!move(h,bases[h.team],issue))return false
+    // Keep walking across decisions, but give up if trapped or redirected.
+    h.restockUntil=s.time+45
+  }
+  plan.returnAt=s.time+12
+  h.aiReturnAt=s.time+75
+  mark(s,h,'restock')
+  return true
+}
+
 export function learnBotSkills(h,def,issue){
   // Auto combat and a temporary disconnect must preserve the player's choices.
   if(!h.bot || h.temporaryBot || !h.points || h.aiUpgradeLevel===h.level)return
@@ -105,7 +124,7 @@ function prepare(s,h,def,issue,plan){
   },build,laning(s,h))
 }
 
-// When the lanes are open, late waves arrive too often to recall every
+// When the lanes are open, late waves arrive too often to pull back every
 // attacker. Keep one defender against light pressure and allow a committed
 // attacker to finish their approach while their own keep remains safe.
 function pushOpenKeep(s,team,mine,plan,intruders) {
@@ -117,12 +136,12 @@ function pushOpenKeep(s,team,mine,plan,intruders) {
   if(guards.length>32)return
   const important=intruders.filter(u=>u.kind==='hero' || u.boss || u.siege)
   if(important.length>1 || intruders.length>9 || important.some(u=>dist2(u,own)<850**2))return
-  const ready=mine.filter(h=>h.bot && !h.temporaryBot && !h.resting && !h.recall && h.difficulty>=3 && h.level>=12 && life(h)>.52)
+  const ready=mine.filter(h=>h.bot && !h.temporaryBot && !h.resting && !h.portalAt && h.difficulty>=3 && h.level>=12 && life(h)>.52)
   if(!ready.length)return
   let guard
   if(intruders.length){
     // If there is no one to defend, keep the original defensive assignment.
-    guard=mine.filter(h=>!h.resting && life(h)>.48 && !h.recall)
+    guard=mine.filter(h=>!h.resting && life(h)>.48 && !h.portalAt)
       .sort((a,b)=>dist2(a,own)-dist2(b,own)||a.id-b.id)[0]
     if(!guard || dist2(guard,own)>2600**2 && important.length)return
     const threat=important[0]||intruders[0]
@@ -200,7 +219,7 @@ function strategy(s,team) {
       else if(h.deaths>h.kills+2 && r==='assassin')build='fighter'
       plan.builds[h.id]=build
     }
-    if(!h.resting && !(h.recall>0) && (h.difficulty>=2 || s.rules==='survival'))idle.push(h)
+    if(!h.resting && !h.portalAt && (h.difficulty>=2 || s.rules==='survival'))idle.push(h)
   }
   // Distribute defenders between threats instead of pulling every bot back.
   const survival=s.rules==='survival'
@@ -491,7 +510,7 @@ function pick(s,h,ctx,lane,order,plan){
 // Reserve a short window for the team's opener. Follow up with area damage,
 // and stagger stuns instead of wasting a second disable on a stunned target.
 function cast(s,h,def,issue,ctx,focus,retreat,plan) {
-  if(h.castAt>s.time || h.stun>0 || h.recall>0 || h.silenceUntil>s.time)return
+  if(h.castAt>s.time || h.stun>0 || h.portalAt || h.silenceUntil>s.time)return
   const tier=h.difficulty, hp=life(h), home=bases[h.team]
   const classic=s.rules==='classic'
   if(classic && h.cloakUntil>s.time)return
@@ -694,7 +713,7 @@ export function think(s,h,issue,advance,view){
   h.homeLane??=s.lanes.includes(h.lane)?h.lane:s.lanes[0]
   const plan=strategy(s,h.team), job=plan.jobs[h.id]
   prepare(s,h,def,issue,plan)
-  if(h.stun>0 || h.recall>0 || h.mode==='recall' || h.portalAt>s.time)return
+  if(h.stun>0 || h.portalAt)return
   const directive=s.orders?.[h.team]
   const order=directive?.until>s.time?directive.order:''
   const ctx=scan(s,h,job,order?directive.slot:-1)
@@ -718,17 +737,25 @@ export function think(s,h,issue,advance,view){
   }
   if(hp<threshold || order==='back')h.resting=true
   if(hp>.81 && order!=='back')h.resting=false
+  if(h.restockUntil && (atHome || h.restockUntil<=s.time || h.resting || order ||
+      ctx.defend || ctx.inside || ctx.contested || !classic || h.temporaryBot))delete h.restockUntil
   if(h.resting){
     mark(s,h,'retreat')
     cast(s,h,def,issue,ctx,melee,true,plan)
-    if(classic && !atHome && dist2(h,home)<675**2){stop(h,issue);return}
+    if(!atHome && dist2(h,home)<675**2){stop(h,issue);return}
     if(atHome){
       if(melee && closest<h.range && order!=='back'){
         if(h.target!==melee.id || h.mode!=='attack')issue({type:'attack',target:melee.id})
       }else stop(h,issue)
     }
-    else if(homeDistance>1500 && !danger && closest>765)issue({type:'recall'})
-    else if(!move(h,home,issue))issue({type:'recall'})
+    else {
+      if(homeDistance>1500 && !danger && closest>765 && useScroll(h,issue))return
+      move(h,home,issue)
+    }
+    return
+  }
+  if(h.restockUntil && move(h,home,issue)){
+    mark(s,h,'restock')
     return
   }
   if(ctx.inside){
@@ -739,6 +766,7 @@ export function think(s,h,issue,advance,view){
   }
   if(order==='defend' && homeDistance>1350){
     mark(s,h,'defend')
+    if(!danger && homeDistance>2700 && closest>765 && useScroll(h,issue))return
     if(move(h,home,issue))return
   }
   if(leader && (order==='follow'||order==='group') && dist2(h,leader)>(order==='follow'?435:760)**2){
@@ -747,16 +775,11 @@ export function think(s,h,issue,advance,view){
   }
   if(!order && job?.type==='defend' && dest && dist2(h,dest)>855**2){
     mark(s,h,'defend')
-    // A safe three-second recall beats a long walk to an exposed castle.
-    if(!danger && homeDistance>2700 && dist2(dest,home)<1200**2 && closest>765) {
-      if(!issue({type:'recall'}))return
-    }
+    if(!danger && homeDistance>2700 && dist2(dest,home)<1200**2 && closest>765 && useScroll(h,issue))return
     if(move(h,dest,issue))return
   }
-  if(classic && !ctx.siege && classicRestock(s,h,ctx,plan,job,homeDistance,issue)){
-    mark(s,h,'restock')
-    return
-  }
+  if(classic && !ctx.siege && shouldRestock(s,h,ctx,plan,job,homeDistance) &&
+      startRestock(s,h,plan,issue))return
   if((h.dodgeUntil>s.time && h.mode==='move') || dodge(s,h,ctx,issue))return
   // Close the gap to a retreating teammate before healing. Do not abandon
   // an exposed keep or take a shortcut through an enemy tower.
@@ -864,11 +887,8 @@ export function think(s,h,issue,advance,view){
     h.holdSince??=s.time
     if(classic && tier>=3 && !order && s.time-h.holdSince>=6 && h.gold>=1500 &&
         homeDistance>1800 && !ctx.contested && closest>900 && !h.temporaryBot &&
-        !(plan.returnAt>s.time) && !(h.aiReturnAt>s.time) && !issue({type:'recall'})){
-      h.aiReturnAt=s.time+75
-      plan.returnAt=s.time+12
+        !(plan.returnAt>s.time) && !(h.aiReturnAt>s.time) && startRestock(s,h,plan,issue)){
       delete h.holdSince
-      mark(s,h,'restock')
       return
     }
     if(s.time-h.holdSince<22 || s.lanes.length===1 || order){

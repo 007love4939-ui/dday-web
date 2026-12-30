@@ -68,7 +68,7 @@ export function drawAura(c,a,selected,t){
     c.setLineDash([7,4]);c.lineDashOffset=-t*12
     oval(c,x,y-tall*.46,r*1.38,tall*.67);c.stroke();c.restore()
   }
-  if(u.shield>0||u.recall>0||u.buff>0){
+  if(u.shield>0||u.portalAt||u.buff>0){
     c.save()
     const blue=u.buff>0?'#ffc76a':'#81edff'
     c.globalAlpha=.55+.15*Math.sin(t*8)
@@ -112,7 +112,7 @@ export function drawBars(c,a,me,small,t){
     word(c,u.level,x-label*.5-1,y+9,'#fff0bf',11)
     let tag=u.name?.replace(/^Bot /,'')
     if(tag?.length>14)tag=tag.split(' ')[0].slice(0,14)
-    const status=u.stun>0?'Choáng':u.recall>0?'Biến về':u.slow>0?'Làm chậm':''
+    const status=u.stun>0?'Choáng':u.portalAt?'Dịch chuyển':u.slow>0?'Làm chậm':''
     word(c,status||tag||'',a.x,y-5,status?'#ffd681':a.own?'#fff0bf':'#fff',small?11:12)
     if(a.own){
       c.translate(a.x,y-25+2*Math.sin(4*t));c.fillStyle='#d4ff73';c.strokeStyle='#182516';c.lineWidth=1.5

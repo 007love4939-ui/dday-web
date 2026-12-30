@@ -364,7 +364,7 @@ function begin(s,net,journal){
   <div class="stats"><strong>${esc(d.name)}</strong><div class="bar" id="life"></div><div class="bar" id="mana"></div><div id="xp" role="progressbar" aria-label="Kinh nghiệm" aria-valuemin="0"></div><div id="items"></div></div>
  </div>
  <div class="actions">
-  <div class="extras"><button id="learnOpen" title="Sổ kỹ năng (K)">${icon('book')}<b></b></button>${iconBtn('stop','stop','Dừng (X)')}<button id="recall" aria-label="Về nhà (H)" title="Về nhà (H)">${icon('home')}<span>Về nhà</span></button><button id="auto" aria-label="Bật / tắt tự đánh (F)" title="Bật / tắt tự đánh (F)">${icon('solo')} Auto</button></div>
+  <div class="extras"><button id="learnOpen" title="Sổ kỹ năng (K)">${icon('book')}<b></b></button>${iconBtn('stop','stop','Dừng (X)')}<button id="auto" aria-label="Bật / tắt tự đánh (F)" title="Bật / tắt tự đánh (F)">${icon('solo')} Auto</button></div>
   <div class="skillbar">${d.skills.map((sk,i)=>`<div class="skill"><button id="skill${i}" data-skill="${i}" draggable="false">${pic(sk)}<kbd>${keys[i]}</kbd><span id="cd${i}"></span></button><i id="rank${i}" aria-hidden="true"></i>${upgradeButton(i)}</div>`).join('')}</div>
  </div>
  <div id="feed"></div><div id="statusBar"></div><button id="aim" hidden></button>`
@@ -495,9 +495,8 @@ function updateHud(){
  }
  $('wave').textContent=state.rules==='training'?'Luyện tập':'Đợt '+state.wave+' · '+Math.max(0,Math.ceil(state.nextWave-state.time))+'s'
  $('auto').classList.toggle('on',h.auto)
- $('recall').classList.toggle('on',h.recall>0)
  $('focus').classList.toggle('on',view.camera().follow)
- $('statusBar').textContent=online&&!connected?'Mất kết nối…':h.hp<=0?`Hồi sinh sau ${Math.ceil(h.respawn)}s`:h.stun>0?'Choáng':h.root>0?'Trói chân · '+Math.ceil(h.root)+'s':h.portalAt>state.time?'Đang dịch chuyển…':h.recall>0?`Về nhà sau ${Math.ceil(h.recall)}s`:h.auto?'Đang tự đánh':''
+ $('statusBar').textContent=online&&!connected?'Mất kết nối…':h.hp<=0?`Hồi sinh sau ${Math.ceil(h.respawn)}s`:h.stun>0?'Choáng':h.root>0?'Trói chân · '+Math.ceil(h.root)+'s':h.portalAt>state.time?'Đang dịch chuyển…':h.auto?'Đang tự đánh':''
  if(h.hp<=0&&pending!=null)aim(null)
  skillHud?.update()
  learningPanel?.update()
@@ -585,7 +584,7 @@ function issue(action){
  const err=online?send({type:'action',action}):command(state,slot,action)
  if(err)return toast(err)
  recording?.accepted(action)
- const cue={classicShop:'buy',buy:'buy',sell:'buy',upgrade:'upgrade',order:'order',recall:'order',auto:'order'}[action.type]
+ const cue={classicShop:'buy',buy:'buy',sell:'buy',upgrade:'upgrade',order:'order',auto:'order'}[action.type]
  if(cue)sound(cue)
  if(action.type==='attack'||action.type==='move')voiceLine(myHero()?.code,action.type)
  if(!online){vision=null;updateHud()}
@@ -802,7 +801,7 @@ document.addEventListener('click',e=>{
   case 'scores':scores();break
   case 'orders':orders();break
   case 'aim':aim(null);break
-  case 'auto':case 'recall':case 'stop':aim(null);issue({type:btn.id});break
+  case 'auto':case 'stop':aim(null);issue({type:btn.id});break
   case 'speed':speed=({1:1.5,1.5:2,2:.5,.5:1})[speed];btn.textContent=speed+'×';break
  }
 })
@@ -847,7 +846,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();view.follow();return}
  const idx=keys.indexOf(e.code.slice(3))
  if(e.code.startsWith('Key')&&idx>=0){if(e.shiftKey)learn(idx);else skill(idx);return}
- const id={KeyK:'learnOpen',KeyF:'auto',KeyX:'stop',KeyH:'recall',KeyB:'shop',Equal:'plus',Minus:'minus'}[e.code]
+ const id={KeyK:'learnOpen',KeyF:'auto',KeyX:'stop',KeyB:'shop',Equal:'plus',Minus:'minus'}[e.code]
  if(id)$(id).click()
 })
 document.addEventListener('keyup',e=>{

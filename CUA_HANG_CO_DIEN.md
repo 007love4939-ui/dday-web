@@ -36,7 +36,7 @@ Mở **Viện quân → Thợ sửa nhà**. Mỗi thợ giá 400 vàng, có 1.00
 
 Thợ trừ dần vàng và gỗ của người thuê theo phần máu đã sửa. Thiếu tiền hoặc gỗ thì thợ chờ. Nút **Dừng sửa** và **Sửa tiếp** điều khiển toàn bộ thợ do bạn thuê, kể cả khi bạn ở xa. Trong 15 giây đầu, người ở ô đầu của mỗi phe có thể chọn **Cấm sửa hai phe (-nr)** tại đây. Luật áp dụng đến hết trận, dừng cả thợ đã thuê và chặn thuê thêm.
 
-**Cuộn dịch chuyển** giá 400 vàng, giới hạn 1 cuộn mỗi tướng. Cuộn được tiêu hao khi bắt đầu niệm. Sau 1 giây bạn về gần nhà chính, giữ lượng máu hiện có. Ra lệnh di chuyển, dừng, bị trói, choáng hoặc nhận sát thương trong lúc niệm sẽ hủy phép. Nút Về nhà miễn phí của V19 vẫn hoạt động riêng.
+**Cuộn dịch chuyển** giá 400 vàng, giới hạn 1 cuộn mỗi tướng. Cuộn được tiêu hao khi bắt đầu niệm. Sau 1 giây bạn về gần nhà chính, giữ lượng máu hiện có. Ra lệnh di chuyển, dừng, bị trói, choáng hoặc nhận sát thương trong lúc niệm sẽ hủy phép. Người chơi và Bot đều cần cuộn hoặc kỹ năng riêng để dịch chuyển. Bot có thể mua cuộn tại căn cứ. Khi hết cuộn, Bot đi bộ về nếu không dùng được kỹ năng dịch chuyển.
 
 Dữ liệu sửa nhà dựa trên bảng UnitBalance và hệ số của Ahrp. V19 tự chọn mục tiêu, tính phí từng giây và dùng mẫu lính sẵn có để hiển thị thợ. Tự chọn nơi dịch chuyển và các luật ngắt phép là cách triển khai trên bản web.
 

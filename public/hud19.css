@@ -85,7 +85,7 @@
 #playerEffects b{overflow:hidden;text-overflow:ellipsis}
 #playerEffects .boost{color:#b4ffda;border-color:#58b897;background:#082a26f2}
 #playerEffects .harm{color:#ffd0bc;border-color:#e6886e;background:#401722f2}
-/* Keep the four actions grouped next to the portrait in either input mode. */
+/* Keep the three actions grouped next to the portrait in either input mode. */
 #hud:not(.watch19) .extras{
   position:fixed;left:calc(var(--player-start) - var(--player-helpers) - var(--player-gap));
   bottom:calc(var(--player-bottom) + (var(--player-height) - var(--player-helpers))*.5);
@@ -96,8 +96,11 @@
   border-radius:8px;color:#f1dca8;
   background:linear-gradient(#24374bf2,#081625f5);box-shadow:0 1px 4px #0009,inset 0 0 0 2px #08132185;
 }
-#hud .extras span{display:none}
-#hud .extras #auto{font-size:0}
+#hud .extras #auto{
+  grid-column:span 2;width:100%;display:flex;align-items:center;justify-content:center;
+  gap:3px;font-size:clamp(10px,1.5vw,14px);
+}
+#hud .extras #auto svg{width:calc(var(--player-aux)*.6)}
 #hud .extras svg{width:60%;height:60%}
 #hud .extras button.on{color:#a8ffed;border-color:#87fce1;background:#0c434b;box-shadow:0 0 9px #4bffdc95}
 #hud #aim{bottom:calc(var(--player-bottom) + var(--player-height) + 33px)}

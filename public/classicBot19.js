@@ -44,7 +44,7 @@ export function classicSupply(s,h,plan,issue){
 // Keep the supporting heroes from spending a ready attack on the carry's
 // next last hit. Farm other creeps in the meantime, even on a shared lane.
 export function classicPlan(s,plan,team,partners,idle,role){
-  const healthy=partners.filter(h=>!h.resting && !h.recall && life(h)>.45)
+  const healthy=partners.filter(h=>!h.resting && !h.portalAt && life(h)>.45)
   const carryPriority=h=>({archer:6,assassin:5,fighter:4,mage:3,tank:2,support:1}[role(h)]||0)+
     (h.bot?0:2)+Math.min(2,(h.farm||0)/50)
   const carry=healthy.sort((a,b)=>carryPriority(b)-carryPriority(a)||a.slot-b.slot)[0]
@@ -90,7 +90,7 @@ export function classicPlan(s,plan,team,partners,idle,role){
 // their next ordinary hits, never the actual random roll or procs.
 export function classicFarm(s,h,ctx,plan){
   if(!h.bot || h.difficulty<2 || ctx.defend || ctx.order || ctx.exposed || ctx.inside)return
-  const carry=h.id!==plan.carry && ctx.allies.find(a=>a.id===plan.carry && !a.stun && !a.recall &&
+  const carry=h.id!==plan.carry && ctx.allies.find(a=>a.id===plan.carry && !a.stun && !a.portalAt &&
     !a.resting && a.attackAt<=s.time+.3)
   const mayWait=h.attackAt<=s.time+.2 && h.castAt<=s.time+.2
   for(const v of ctx.enemies){
@@ -120,7 +120,7 @@ export function classicFarm(s,h,ctx,plan){
       }
     }
     for(const a of ctx.allies){
-      if(a===h || a.target!==v.id || a.stun>.25 || a.mode==='stop' || a.recall>0 ||
+      if(a===h || a.target!==v.id || a.stun>.25 || a.mode==='stop' || a.portalAt ||
         distance(a,v)>a.range)continue
       const eta=classicHitDelay(s,a,v)
       if(eta<=contact+margin)next.push({eta,amount:hitOn(a,v)})
@@ -142,24 +142,21 @@ export function classicFarm(s,h,ctx,plan){
 
 export function canFightJudge(h,judge,ctx){
   if(life(judge)<.12 && life(h)>.6)return true
-  const partners=ctx.allies.filter(u=>u!==h && u.kind==='hero' && !u.resting && !u.recall &&
+  const partners=ctx.allies.filter(u=>u!==h && u.kind==='hero' && !u.resting && !u.portalAt &&
     life(u)>.5 && distance(u,judge)<1250)
   const foes=ctx.enemies.filter(u=>u.kind==='hero' && distance(u,judge)<950)
   return partners.length>0 && partners.length>=foes.length && life(h)>.47
 }
 
-// Recall only during a lull. Stagger the shopping runs so one allied hero
+// Restock only during a lull. Stagger the shopping runs so one allied hero
 // stays on the field. Items and gold are always handled by the normal shop.
-export function classicRestock(s,h,ctx,plan,job,homeDistance,issue){
-  if(!h.bot || h.temporaryBot || h.resting || h.recall || ctx.order || ctx.inside || ctx.defend ||
+export function shouldRestock(s,h,ctx,plan,job,homeDistance){
+  if(!h.bot || h.temporaryBot || h.resting || h.portalAt || ctx.order || ctx.inside || ctx.defend ||
       homeDistance<1800 || h.aiReturnAt>s.time || plan.returnAt>s.time || s.time<60 ||
       (job && ['judge','push','gank'].includes(job.type)))return false
   const gear=h.gold>=(h.items.length<6?1200:2200)
   const mana=h.mp<h.maxMp*.15 && life(h)<.72
   if(!gear && !mana)return false
   if(ctx.enemies.some(u=>!u.invulnerable && distance(h,u)<(u.kind==='hero'?1250:940)))return false
-  if(issue({type:'recall'}))return false
-  plan.returnAt=s.time+12
-  h.aiReturnAt=s.time+75
   return true
 }

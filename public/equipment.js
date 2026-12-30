@@ -239,7 +239,7 @@ function trigger(s,h,d,index,api){
         api.portal(h,point)
         break
       }
-      Object.assign(h,point,{mode:'guard',target:0,recall:0,scanAt:0})
+      Object.assign(h,point,{mode:'guard',target:0,scanAt:0})
       delete h.route;delete h.goal
       break
     case 'protect':for(const u of allies())shield(s,u,180,5);break
@@ -485,8 +485,14 @@ function shopClassicBot(s,h,issue,build){
     }
   }
   const want=started[0]||options[0]
-  if(want&&h.wood<want.bill.wood&&h.gold>=800+want.bill.gold)
+  if(want&&h.wood<want.bill.wood&&h.gold>=800+want.bill.gold){
     issue({type:'classicShop',op:'buy',item:'I00G'})
+    return
+  }
+  // Carry one paid scroll when equipment and crafting leave room.
+  if(h.bot && !h.temporaryBot && h.hp>0 && h.items.length<5 &&
+      !h.items.includes('stwp') && affordable(h,classicItems.get('stwp')))
+    issue({type:'buy',item:'stwp'})
 }
 function readyToUse(s,h,d){
   const x=d.active?.effect
@@ -496,7 +502,7 @@ function readyToUse(s,h,d){
   if(x==='convert')return hp<.62&&h.mp>=145
   if(x==='mana')return h.mp/h.maxMp<.3
   if(x==='stone'||x==='protect'||x==='haste')return hp<.35
-  if(x==='return')return hp<.16&&h.mode!=='guard'
+  if(x==='return')return false // The travel decision checks safety and ownership.
   const threat=s.units.some(u=>u.team!==h.team&&u.hp>0&&mobile(u)&&within(h,u,x==='fury'?655:450))
   return threat
 }

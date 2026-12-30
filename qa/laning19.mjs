@@ -27,8 +27,8 @@ for(const rules of modes)for(const size of sizes)for(let i=0;i<count;i++){
         if(row.firstTarget===null)row.firstTarget=s.time
       }
       if(h.hp<h.maxHp*.4)row.low+=.25
-      if(h.recall>0 && status.get(h.id)!=='recalling')row.recalls++
-      status.set(h.id,h.recall>0?'recalling':'')
+      if(h.portalAt && status.get(h.id)!=='recalling')row.recalls++
+      status.set(h.id,h.portalAt?'recalling':'')
     }
   }
   row.farm=heroes.reduce((n,h)=>n+h.farm,0)

@@ -55,13 +55,13 @@ Các thông số đến từ map JDay199b, script trong `Judgement/source/map.j`
 
 - **Zolt** có thể trói chân địch bằng Ensnare trong 3, 4, 5 hoặc 6 giây tùy cấp. Ở cấp 4, chiêu tốn 65 năng lượng và hồi trong 11 giây. Địch vẫn đánh và dùng phép tại chỗ được.
 - **Sammy** cần đợi mìn kích hoạt sau 3 giây. Kaboom khiến người dùng bất động trong 3 giây. **Muradin** cần thời gian ra tay và thời gian búa bay tới mục tiêu.
-- **Cuộn dịch chuyển** giá 400 vàng. Mỗi tướng mang tối đa 1 cuộn. Niệm 1 giây để về nhà, không hồi đầy ngay. Nút Về nhà miễn phí của V19 vẫn có thời gian chờ 3 giây.
+- **Cuộn dịch chuyển** giá 400 vàng. Mỗi tướng mang tối đa 1 cuộn. Niệm 1 giây để về nhà, không hồi đầy ngay. Người chơi và Bot phải đi bộ về nếu không có cuộn hoặc kỹ năng dịch chuyển riêng.
 - **Cửa hàng → Viện quân → Thợ sửa nhà** cho phép thuê thợ hoặc dừng sửa. Ô đầu mỗi phe có thể cấm sửa cho cả hai bên trong 15 giây đầu. Xem [hướng dẫn giao dịch và sửa nhà](CUA_HANG_CO_DIEN.md).
 - Khi chơi với bot, hãy để ý lính sắp bị kết liễu và các đợt đẩy có lính che chắn. Bot cấp cao có thể nhường đòn cuối, gửi tài nguyên, hỗ trợ công thành và tập hợp đánh Judge.
 
 ## HUD người chơi
 
-Bảng thông tin tướng nằm giữa cạnh dưới, thẳng hàng với đồng hồ. Thanh tím là kinh nghiệm. Chạm chân dung để camera theo tướng. Bốn nút bên trái lần lượt là Sổ kỹ năng, Dừng, Về nhà và Tự đánh. Chạm ô trống để vào cửa hàng, chạm trang bị viền xanh lam để kích hoạt.
+Bảng thông tin tướng nằm giữa cạnh dưới, thẳng hàng với đồng hồ. Thanh tím là kinh nghiệm. Chạm chân dung để camera theo tướng. Ba nút bên trái là Sổ kỹ năng, Dừng và Tự đánh. Chạm ô trống để vào cửa hàng, chạm trang bị viền xanh lam để kích hoạt.
 
 Hiệu ứng có lợi hiện màu xanh, hiệu ứng bất lợi hiện màu đỏ kèm số giây còn lại. Khi có hơn ba hiệu ứng, hai hiệu ứng ưu tiên được giữ lại và số còn lại hiện dưới dạng **+N**. Khi xoay dọc, cần di chuyển và cụm chiêu nằm cao hơn bảng để chừa chỗ cho trang bị.
 

@@ -8,7 +8,7 @@ const distance = (a,b) => Math.hypot(a.x-b.x, a.y-b.y)
 const clock = t => Math.round(t*1e6)/1e6
 const radians = Math.PI/180
 const turnFrame = .03 // approximate WC3 turn-rate step, independent of render FPS
-const ready = (s,u) => u.hp>0 && !(u.stun>0 || u.recall>0 || u.castAt>s.time)
+const ready = (s,u) => u.hp>0 && !(u.stun>0 || u.portalAt>s.time || u.castAt>s.time)
 const valid = (u,v) => v && v.hp>0 && v.team!==u.team && !v.invulnerable
 
 function angleTo(u,v) {
