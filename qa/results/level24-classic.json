@@ -1,0 +1,21 @@
+{
+  "start": 1,
+  "xp": 199,
+  "level": 2,
+  "kills": 1,
+  "hp": 0,
+  "elapsed": 0.35,
+  "prior": [],
+  "models": [
+    "levelupcaster"
+  ],
+  "draws": 2,
+  "failed": [],
+  "preview": {
+    "name": "level24-classic",
+    "width": 1080,
+    "height": 640,
+    "colors": 1711
+  },
+  "errors": []
+}

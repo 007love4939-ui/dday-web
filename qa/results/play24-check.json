@@ -1,0 +1,34 @@
+{
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "issues": [],
+  "images": [
+    {
+      "name": "play24-home",
+      "width": 1366,
+      "height": 768,
+      "colors": 3475
+    },
+    {
+      "name": "play24-profile",
+      "width": 1366,
+      "height": 768,
+      "colors": 369
+    },
+    {
+      "name": "play24-battle",
+      "width": 1366,
+      "height": 768,
+      "colors": 3234
+    },
+    {
+      "name": "play24-replay",
+      "width": 1366,
+      "height": 768,
+      "colors": 2440
+    }
+  ],
+  "ticks": 150
+}

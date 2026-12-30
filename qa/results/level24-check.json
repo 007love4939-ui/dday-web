@@ -1,0 +1,18 @@
+{
+  "shots": [
+    {
+      "name": "level24-training",
+      "width": 1120,
+      "height": 670,
+      "colors": 2253
+    }
+  ],
+  "training": [
+    {
+      "name": "levelupcaster-04172df436.wav",
+      "peak": 0.00504565192386508
+    }
+  ],
+  "muted": true,
+  "errors": []
+}

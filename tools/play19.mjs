@@ -1,0 +1,40 @@
+// Direct local launcher. Keep the server in the console so Ctrl+C stops it.
+import {createServer} from '../server.mjs'
+import {spawn} from 'node:child_process'
+import {networkInterfaces} from 'node:os'
+import assert from 'node:assert/strict'
+
+const check=process.argv.includes('--check')||process.argv.includes('--test')
+const local=!process.argv.includes('--lan')
+const host=local?'127.0.0.1':'0.0.0.0'
+const app=createServer({host,...(local||check?{discovery:false}:{}),...(check?{accountFile:false}:{})})
+let port
+for(const candidate of (check?[0]:[2024,2034,0])){
+  try{port=(await app.listen(candidate,host)).port;break}
+  catch(e){if(e.code!=='EADDRINUSE'||!candidate)throw e}
+}
+const url='http://127.0.0.1:'+port+'/'
+const startURL=local?url:url+'?mode=lan'
+const stop=async()=>{await app.close();process.exit(0)}
+process.once('SIGINT',stop)
+process.once('SIGTERM',stop)
+console.log('DDay Judgement V24   '+startURL)
+if(!local)for(const list of Object.values(networkInterfaces()))for(const a of list){
+  if(a.family==='IPv4'&&!a.internal&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a.address))console.log('LAN   http://'+a.address+':'+port+'/')
+}
+if(check){
+  try{
+    const health=await (await fetch(url+'health')).json()
+    assert.equal(health.version,'0.24.0')
+    for(const p of ['','main.js','menu19.js','sim.js','abilities.js','net19.js','lan19.js','renderer.js','showcase.js','lobby19.js']){
+      const res=await fetch(url+p)
+      assert.equal(res.status,200,p)
+      assert.ok((await res.text()).length>500,p)
+    }
+    console.log('V24 HTTP OK')
+  }finally{await app.close()}
+}else{
+  console.log('Giữ cửa sổ này mở khi chơi. Nhấn Ctrl+C để dừng máy chủ.')
+  if(!process.argv.includes('--no-browser')&&process.platform==='win32')
+    spawn('rundll32.exe',['url.dll,FileProtocolHandler',startURL],{stdio:'ignore',windowsHide:true}).on('error',()=>console.log('Mở '+startURL+' trong trình duyệt.')).unref()
+}

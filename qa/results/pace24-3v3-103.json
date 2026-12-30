@@ -1,0 +1,1191 @@
+[
+  {
+    "time": 0,
+    "winner": null,
+    "wave": 0,
+    "score": [
+      0,
+      0
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        15000,
+        15000
+      ]
+    ],
+    "towers": [
+      59,
+      59
+    ],
+    "flags": [
+      0,
+      0
+    ],
+    "buys": 0,
+    "transfers": 0,
+    "heroes": [
+      {
+        "code": "H00A",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": -3908,
+        "y": -1920
+      },
+      {
+        "code": "H00H",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": -3908,
+        "y": -1726
+      },
+      {
+        "code": "H00E",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": -3908,
+        "y": -2114
+      },
+      {
+        "code": "O004",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": 4356,
+        "y": -2112
+      },
+      {
+        "code": "Uwar",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": 4356,
+        "y": -1918
+      },
+      {
+        "code": "Udre",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": 4356,
+        "y": -2306
+      }
+    ]
+  },
+  {
+    "time": 300,
+    "winner": null,
+    "wave": 16,
+    "score": [
+      0,
+      0
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        15000,
+        15000
+      ]
+    ],
+    "towers": [
+      58,
+      58
+    ],
+    "flags": [
+      0,
+      0
+    ],
+    "buys": 0,
+    "transfers": 0,
+    "heroes": [
+      {
+        "code": "H00A",
+        "level": 3,
+        "kills": 0,
+        "farm": 6,
+        "items": 2,
+        "gold": 91,
+        "wood": 7,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 1184,
+        "y": -2032
+      },
+      {
+        "code": "H00H",
+        "level": 5,
+        "kills": 0,
+        "farm": 18,
+        "items": 2,
+        "gold": 1223,
+        "wood": 27,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 1253,
+        "y": 434
+      },
+      {
+        "code": "H00E",
+        "level": 3,
+        "kills": 0,
+        "farm": 8,
+        "items": 2,
+        "gold": 380,
+        "wood": 8,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 776,
+        "y": -3993
+      },
+      {
+        "code": "O004",
+        "level": 3,
+        "kills": 0,
+        "farm": 10,
+        "items": 2,
+        "gold": 771,
+        "wood": 11,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 1320,
+        "y": -1981
+      },
+      {
+        "code": "Uwar",
+        "level": 4,
+        "kills": 0,
+        "farm": 12,
+        "items": 1,
+        "gold": 1795,
+        "wood": 16,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 1934,
+        "y": 118
+      },
+      {
+        "code": "Udre",
+        "level": 4,
+        "kills": 0,
+        "farm": 8,
+        "items": 2,
+        "gold": 525,
+        "wood": 8,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 957,
+        "y": -3962
+      }
+    ]
+  },
+  {
+    "time": 600,
+    "winner": null,
+    "wave": 31,
+    "score": [
+      1,
+      0
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        15000,
+        15000
+      ]
+    ],
+    "towers": [
+      56,
+      54
+    ],
+    "flags": [
+      0,
+      0
+    ],
+    "buys": 0,
+    "transfers": 3,
+    "heroes": [
+      {
+        "code": "H00A",
+        "level": 6,
+        "kills": 0,
+        "farm": 14,
+        "items": 3,
+        "gold": 897,
+        "wood": 20,
+        "tactic": "rotate",
+        "tomes": {},
+        "x": -2311,
+        "y": -1952
+      },
+      {
+        "code": "H00H",
+        "level": 7,
+        "kills": 0,
+        "farm": 30,
+        "items": 3,
+        "gold": 822,
+        "wood": 43,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 1142,
+        "y": 527
+      },
+      {
+        "code": "H00E",
+        "level": 6,
+        "kills": 0,
+        "farm": 19,
+        "items": 3,
+        "gold": 613,
+        "wood": 20,
+        "tactic": "duel",
+        "tomes": {},
+        "x": -464,
+        "y": -3996
+      },
+      {
+        "code": "O004",
+        "level": 5,
+        "kills": 0,
+        "farm": 27,
+        "items": 4,
+        "gold": 435,
+        "wood": 30,
+        "tactic": "hold",
+        "tomes": {},
+        "x": -1177,
+        "y": -2077
+      },
+      {
+        "code": "Uwar",
+        "level": 6,
+        "kills": 0,
+        "farm": 23,
+        "items": 4,
+        "gold": 107,
+        "wood": 33,
+        "tactic": "lane",
+        "tomes": {},
+        "x": 3113,
+        "y": -1716
+      },
+      {
+        "code": "Udre",
+        "level": 6,
+        "kills": 0,
+        "farm": 18,
+        "items": 3,
+        "gold": 624,
+        "wood": 19,
+        "tactic": "farm",
+        "tomes": {},
+        "x": -58,
+        "y": -4036
+      }
+    ]
+  },
+  {
+    "time": 900,
+    "winner": null,
+    "wave": 46,
+    "score": [
+      2,
+      1
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        15000,
+        15000
+      ]
+    ],
+    "towers": [
+      54,
+      49
+    ],
+    "flags": [
+      0,
+      0
+    ],
+    "buys": 0,
+    "transfers": 6,
+    "heroes": [
+      {
+        "code": "H00A",
+        "level": 7,
+        "kills": 0,
+        "farm": 29,
+        "items": 5,
+        "gold": 904,
+        "wood": 35,
+        "tactic": "lane",
+        "tomes": {},
+        "x": -1878,
+        "y": -3948
+      },
+      {
+        "code": "H00H",
+        "level": 8,
+        "kills": 0,
+        "farm": 52,
+        "items": 5,
+        "gold": 272,
+        "wood": 59,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 468,
+        "y": 494
+      },
+      {
+        "code": "H00E",
+        "level": 7,
+        "kills": 1,
+        "farm": 36,
+        "items": 5,
+        "gold": 273,
+        "wood": 45,
+        "tactic": "lane",
+        "tomes": {},
+        "x": -1966,
+        "y": -3945
+      },
+      {
+        "code": "O004",
+        "level": 7,
+        "kills": 0,
+        "farm": 47,
+        "items": 5,
+        "gold": 1311,
+        "wood": 42,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 746,
+        "y": 459
+      },
+      {
+        "code": "Uwar",
+        "level": 7,
+        "kills": 1,
+        "farm": 30,
+        "items": 5,
+        "gold": 103,
+        "wood": 38,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 1515,
+        "y": 304
+      },
+      {
+        "code": "Udre",
+        "level": 7,
+        "kills": 0,
+        "farm": 25,
+        "items": 4,
+        "gold": 72,
+        "wood": 29,
+        "tactic": "lane",
+        "tomes": {},
+        "x": 1104,
+        "y": -4060
+      }
+    ]
+  },
+  {
+    "time": 1200,
+    "winner": null,
+    "wave": 60,
+    "score": [
+      6,
+      1
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        15000,
+        15000
+      ]
+    ],
+    "towers": [
+      54,
+      49
+    ],
+    "flags": [
+      0,
+      0
+    ],
+    "buys": 14,
+    "transfers": 6,
+    "heroes": [
+      {
+        "code": "H00A",
+        "level": 11,
+        "kills": 0,
+        "farm": 53,
+        "items": 6,
+        "gold": 78,
+        "wood": 58,
+        "tactic": "gank",
+        "tomes": {
+          "str": 8,
+          "hp": 100,
+          "agi": 2,
+          "int": 2
+        },
+        "x": -2137,
+        "y": -3780
+      },
+      {
+        "code": "H00H",
+        "level": 12,
+        "kills": 4,
+        "farm": 85,
+        "items": 6,
+        "gold": 4491,
+        "wood": 48,
+        "tactic": "siege",
+        "tomes": {
+          "str": 4,
+          "agi": 4,
+          "int": 4
+        },
+        "x": 2891,
+        "y": -197
+      },
+      {
+        "code": "H00E",
+        "level": 9,
+        "kills": 1,
+        "farm": 41,
+        "items": 6,
+        "gold": 71,
+        "wood": 42,
+        "tactic": "push",
+        "tomes": {
+          "hp": 50
+        },
+        "x": 0,
+        "y": 576
+      },
+      {
+        "code": "O004",
+        "level": 9,
+        "kills": 0,
+        "farm": 58,
+        "items": 6,
+        "gold": 203,
+        "wood": 58,
+        "tactic": "farm",
+        "tomes": {
+          "agi": 4,
+          "hp": 150
+        },
+        "x": -147,
+        "y": -1901
+      },
+      {
+        "code": "Uwar",
+        "level": 8,
+        "kills": 1,
+        "farm": 31,
+        "items": 5,
+        "gold": 184,
+        "wood": 39,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 2786,
+        "y": -124
+      },
+      {
+        "code": "Udre",
+        "level": 7,
+        "kills": 0,
+        "farm": 26,
+        "items": 4,
+        "gold": 155,
+        "wood": 30,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": 2529,
+        "y": 106
+      }
+    ]
+  },
+  {
+    "time": 1500,
+    "winner": null,
+    "wave": 74,
+    "score": [
+      11,
+      1
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        15000,
+        15000
+      ]
+    ],
+    "towers": [
+      54,
+      33
+    ],
+    "flags": [
+      0,
+      0
+    ],
+    "buys": 33,
+    "transfers": 6,
+    "heroes": [
+      {
+        "code": "H00A",
+        "level": 13,
+        "kills": 0,
+        "farm": 77,
+        "items": 6,
+        "gold": 315,
+        "wood": 90,
+        "tactic": "lane",
+        "tomes": {
+          "str": 20,
+          "hp": 100,
+          "agi": 4,
+          "int": 4
+        },
+        "x": 1259,
+        "y": 361
+      },
+      {
+        "code": "H00H",
+        "level": 16,
+        "kills": 9,
+        "farm": 116,
+        "items": 5,
+        "gold": 1325,
+        "wood": 89,
+        "tactic": "farm",
+        "tomes": {
+          "str": 16,
+          "agi": 16,
+          "int": 16
+        },
+        "x": 1679,
+        "y": 285
+      },
+      {
+        "code": "H00E",
+        "level": 12,
+        "kills": 1,
+        "farm": 45,
+        "items": 6,
+        "gold": 146,
+        "wood": 50,
+        "tactic": "retreat",
+        "tomes": {
+          "hp": 100,
+          "str": 4,
+          "agi": 2,
+          "int": 2
+        },
+        "x": -410,
+        "y": -1815
+      },
+      {
+        "code": "O004",
+        "level": 10,
+        "kills": 0,
+        "farm": 66,
+        "items": 6,
+        "gold": 15,
+        "wood": 68,
+        "tactic": "farm",
+        "tomes": {
+          "agi": 6,
+          "hp": 300
+        },
+        "x": 2903,
+        "y": -137
+      },
+      {
+        "code": "Uwar",
+        "level": 8,
+        "kills": 1,
+        "farm": 34,
+        "items": 5,
+        "gold": 514,
+        "wood": 44,
+        "tactic": "lane",
+        "tomes": {},
+        "x": 3455,
+        "y": -369
+      },
+      {
+        "code": "Udre",
+        "level": 7,
+        "kills": 0,
+        "farm": 28,
+        "items": 4,
+        "gold": 346,
+        "wood": 33,
+        "tactic": "kite",
+        "tomes": {},
+        "x": 289,
+        "y": -1667
+      }
+    ]
+  },
+  {
+    "time": 1800,
+    "winner": null,
+    "wave": 88,
+    "score": [
+      20,
+      2
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        18734,
+        19500
+      ]
+    ],
+    "towers": [
+      54,
+      28
+    ],
+    "flags": [
+      0,
+      1
+    ],
+    "buys": 47,
+    "transfers": 7,
+    "heroes": [
+      {
+        "code": "H00A",
+        "level": 15,
+        "kills": 1,
+        "farm": 90,
+        "items": 6,
+        "gold": 787,
+        "wood": 118,
+        "tactic": "lane",
+        "tomes": {
+          "str": 28,
+          "hp": 150,
+          "agi": 4,
+          "int": 4
+        },
+        "x": 631,
+        "y": -1981
+      },
+      {
+        "code": "H00H",
+        "level": 21,
+        "kills": 16,
+        "farm": 144,
+        "items": 6,
+        "gold": 2813,
+        "wood": 145,
+        "tactic": "hold",
+        "tomes": {
+          "str": 24,
+          "agi": 24,
+          "int": 24
+        },
+        "x": 3155,
+        "y": -1686
+      },
+      {
+        "code": "H00E",
+        "level": 13,
+        "kills": 2,
+        "farm": 50,
+        "items": 6,
+        "gold": 871,
+        "wood": 63,
+        "tactic": "retreat",
+        "tomes": {
+          "hp": 200,
+          "str": 4,
+          "agi": 2,
+          "int": 2
+        },
+        "x": 3980,
+        "y": -2059
+      },
+      {
+        "code": "O004",
+        "level": 10,
+        "kills": 0,
+        "farm": 75,
+        "items": 6,
+        "gold": 399,
+        "wood": 76,
+        "tactic": "retreat",
+        "tomes": {
+          "agi": 8,
+          "hp": 350
+        },
+        "x": 2844,
+        "y": -234
+      },
+      {
+        "code": "Uwar",
+        "level": 9,
+        "kills": 2,
+        "farm": 39,
+        "items": 6,
+        "gold": 196,
+        "wood": 48,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": 3024,
+        "y": 185
+      },
+      {
+        "code": "Udre",
+        "level": 9,
+        "kills": 0,
+        "farm": 35,
+        "items": 4,
+        "gold": 255,
+        "wood": 20,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": 4067,
+        "y": -1070
+      }
+    ]
+  },
+  {
+    "time": 2100,
+    "winner": null,
+    "wave": 102,
+    "score": [
+      25,
+      3
+    ],
+    "bases": [
+      [
+        37500,
+        37500
+      ],
+      [
+        23895,
+        24000
+      ]
+    ],
+    "towers": [
+      53,
+      28
+    ],
+    "flags": [
+      4,
+      1
+    ],
+    "buys": 61,
+    "transfers": 8,
+    "heroes": [
+      {
+        "code": "H00A",
+        "level": 17,
+        "kills": 1,
+        "farm": 108,
+        "items": 5,
+        "gold": 1046,
+        "wood": 128,
+        "tactic": "siege",
+        "tomes": {
+          "str": 32,
+          "hp": 150,
+          "agi": 4,
+          "int": 4
+        },
+        "x": 4440,
+        "y": -2205
+      },
+      {
+        "code": "H00H",
+        "level": 24,
+        "kills": 21,
+        "farm": 188,
+        "items": 6,
+        "gold": 4486,
+        "wood": 183,
+        "tactic": "disengage",
+        "tomes": {
+          "str": 28,
+          "agi": 28,
+          "int": 28
+        },
+        "x": 3215,
+        "y": -2012
+      },
+      {
+        "code": "H00E",
+        "level": 14,
+        "kills": 2,
+        "farm": 55,
+        "items": 6,
+        "gold": 371,
+        "wood": 39,
+        "tactic": "lane",
+        "tomes": {
+          "hp": 200,
+          "str": 8,
+          "agi": 2,
+          "int": 2
+        },
+        "x": -1194,
+        "y": -1981
+      },
+      {
+        "code": "O004",
+        "level": 11,
+        "kills": 0,
+        "farm": 83,
+        "items": 6,
+        "gold": 522,
+        "wood": 79,
+        "tactic": "duel",
+        "tomes": {
+          "agi": 12,
+          "hp": 350
+        },
+        "x": 3719,
+        "y": -2015
+      },
+      {
+        "code": "Uwar",
+        "level": 10,
+        "kills": 2,
+        "farm": 48,
+        "items": 6,
+        "gold": 336,
+        "wood": 57,
+        "tactic": "duel",
+        "tomes": {
+          "int": 4
+        },
+        "x": 3581,
+        "y": -1726
+      },
+      {
+        "code": "Udre",
+        "level": 9,
+        "kills": 0,
+        "farm": 38,
+        "items": 4,
+        "gold": 576,
+        "wood": 25,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 3150,
+        "y": -1990
+      }
+    ]
+  },
+  {
+    "time": 2400,
+    "winner": null,
+    "wave": 116,
+    "score": [
+      29,
+      3
+    ],
+    "bases": [
+      [
+        37500,
+        37500
+      ],
+      [
+        27878,
+        28500
+      ]
+    ],
+    "towers": [
+      51,
+      26
+    ],
+    "flags": [
+      4,
+      2
+    ],
+    "buys": 85,
+    "transfers": 8,
+    "heroes": [
+      {
+        "code": "H00A",
+        "level": 18,
+        "kills": 1,
+        "farm": 120,
+        "items": 6,
+        "gold": 1735,
+        "wood": 137,
+        "tactic": "siege",
+        "tomes": {
+          "str": 32,
+          "hp": 150,
+          "agi": 4,
+          "int": 4
+        },
+        "x": 3581,
+        "y": -2486
+      },
+      {
+        "code": "H00H",
+        "level": 28,
+        "kills": 24,
+        "farm": 209,
+        "items": 6,
+        "gold": 2309,
+        "wood": 156,
+        "tactic": "push",
+        "tomes": {
+          "str": 56,
+          "agi": 56,
+          "int": 62
+        },
+        "x": -968,
+        "y": -624
+      },
+      {
+        "code": "H00E",
+        "level": 17,
+        "kills": 3,
+        "farm": 68,
+        "items": 6,
+        "gold": 1104,
+        "wood": 57,
+        "tactic": "siege",
+        "tomes": {
+          "hp": 200,
+          "str": 14,
+          "agi": 2,
+          "int": 2
+        },
+        "x": 4372,
+        "y": -2094
+      },
+      {
+        "code": "O004",
+        "level": 12,
+        "kills": 0,
+        "farm": 86,
+        "items": 6,
+        "gold": 424,
+        "wood": 82,
+        "tactic": "farm",
+        "tomes": {
+          "agi": 14,
+          "hp": 350
+        },
+        "x": 2013,
+        "y": -2133
+      },
+      {
+        "code": "Uwar",
+        "level": 11,
+        "kills": 2,
+        "farm": 55,
+        "items": 6,
+        "gold": 347,
+        "wood": 63,
+        "tactic": "retreat",
+        "tomes": {
+          "int": 8
+        },
+        "x": 3582,
+        "y": -387
+      },
+      {
+        "code": "Udre",
+        "level": 10,
+        "kills": 0,
+        "farm": 44,
+        "items": 4,
+        "gold": 270,
+        "wood": 17,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": 2784,
+        "y": -15
+      }
+    ]
+  },
+  {
+    "time": 2660.25,
+    "winner": 0,
+    "wave": 128,
+    "score": [
+      35,
+      4
+    ],
+    "bases": [
+      [
+        36200,
+        37500
+      ],
+      [
+        0,
+        33000
+      ]
+    ],
+    "towers": [
+      51,
+      14
+    ],
+    "flags": [
+      4,
+      3
+    ],
+    "buys": 98,
+    "transfers": 8,
+    "heroes": [
+      {
+        "code": "H00A",
+        "level": 21,
+        "kills": 1,
+        "farm": 128,
+        "items": 6,
+        "gold": 863,
+        "wood": 134,
+        "tactic": "siege",
+        "tomes": {
+          "str": 38,
+          "hp": 150,
+          "agi": 8,
+          "int": 8
+        },
+        "x": 4441,
+        "y": -2138
+      },
+      {
+        "code": "H00H",
+        "level": 31,
+        "kills": 27,
+        "farm": 225,
+        "items": 6,
+        "gold": 1335,
+        "wood": 189,
+        "tactic": "siege",
+        "tomes": {
+          "str": 64,
+          "agi": 64,
+          "int": 76
+        },
+        "x": 3987,
+        "y": -2254
+      },
+      {
+        "code": "H00E",
+        "level": 17,
+        "kills": 3,
+        "farm": 68,
+        "items": 6,
+        "gold": 304,
+        "wood": 49,
+        "tactic": "siege",
+        "tomes": {
+          "hp": 200,
+          "str": 18,
+          "agi": 2,
+          "int": 2
+        },
+        "x": 4379,
+        "y": -2117
+      },
+      {
+        "code": "O004",
+        "level": 12,
+        "kills": 0,
+        "farm": 87,
+        "items": 6,
+        "gold": 541,
+        "wood": 85,
+        "tactic": "retreat",
+        "tomes": {
+          "agi": 14,
+          "hp": 350
+        },
+        "x": 4098,
+        "y": -2183
+      },
+      {
+        "code": "Uwar",
+        "level": 12,
+        "kills": 3,
+        "farm": 55,
+        "items": 6,
+        "gold": 347,
+        "wood": 53,
+        "tactic": "retreat",
+        "tomes": {
+          "int": 8
+        },
+        "x": 4328,
+        "y": -1666
+      },
+      {
+        "code": "Udre",
+        "level": 11,
+        "kills": 0,
+        "farm": 45,
+        "items": 4,
+        "gold": 429,
+        "wood": 20,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": 4089,
+        "y": -2031
+      }
+    ]
+  }
+]

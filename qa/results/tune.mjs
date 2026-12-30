@@ -1,0 +1,17 @@
+import fs from 'node:fs'
+const file='public/aiStrategy.js',src=fs.readFileSync(file,'utf8')
+if(src.includes('function pushOpenKeep'))throw Error('already patched')
+const modified=src.replace('// Refresh one team plan',"// When the lanes are open, late waves arrive too often to recall every\n// attacker. Keep one defender against light pressure and allow a committed\n// attacker to finish their approach while their own keep remains safe.\nfunction pushOpenKeep(s,team,mine,plan,intruders) {\n  if(s.rules!=='classic' || s.size!==2 || s.judgeId || !mine.length)return\n  const own=s.units.find(u=>u.kind==='base' && u.team===team)\n  const keep=s.units.find(u=>u.kind==='base' && u.team===1-team && u.hp>0 && !u.invulnerable)\n  if(!keep || !own || life(own)<.73)return\n  const guards=s.units.filter(u=>u.team===1-team && u.kind==='tower' && u.hp>0 && !u.spawner && !u.invulnerable)\n  if(guards.length>18 || guards.some(t=>t.damage>0 && !t.approach && dist2(t,keep)<925**2))return\n  const important=intruders.filter(u=>u.kind==='hero' || u.boss || u.siege)\n  if(important.length>1 || intruders.length>7 || important.some(u=>dist2(u,own)<850**2))return\n  const ready=mine.filter(h=>h.bot && !h.temporaryBot && !h.resting && !h.recall && h.difficulty>=3 && h.level>=12 && life(h)>.60)\n  if(!ready.length)return\n  let guard\n  if(intruders.length){\n    // If there is no one to defend, keep the original defensive assignment.\n    guard=mine.filter(h=>!h.resting && life(h)>.48 && !h.recall)\n      .sort((a,b)=>dist2(a,own)-dist2(b,own)||a.id-b.id)[0]\n    if(!guard || dist2(guard,own)>2600**2 && important.length)return\n    const threat=important[0]||intruders[0]\n    plan.jobs[guard.id]={type:'defend',lane:closestLane(s,threat),to:threat.id}\n  }\n  for(const h of ready){\n    if(h!==guard)plan.jobs[h.id]={type:'push',lane:keep.lane??1,to:keep.id,finish:true}\n  }\n}\n\n"+'// Refresh one team plan')
+ .replace('    classicPlan(s,plan,team,partners,idle,role)','    classicPlan(s,plan,team,partners,idle,role)\n    pushOpenKeep(s,team,mine,plan,intruders)')
+ .replace('if(ctx.push && dest && !hazard && !ctx.siege && !ctx.contested && dist2(h,dest)>1350**2){','if(ctx.push && dest && (!hazard || job.finish && ctx.near>240) && !ctx.siege && !ctx.contested && dist2(h,dest)>1350**2){')
+if(!modified.includes('pushOpenKeep(s,team,mine,plan,intruders)\n')||!modified.includes('job.finish'))throw Error('patch failed')
+fs.writeFileSync('qa/results/beforePush24.js',src)
+fs.writeFileSync(file,modified)
+const pace=fs.readFileSync('qa/pace24.mjs','utf8')
+fs.writeFileSync('qa/push24.mjs',pace.replace('  step(s,5)',`  step(s,5)
+  if(s.time%300===0||s.winner!==null){
+    const forts=s.units.filter(t=>t.team===1 && t.kind==='tower' && t.hp>0 && !t.spawner && !t.invulnerable)
+    const details=forts.filter(t=>Math.hypot(t.x-bases[1].x,t.y-bases[1].y)<925 && !t.approach && t.damage>0)
+    console.log('check',s.time,JSON.stringify(s.aiTeams[0].jobs),forts.length,details.map(t=>t.code),heroes.map(h=>Math.round(h.x)))
+    if(s.time>=2400&&s.time<=3600)writeFileSync('qa/results/temp-'+s.time+'.txt',JSON.stringify(s))
+  }`).replace('pace24-','push24-'))

@@ -1,0 +1,29 @@
+{
+  "screens": [
+    {
+      "name": "res24-desktop",
+      "width": 1366,
+      "height": 768,
+      "colors": 3030
+    },
+    {
+      "name": "res24-trade",
+      "width": 1366,
+      "height": 768,
+      "colors": 759
+    },
+    {
+      "name": "res24-mobile",
+      "width": 844,
+      "height": 390,
+      "colors": 2131
+    },
+    {
+      "name": "res24-mshop",
+      "width": 844,
+      "height": 390,
+      "colors": 616
+    }
+  ],
+  "problems": []
+}

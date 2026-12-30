@@ -1,0 +1,142 @@
+"""Export attack timing used by Classic from JDay199b and Warcraft III Custom_V1.
+
+Run with Python on Windows, passing the paths to War3x.mpq and StormLib.dll.
+Like ability_build.py, this only uses the supplied map and local game tables.
+"""
+from pathlib import Path
+import ctypes as c
+import json
+import re
+import sys
+
+root = Path(__file__).resolve().parents[1]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(root.parent / 'Judgement' / 'tools'))
+from data_objects import units, source
+
+lib = c.WinDLL(sys.argv[2], use_last_error=True)
+lib.SFileOpenArchive.restype = lib.SFileOpenFileEx.restype = lib.SFileReadFile.restype = c.c_bool
+
+
+def archive(path):
+    handle = c.c_void_p()
+    if not lib.SFileOpenArchive(c.c_wchar_p(str(path.resolve())), 0, 0x10100, c.byref(handle)):
+        raise OSError(c.get_last_error(), str(path))
+    return handle
+
+
+def read(handle, path):
+    f = c.c_void_p()
+    if not lib.SFileOpenFileEx(handle, path.encode(), 0, c.byref(f)):
+        return b''
+    try:
+        size = lib.SFileGetFileSize(f, None)
+        assert 0 < size < 20000000, (path, size)
+        data = c.create_string_buffer(size)
+        n = c.c_uint()
+        assert lib.SFileReadFile(f, data, size, c.byref(n), None) and n.value == size
+        return data.raw
+    finally:
+        lib.SFileCloseFile(f)
+
+
+def slk(data):
+    x = y = 1
+    cells = {}
+    for line in data.decode('latin1').splitlines():
+        if not line.startswith('C;'):
+            continue
+        for field in line.split(';')[1:]:
+            if field.startswith('X'):
+                x = int(field[1:])
+            elif field.startswith('Y'):
+                y = int(field[1:])
+            elif field.startswith('K'):
+                cells.setdefault(y, {})[x] = field[1:].strip('"')
+    return {r[1]: {cells[1][k]: v for k, v in r.items() if k in cells[1]}
+            for i, r in cells.items() if i != 1 and 1 in r}
+
+
+def profiles(data, rows):
+    current = None
+    for line in data.decode('latin1').splitlines():
+        line = line.strip()
+        if line.startswith('[') and line.endswith(']'):
+            current = rows.setdefault(line[1:-1], {})
+        elif current is not None and '=' in line:
+            key, value = line.split('=', 1)
+            if key.lower() in ('missilespeed', 'missilehoming'):
+                current[key.lower()] = value.split(',')[0]
+
+
+def number(value):
+    if not str(value).strip(' _-'):
+        return 0
+    n = round(float(value), 5)
+    return int(n) if n.is_integer() else n
+
+
+def load():
+    game = archive(Path(sys.argv[1]))
+    m = archive(root.parent / 'JDay199b.w3x')
+    fields = {}
+    rows = {}
+    try:
+        assert read(m, 'war3map.w3u') == (source / 'war3map.w3u').read_bytes()
+        for handle, prefix in [(game, 'Units\\'), (game, 'Custom_V1\\Units\\'), (m, 'Units\\')]:
+            meta = slk(read(handle, prefix + 'UnitMetaData.slk'))
+            for key, item in meta.items():
+                if item.get('index', '-1') in ('0', '-1', '-', '_'):
+                    fields[item['field'].lower()] = key
+            for name in ('UnitData', 'UnitWeapons', 'UnitBalance'):
+                for uid, row in slk(read(handle, prefix + name + '.slk')).items():
+                    rows.setdefault(uid, {}).update({k.lower(): v for k, v in row.items()})
+            for race in ('Human', 'Orc', 'NightElf', 'Undead', 'Neutral', 'Campaign'):
+                profiles(read(handle, prefix + race + 'UnitFunc.txt'), rows)
+    finally:
+        lib.SFileCloseArchive(game)
+        lib.SFileCloseArchive(m)
+    return rows, fields
+
+
+rows, fields = load()
+hero_ids = set(json.loads((root / 'public/heroData19.js').read_text('utf8').split('export const combat = ')[1]))
+ids = hero_ids.copy()
+for name in ('events19', 'sim', 'world', 'abilities', 'classicShop19', 'classicUnits19'):
+    path = root / ('public/' + name + '.js')
+    if path.is_file():
+        data = path.read_text('utf8')
+        ids.update(re.findall(r"""['"]([A-Za-z0-9]{4})['"]""", data))
+        if name == 'classicUnits19':
+            ids.update(re.findall(r'^  (\w{4}):\[', data, re.M))
+
+timing = {}
+for uid in sorted(ids):
+    overrides = units.get(uid, {})
+    base = overrides.get('base', uid)
+    if base not in rows:
+        continue
+    row = rows[base]
+
+    def get(key):
+        return overrides.get(fields[key], row.get(key, 0))
+
+    cooldown = number(get('cool1'))
+    if not cooldown:
+        continue
+    weapon = get('weaptp1')
+    missile = weapon not in ('normal', 'instant', '_', '-', 0)
+    speed = number(get('missilespeed')) if missile else 0
+    timing[uid] = [number(get(k)) for k in ('dmgpt1', 'backsw1', 'turnrate', 'propwin', 'rngbuff1')]
+    timing[uid] += [speed, cooldown, int(speed > 0 and not number(get('missilehoming')))]
+    timing[uid] += [number(get('castpt')), number(get('collision'))]
+
+assert hero_ids <= timing.keys()
+print('Exporting', len(timing), 'units including', len(hero_ids), 'heroes')
+output = """// Generated by tools/attack_timing19.py. Numeric primary weapon data.
+// Damage point, backswing, turn rate, propulsion window (deg), range buffer,
+// missile speed (0 = direct), base period, non-homing, cast point, collision.
+export const timing = {
+"""
+output += ',\n'.join(json.dumps(k) + ':' + json.dumps(v, separators=(',', ':')) for k, v in timing.items())
+(root / 'public/attackTiming19.js').write_text(output + '\n}\n', encoding='utf8')

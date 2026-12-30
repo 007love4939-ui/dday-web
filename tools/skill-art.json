@@ -1,0 +1,7187 @@
+{
+ "models": {
+  "thunderclapcaster": {
+   "path": "Abilities/Spells/Human/Thunderclap/ThunderclapCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "nothing",
+     -4294966496
+    ],
+    [
+     "stand",
+     1300
+    ]
+   ]
+  },
+  "feralspirittarget": {
+   "path": "Abilities/Spells/Orc/FeralSpirit/feralspirittarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1666
+    ]
+   ]
+  },
+  "roarcaster": {
+   "path": "Abilities/Spells/NightElf/BattleRoar/RoarCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     867
+    ]
+   ]
+  },
+  "monsoonrain": {
+   "path": "Abilities/Spells/Other/Monsoon/MonsoonRain.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2667
+    ],
+    [
+     "Stand",
+     2066
+    ],
+    [
+     "Death",
+     234
+    ]
+   ]
+  },
+  "monsoonbolttarget": {
+   "path": "Abilities/Spells/Other/Monsoon/MonsoonBoltTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     4000
+    ]
+   ]
+  },
+  "entanglingrootstarget": {
+   "path": "Abilities/Spells/NightElf/EntanglingRoots/EntanglingRootsTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     967
+    ],
+    [
+     "Death",
+     966
+    ],
+    [
+     "Stand",
+     833
+    ],
+    [
+     "Birth Medium",
+     967
+    ],
+    [
+     "Death Medium",
+     966
+    ],
+    [
+     "Stand Medium",
+     833
+    ],
+    [
+     "Birth Large",
+     966
+    ],
+    [
+     "Death Large",
+     967
+    ],
+    [
+     "Stand Large",
+     833
+    ]
+   ]
+  },
+  "neutralbuildingexplosion": {
+   "path": "Objects/Spawnmodels/Other/NeutralBuildingExplosion/NeutralBuildingExplosion.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     7400
+    ]
+   ]
+  },
+  "flamestriketarget": {
+   "path": "Abilities/Spells/Human/FlameStrike/FlameStrikeTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "birth",
+     133
+    ],
+    [
+     "stand",
+     3000
+    ],
+    [
+     "death",
+     8667
+    ]
+   ]
+  },
+  "flamestrike1": {
+   "path": "Abilities/Spells/Human/FlameStrike/FlameStrike1.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "birth",
+     7167
+    ],
+    [
+     "stand",
+     667
+    ],
+    [
+     "death",
+     3333
+    ]
+   ]
+  },
+  "flamestrike2": {
+   "path": "Abilities/Spells/Human/FlameStrike/FlameStrike2.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "birth",
+     7167
+    ],
+    [
+     "stand",
+     667
+    ],
+    [
+     "death",
+     3333
+    ]
+   ]
+  },
+  "flamestrike": {
+   "path": "Abilities/Spells/Human/FlameStrike/FlameStrike.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "birth",
+     7167
+    ],
+    [
+     "stand",
+     667
+    ],
+    [
+     "death",
+     3333
+    ]
+   ]
+  },
+  "bloodimpact": {
+   "path": "Abilities/Weapons/Blood/BloodImpact.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     500
+    ]
+   ]
+  },
+  "demolisherfiremissile": {
+   "path": "Abilities/Weapons/DemolisherFireMissile/DemolisherFireMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Death",
+     1967
+    ],
+    [
+     "Stand",
+     1167
+    ]
+   ]
+  },
+  "shadowstrike": {
+   "path": "Abilities/Spells/NightElf/shadowstrike/shadowstrike.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     334
+    ],
+    [
+     "Stand",
+     1100
+    ],
+    [
+     "Death",
+     334
+    ]
+   ]
+  },
+  "defendcaster": {
+   "path": "Abilities/Spells/Human/Defend/DefendCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Nothing",
+     466
+    ],
+    [
+     "Birth",
+     500
+    ]
+   ]
+  },
+  "berserkertarget": {
+   "path": "Abilities/Spells/Orc/Berserker/Berserkertarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "stand",
+     1433
+    ]
+   ]
+  },
+  "shockwavemissile": {
+   "path": "Abilities/Spells/Orc/Shockwave/ShockwaveMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     33
+    ],
+    [
+     "stand",
+     1166
+    ],
+    [
+     "Death",
+     400
+    ]
+   ]
+  },
+  "levelupcaster": {
+   "path": "Abilities/Spells/Other/Levelup/Levelupcaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1867
+    ]
+   ]
+  },
+  "mirrorimagecaster": {
+   "path": "Abilities/Spells/Orc/MirrorImage/MirrorImageCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1000
+    ]
+   ]
+  },
+  "mirrorimagedeathcaster": {
+   "path": "Abilities/Spells/Orc/MirrorImage/MirrorImageDeathCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     900
+    ]
+   ]
+  },
+  "manaburntarget": {
+   "path": "Abilities/Spells/NightElf/ManaBurn/ManaBurnTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     800
+    ]
+   ]
+  },
+  "owl": {
+   "path": "Units/NightElf/Owl/Owl.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Walk",
+     1334
+    ],
+    [
+     "Stand 2",
+     1333
+    ],
+    [
+     "Stand 3",
+     2667
+    ],
+    [
+     "Birth",
+     666
+    ],
+    [
+     "Death",
+     500
+    ]
+   ]
+  },
+  "thunderclaptarget": {
+   "path": "Abilities/Spells/Human/Thunderclap/ThunderclapTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     434
+    ],
+    [
+     "Stand",
+     2367
+    ],
+    [
+     "Death",
+     3333
+    ]
+   ]
+  },
+  "divineshieldtarget": {
+   "path": "Abilities/Spells/Human/DivineShield/DivineShieldTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     900
+    ],
+    [
+     "Stand",
+     700
+    ],
+    [
+     "Death",
+     700
+    ]
+   ]
+  },
+  "cryptfiendmissile": {
+   "path": "Abilities/Weapons/CryptFiendMissile/CryptFiendMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Walk",
+     1433
+    ],
+    [
+     "Birth",
+     1433
+    ],
+    [
+     "Stand",
+     1433
+    ],
+    [
+     "Death",
+     334
+    ]
+   ]
+  },
+  "frostwyrmmissile": {
+   "path": "Abilities/Weapons/FrostWyrmMissile/FrostWyrmMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     500
+    ],
+    [
+     "Death",
+     6300
+    ]
+   ]
+  },
+  "stormbolttarget": {
+   "path": "Abilities/Spells/Human/StormBolt/StormBoltTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     434
+    ],
+    [
+     "Stand",
+     2367
+    ],
+    [
+     "Death",
+     3333
+    ]
+   ]
+  },
+  "thornsauradamage": {
+   "path": "Abilities/Spells/NightElf/ThornsAura/ThornsAuraDamage.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     534
+    ],
+    [
+     "Death",
+     534
+    ]
+   ]
+  },
+  "rainoffiretarget": {
+   "path": "Abilities/Spells/Demon/RainOfFire/RainOfFireTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     3300
+    ]
+   ]
+  },
+  "impalecaster": {
+   "path": "Abilities/Spells/Undead/Impale/ImpaleCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1400
+    ]
+   ]
+  },
+  "impalemisstarget": {
+   "path": "Abilities/Spells/Undead/Impale/ImpaleMissTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1400
+    ]
+   ]
+  },
+  "purgebufftarget": {
+   "path": "Abilities/Spells/Orc/Purge/PurgeBuffTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1167
+    ],
+    [
+     "Stand",
+     733
+    ],
+    [
+     "Death",
+     967
+    ],
+    [
+     "Birth Medium",
+     1166
+    ],
+    [
+     "Stand Medium",
+     734
+    ],
+    [
+     "Death Medium",
+     967
+    ],
+    [
+     "Birth Large",
+     1167
+    ],
+    [
+     "Stand Large",
+     733
+    ],
+    [
+     "Death Large",
+     967
+    ]
+   ]
+  },
+  "boltimpact": {
+   "path": "Abilities/Weapons/Bolt/BoltImpact.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     800
+    ]
+   ]
+  },
+  "doomtarget": {
+   "path": "Abilities/Spells/Other/Doom/DoomTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Birth",
+     1034
+    ]
+   ]
+  },
+  "farseermissile": {
+   "path": "Abilities/Weapons/FarseerMissile/FarseerMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Birth",
+     33
+    ],
+    [
+     "Death",
+     900
+    ]
+   ]
+  },
+  "fanofknivescaster": {
+   "path": "Abilities/Spells/NightElf/FanOfKnives/FanOfKnivesCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth - 1",
+     1600
+    ],
+    [
+     "Birth - 2",
+     1600
+    ],
+    [
+     "Birth - 3",
+     1600
+    ],
+    [
+     "Death",
+     1600
+    ]
+   ]
+  },
+  "darksummonmissile": {
+   "path": "Abilities/Spells/Undead/DarkSummoning/DarkSummonMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Death",
+     33
+    ],
+    [
+     "Stand",
+     1600
+    ],
+    [
+     "Birth",
+     33
+    ]
+   ]
+  },
+  "darksummontarget": {
+   "path": "Abilities/Spells/Undead/DarkSummoning/DarkSummonTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     667
+    ],
+    [
+     "Death",
+     434
+    ],
+    [
+     "Stand",
+     334
+    ]
+   ]
+  },
+  "stasistotem": {
+   "path": "Units/Orc/StasisTotem/StasisTotem.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1867
+    ],
+    [
+     "Portrait",
+     300
+    ],
+    [
+     "Stand",
+     1500
+    ],
+    [
+     "Death Alternate",
+     1367
+    ],
+    [
+     "Death",
+     1666
+    ],
+    [
+     "Stand Alternate",
+     1733
+    ]
+   ]
+  },
+  "breathoffiretarget": {
+   "path": "Abilities/Spells/Other/BreathOfFire/BreathOfFireTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     500
+    ],
+    [
+     "Death",
+     1500
+    ],
+    [
+     "Birth",
+     33
+    ]
+   ]
+  },
+  "breathoffiredamage": {
+   "path": "Abilities/Spells/Other/BreathOfFire/BreathOfFireDamage.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     2100
+    ],
+    [
+     "Birth",
+     100
+    ],
+    [
+     "Death",
+     100
+    ]
+   ]
+  },
+  "battrollblood": {
+   "path": "Objects/Spawnmodels/Orc/OrcBlood/BattrollBlood.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2333
+    ]
+   ]
+  },
+  "immolationredtarget": {
+   "path": "Abilities/Spells/Other/ImmolationRed/ImmolationREDTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     2100
+    ],
+    [
+     "Birth",
+     333
+    ],
+    [
+     "Death",
+     334
+    ]
+   ]
+  },
+  "nagabloodwindserpent": {
+   "path": "Objects/Spawnmodels/Naga/NagaBlood/NagaBloodWindserpent.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2133
+    ]
+   ]
+  },
+  "smallflamespawn": {
+   "path": "Objects/Spawnmodels/Human/SmallFlameSpawn/SmallFlameSpawn.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "birth",
+     6667
+    ],
+    [
+     "stand",
+     667
+    ],
+    [
+     "death",
+     3333
+    ]
+   ]
+  },
+  "ucanceldeath": {
+   "path": "Objects/Spawnmodels/Undead/UCancelDeath/UCancelDeath.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2867
+    ]
+   ]
+  },
+  "warstompcaster": {
+   "path": "Abilities/Spells/Orc/WarStomp/WarStompCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "stand",
+     1300
+    ]
+   ]
+  },
+  "spiritofvengeanceorbs2": {
+   "path": "Abilities/Spells/NightElf/SpiritOfVengeance/SpiritOfVengeanceOrbs2.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     3333
+    ]
+   ]
+  },
+  "spiritofvengeancebirthmissile": {
+   "path": "Abilities/Spells/NightElf/SpiritOfVengeance/SpiritOfVengeanceBirthMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Death",
+     2333
+    ],
+    [
+     "Stand",
+     1600
+    ],
+    [
+     "Birth",
+     333
+    ]
+   ]
+  },
+  "starfalltarget": {
+   "path": "Abilities/Spells/NightElf/Starfall/StarfallTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     3300
+    ]
+   ]
+  },
+  "cyclonetarget": {
+   "path": "Abilities/Spells/NightElf/Cyclone/CycloneTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1100
+    ],
+    [
+     "Stand",
+     3266
+    ],
+    [
+     "Death",
+     5000
+    ]
+   ]
+  },
+  "rejuvenationtarget": {
+   "path": "Abilities/Spells/NightElf/Rejuvenation/RejuvenationTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     67
+    ],
+    [
+     "Stand",
+     533
+    ],
+    [
+     "Death",
+     100
+    ]
+   ]
+  },
+  "markofchaostarget": {
+   "path": "Abilities/Spells/Human/MarkOfChaos/MarkOfChaosTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2333
+    ]
+   ]
+  },
+  "sludgemissile": {
+   "path": "Abilities/Weapons/SludgeMissile/SludgeMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     500
+    ],
+    [
+     "Death",
+     2333
+    ]
+   ]
+  },
+  "orbcorruption": {
+   "path": "Abilities/Spells/Items/OrbCorruption/OrbCorruption.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Death",
+     66
+    ]
+   ]
+  },
+  "howlcaster": {
+   "path": "Abilities/Spells/Other/HowlOfTerror/HowlCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     867
+    ]
+   ]
+  },
+  "howltarget": {
+   "path": "Abilities/Spells/Other/HowlOfTerror/HowlTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Birth",
+     666
+    ],
+    [
+     "Death",
+     100
+    ]
+   ]
+  },
+  "infernalbirth": {
+   "path": "Units/Demon/Infernal/InfernalBirth.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     3133
+    ]
+   ]
+  },
+  "replenishmanacaster": {
+   "path": "Abilities/Spells/Undead/ReplenishMana/ReplenishManaCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1033
+    ],
+    [
+     "Death",
+     1033
+    ]
+   ]
+  },
+  "spiritwalkerchange": {
+   "path": "Abilities/Spells/Orc/EtherealForm/SpiritWalkerChange.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     934
+    ],
+    [
+     "Death",
+     100
+    ]
+   ]
+  },
+  "avatarcaster": {
+   "path": "Abilities/Spells/Human/Avatar/AvatarCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Spell",
+     567
+    ]
+   ]
+  },
+  "resourceeffecttarget": {
+   "path": "Abilities/Spells/Items/ResourceItems/ResourceEffectTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1033
+    ]
+   ]
+  },
+  "disenchantspecialart": {
+   "path": "Abilities/Spells/Orc/Disenchant/DisenchantSpecialArt.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Death",
+     33
+    ],
+    [
+     "Birth",
+     500
+    ]
+   ]
+  },
+  "blinkcaster": {
+   "path": "Abilities/Spells/NightElf/Blink/BlinkCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     633
+    ]
+   ]
+  },
+  "cleavedamagetarget": {
+   "path": "Abilities/Spells/Other/Cleave/CleaveDamageTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     500
+    ]
+   ]
+  },
+  "commandaura": {
+   "path": "Abilities/Spells/Orc/CommandAura/CommandAura.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1267
+    ]
+   ]
+  },
+  "charmtarget": {
+   "path": "Abilities/Spells/Other/Charm/CharmTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1333
+    ]
+   ]
+  },
+  "undeaddissipate": {
+   "path": "Objects/Spawnmodels/Undead/UndeadDissipate/UndeadDissipate.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     3333
+    ]
+   ]
+  },
+  "starfallcaster": {
+   "path": "Abilities/Spells/NightElf/Starfall/StarfallCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2667
+    ],
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Death",
+     267
+    ]
+   ]
+  },
+  "reincarnationtarget": {
+   "path": "Abilities/Spells/Orc/Reincarnation/ReincarnationTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Death",
+     3333
+    ],
+    [
+     "Stand",
+     1533
+    ],
+    [
+     "Birth",
+     466
+    ]
+   ]
+  },
+  "tomeofretrainingcaster": {
+   "path": "Abilities/Spells/Items/TomeOfRetraining/TomeOfRetrainingCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1767
+    ]
+   ]
+  },
+  "infernalmeteor3": {
+   "path": "Objects/Spawnmodels/Demon/InfernalMeteor/InfernalMeteor3.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     16667
+    ]
+   ]
+  },
+  "massteleportcaster": {
+   "path": "Abilities/Spells/Human/MassTeleport/MassTeleportCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1500
+    ]
+   ]
+  },
+  "massteleportto": {
+   "path": "Abilities/Spells/Human/MassTeleport/MassTeleportTo.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     900
+    ],
+    [
+     "Stand",
+     1500
+    ],
+    [
+     "Death",
+     2167
+    ]
+   ]
+  },
+  "cloudoffog": {
+   "path": "Abilities/Spells/Human/CloudOfFog/CloudOfFog.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     334
+    ],
+    [
+     "Stand",
+     333
+    ],
+    [
+     "Death",
+     334
+    ]
+   ]
+  },
+  "resurrectcaster": {
+   "path": "Abilities/Spells/Human/Resurrect/Resurrectcaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     4567
+    ]
+   ]
+  },
+  "resurrecttarget": {
+   "path": "Abilities/Spells/Human/Resurrect/Resurrecttarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     2367
+    ]
+   ]
+  },
+  "battrollmissile": {
+   "path": "Abilities/Weapons/BatTrollMissile/BatTrollMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     834
+    ],
+    [
+     "Death",
+     1334
+    ],
+    [
+     "Birth",
+     34
+    ]
+   ]
+  },
+  "blinktarget": {
+   "path": "Abilities/Spells/NightElf/Blink/BlinkTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1200
+    ]
+   ]
+  },
+  "moonwellcasterart": {
+   "path": "Abilities/Spells/NightElf/MoonWell/MoonWellCasterArt.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     5134
+    ]
+   ]
+  },
+  "antimagicshell": {
+   "path": "Abilities/Spells/Undead/AntiMagicShell/AntiMagicShell.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     2500
+    ],
+    [
+     "Birth",
+     333
+    ],
+    [
+     "Death",
+     500
+    ],
+    [
+     "Stand Medium",
+     2500
+    ],
+    [
+     "Birth Medium",
+     333
+    ],
+    [
+     "Death medium",
+     500
+    ],
+    [
+     "Stand Large",
+     2500
+    ],
+    [
+     "Birth Large",
+     333
+    ],
+    [
+     "Death Large",
+     500
+    ]
+   ]
+  },
+  "drumscasterheal": {
+   "path": "Abilities/Spells/Orc/WarDrums/DrumsCasterHeal.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1100
+    ]
+   ]
+  },
+  "ancestralspiritcaster": {
+   "path": "Abilities/Spells/Orc/AncestralSpirit/AncestralSpiritCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Birth",
+     1233
+    ],
+    [
+     "Death",
+     100
+    ]
+   ]
+  },
+  "holyboltspecialart": {
+   "path": "Abilities/Spells/Human/HolyBolt/HolyBoltSpecialArt.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2800
+    ]
+   ]
+  },
+  "polymorphdoneground": {
+   "path": "Abilities/Spells/Human/Polymorph/PolyMorphDoneGround.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     3400
+    ]
+   ]
+  },
+  "aisotarget": {
+   "path": "Abilities/Spells/Items/AIso/AIsoTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     3334
+    ]
+   ]
+  },
+  "earthquaketarget": {
+   "path": "Abilities/Spells/Orc/EarthQuake/EarthquakeTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1033
+    ],
+    [
+     "Stand",
+     9041
+    ],
+    [
+     "Death",
+     967
+    ]
+   ]
+  },
+  "thornsaura": {
+   "path": "Abilities/Spells/NightElf/ThornsAura/ThornsAura.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     934
+    ]
+   ]
+  },
+  "awaken": {
+   "path": "Abilities/Spells/Other/Awaken/Awaken.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     3333
+    ]
+   ]
+  },
+  "illidanmissile": {
+   "path": "Abilities/Weapons/IllidanMissile/IllidanMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Death",
+     2333
+    ],
+    [
+     "Stand",
+     1600
+    ],
+    [
+     "Birth",
+     333
+    ]
+   ]
+  },
+  "ancientprotectormissile": {
+   "path": "Abilities/Weapons/AncientProtectorMissile/AncientProtectorMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Death",
+     1967
+    ],
+    [
+     "Stand",
+     1167
+    ],
+    [
+     "Birth",
+     34
+    ]
+   ]
+  },
+  "deathcoilmissile": {
+   "path": "Abilities/Spells/Undead/DeathCoil/DeathCoilMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     3333
+    ],
+    [
+     "Death",
+     666
+    ]
+   ]
+  },
+  "plaguecloudcaster": {
+   "path": "Abilities/Spells/Undead/PlagueCloud/PlagueCloudCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     334
+    ],
+    [
+     "Stand",
+     333
+    ],
+    [
+     "Death",
+     334
+    ]
+   ]
+  },
+  "wispexplode": {
+   "path": "Units/NightElf/Wisp/WispExplode.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1267
+    ]
+   ]
+  },
+  "manaflaremissile": {
+   "path": "Abilities/Spells/Human/ManaFlare/ManaFlareMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     500
+    ],
+    [
+     "Death",
+     1500
+    ]
+   ]
+  },
+  "darkritualtarget": {
+   "path": "Abilities/Spells/Undead/DarkRitual/DarkRitualTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1767
+    ]
+   ]
+  },
+  "locustmissile": {
+   "path": "Abilities/Weapons/LocustMissile/LocustMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     266
+    ],
+    [
+     "Death",
+     1666
+    ]
+   ]
+  },
+  "tinkerrocketmissile": {
+   "path": "Abilities/Spells/Other/TinkerRocket/TinkerRocketMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "birth - 1",
+     1000
+    ],
+    [
+     "birth - 2",
+     1000
+    ],
+    [
+     "birth - 3",
+     1000
+    ],
+    [
+     "birth - 4",
+     1000
+    ],
+    [
+     "birth - 5",
+     1000
+    ],
+    [
+     "birth - 6",
+     1000
+    ],
+    [
+     "birth - 7",
+     1000
+    ],
+    [
+     "birth - 8",
+     1000
+    ],
+    [
+     "birth - 9",
+     1000
+    ],
+    [
+     "birth - 10",
+     1000
+    ],
+    [
+     "Death",
+     1600
+    ],
+    [
+     "Death",
+     1600
+    ],
+    [
+     "Death",
+     1600
+    ]
+   ]
+  },
+  "fragboomspawn": {
+   "path": "Objects/Spawnmodels/Human/FragmentationShards/FragBoomSpawn.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1600
+    ]
+   ]
+  },
+  "spellstealtarget": {
+   "path": "Abilities/Spells/Human/SpellSteal/SpellStealTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2966
+    ]
+   ]
+  },
+  "crippletarget": {
+   "path": "Abilities/Spells/Undead/Cripple/CrippleTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     67
+    ],
+    [
+     "Stand",
+     533
+    ],
+    [
+     "Death",
+     100
+    ]
+   ]
+  },
+  "spiritlinktarget": {
+   "path": "Abilities/Spells/Orc/SpiritLink/SpiritLinkTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Birth",
+     666
+    ],
+    [
+     "Death",
+     100
+    ]
+   ]
+  },
+  "obsidianregenaura": {
+   "path": "Abilities/Spells/Undead/RegenerationAura/ObsidianRegenAura.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1334
+    ],
+    [
+     "Birth",
+     33
+    ],
+    [
+     "Death",
+     500
+    ]
+   ]
+  },
+  "manashieldcaster": {
+   "path": "Abilities/Spells/Human/ManaShield/ManaShieldCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "nothing",
+     1000
+    ],
+    [
+     "Stand First",
+     1000
+    ],
+    [
+     "Stand Second",
+     1000
+    ],
+    [
+     "Stand Third",
+     1000
+    ]
+   ]
+  },
+  "voodooaura": {
+   "path": "Abilities/Spells/Orc/Voodoo/VoodooAura.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1067
+    ],
+    [
+     "Birth",
+     34
+    ],
+    [
+     "Death",
+     333
+    ]
+   ]
+  },
+  "deathpacttarget": {
+   "path": "Abilities/Spells/Undead/DeathPact/DeathPactTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     933
+    ]
+   ]
+  },
+  "entbirthtarget": {
+   "path": "Objects/Spawnmodels/NightElf/EntBirthTarget/EntBirthTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1500
+    ]
+   ]
+  },
+  "nedeath": {
+   "path": "Objects/Spawnmodels/NightElf/NEDeathMedium/NEDeath.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     3100
+    ]
+   ]
+  },
+  "deathpactcaster": {
+   "path": "Abilities/Spells/Undead/DeathPact/DeathPactCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2100
+    ]
+   ]
+  },
+  "feralspiritdone": {
+   "path": "Abilities/Spells/Orc/FeralSpirit/feralspiritdone.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1666
+    ]
+   ]
+  },
+  "faeriedragon_invis": {
+   "path": "Abilities/Spells/NightElf/FaerieDragonInvis/FaerieDragon_Invis.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     3400
+    ],
+    [
+     "Stand",
+     334
+    ]
+   ]
+  },
+  "polymorphtarget": {
+   "path": "Abilities/Spells/Human/Polymorph/PolyMorphTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     3400
+    ]
+   ]
+  },
+  "vamppotioncaster": {
+   "path": "Abilities/Spells/Items/VampiricPotion/VampPotionCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Birth",
+     134
+    ],
+    [
+     "Death",
+     167
+    ]
+   ]
+  },
+  "ensnaremissile": {
+   "path": "Abilities/Spells/Orc/Ensnare/ensnaremissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand - 1",
+     1666
+    ],
+    [
+     "Birth",
+     33
+    ],
+    [
+     "Death",
+     1600
+    ]
+   ]
+  },
+  "ensnaretarget": {
+   "path": "Abilities/Spells/Orc/Ensnare/ensnareTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     500
+    ],
+    [
+     "Stand",
+     2000
+    ],
+    [
+     "Death",
+     667
+    ],
+    [
+     "Birth Medium",
+     500
+    ],
+    [
+     "Stand Medium",
+     2000
+    ],
+    [
+     "Death Medium",
+     666
+    ],
+    [
+     "Birth Large",
+     500
+    ],
+    [
+     "Stand Large",
+     2000
+    ],
+    [
+     "Death Large",
+     667
+    ]
+   ]
+  },
+  "spellshieldcaster": {
+   "path": "Abilities/Spells/Items/SpellShieldAmulet/SpellShieldCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "nothing",
+     1000
+    ],
+    [
+     "Stand",
+     1000
+    ]
+   ]
+  },
+  "demolishermissile": {
+   "path": "Abilities/Weapons/DemolisherMissile/DemolisherMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Death",
+     1967
+    ],
+    [
+     "Stand",
+     1167
+    ]
+   ]
+  },
+  "aifbtarget": {
+   "path": "Abilities/Spells/Items/AIfb/AIfbTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Stand",
+     1133
+    ],
+    [
+     "Stand",
+     766
+    ]
+   ]
+  },
+  "fireballmissile": {
+   "path": "Abilities/Weapons/FireBallMissile/FireBallMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     500
+    ],
+    [
+     "Death",
+     1500
+    ],
+    [
+     "Birth",
+     33
+    ]
+   ]
+  },
+  "stormboltmissile": {
+   "path": "Abilities/Spells/Human/StormBolt/StormBoltMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1500
+    ],
+    [
+     "Death",
+     1267
+    ]
+   ]
+  },
+  "animatedeadtarget": {
+   "path": "Abilities/Spells/Undead/AnimateDead/AnimateDeadTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2333
+    ]
+   ]
+  },
+  "unholyfrenzytarget": {
+   "path": "Abilities/Spells/Undead/UnholyFrenzy/UnholyFrenzyTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Birth",
+     33
+    ],
+    [
+     "Death",
+     34
+    ]
+   ]
+  },
+  "lightningbolt": {
+   "path": "Doodads/Cinematic/Lightningbolt/Lightningbolt.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     300
+    ],
+    [
+     "Stand Alternate",
+     300
+    ],
+    [
+     "Death",
+     33
+    ]
+   ]
+  },
+  "breathoffiremissile": {
+   "path": "Abilities/Spells/Other/BreathOfFire/BreathOfFireMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     500
+    ],
+    [
+     "Death",
+     2000
+    ]
+   ]
+  },
+  "orbcorruptionspecialart": {
+   "path": "Abilities/Spells/Items/OrbCorruption/OrbCorruptionSpecialArt.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     533
+    ]
+   ]
+  },
+  "slowcaster": {
+   "path": "Abilities/Spells/Human/Slow/Slowcaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     600
+    ]
+   ]
+  },
+  "barkskintarget": {
+   "path": "Abilities/Spells/NightElf/Barkskin/BarkSkinTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     100
+    ],
+    [
+     "Stand",
+     300
+    ],
+    [
+     "Death",
+     166
+    ]
+   ]
+  },
+  "fanofknivesmissile": {
+   "path": "Abilities/Spells/NightElf/FanOfKnives/FanOfKnivesMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth - 1",
+     1600
+    ],
+    [
+     "Birth - 2",
+     1600
+    ],
+    [
+     "Birth - 3",
+     1600
+    ],
+    [
+     "Death",
+     1600
+    ]
+   ]
+  },
+  "devotionaura": {
+   "path": "Abilities/Spells/Human/DevotionAura/DevotionAura.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1067
+    ],
+    [
+     "Death",
+     333
+    ]
+   ]
+  },
+  "healingwavetarget": {
+   "path": "Abilities/Spells/Orc/HealingWave/HealingWaveTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1833
+    ],
+    [
+     "Death",
+     300
+    ]
+   ]
+  },
+  "impalehittarget": {
+   "path": "Abilities/Spells/Undead/Impale/ImpaleHitTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1367
+    ]
+   ]
+  },
+  "scattershotmissile": {
+   "path": "Abilities/Weapons/Mortar/ScatterShotMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     333
+    ],
+    [
+     "Death",
+     1600
+    ]
+   ]
+  },
+  "scattershottarget": {
+   "path": "Abilities/Weapons/Mortar/ScatterShotTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1600
+    ],
+    [
+     "Death",
+     3333
+    ]
+   ]
+  },
+  "flarecaster": {
+   "path": "Abilities/Spells/Human/Flare/FlareCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     833
+    ]
+   ]
+  },
+  "forkedlightningtarget": {
+   "path": "Abilities/Spells/Other/ForkedLightning/ForkedLightningTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     934
+    ]
+   ]
+  },
+  "crushingwavemissile": {
+   "path": "Abilities/Spells/Other/CrushingWave/CrushingWaveMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     33
+    ],
+    [
+     "stand",
+     1166
+    ],
+    [
+     "Death",
+     400
+    ]
+   ]
+  },
+  "nagadeath": {
+   "path": "Objects/Spawnmodels/Naga/NagaDeath/NagaDeath.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2133
+    ]
+   ]
+  },
+  "crushingwavedamage": {
+   "path": "Abilities/Spells/Other/CrushingWave/CrushingWaveDamage.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     4400
+    ]
+   ]
+  },
+  "trueshotaura": {
+   "path": "Abilities/Spells/NightElf/TrueshotAura/TrueshotAura.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1267
+    ]
+   ]
+  },
+  "immolationtarget": {
+   "path": "Abilities/Spells/NightElf/Immolation/ImmolationTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     2100
+    ],
+    [
+     "Birth",
+     333
+    ],
+    [
+     "Death",
+     334
+    ]
+   ]
+  },
+  "immolationdamage": {
+   "path": "Abilities/Spells/NightElf/Immolation/ImmolationDamage.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     2100
+    ]
+   ]
+  },
+  "shadowstrikemissile": {
+   "path": "Abilities/Spells/NightElf/shadowstrike/ShadowStrikeMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     34
+    ],
+    [
+     "Stand",
+     2600
+    ],
+    [
+     "Death",
+     1267
+    ]
+   ]
+  },
+  "spiritofvengeanceorbs1": {
+   "path": "Abilities/Spells/NightElf/SpiritOfVengeance/SpiritOfVengeanceOrbs1.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     3333
+    ]
+   ]
+  },
+  "tranquility": {
+   "path": "Abilities/Spells/NightElf/Tranquility/Tranquility.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2667
+    ],
+    [
+     "Stand",
+     2066
+    ],
+    [
+     "Death",
+     234
+    ]
+   ]
+  },
+  "tranquilitytarget": {
+   "path": "Abilities/Spells/NightElf/Tranquility/TranquilityTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1833
+    ],
+    [
+     "Death",
+     300
+    ]
+   ]
+  },
+  "brilliance": {
+   "path": "Abilities/Spells/Human/Brilliance/Brilliance.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1267
+    ]
+   ]
+  },
+  "blizzardtarget": {
+   "path": "Abilities/Spells/Human/Blizzard/BlizzardTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     3300
+    ]
+   ]
+  },
+  "coldarrowmissile": {
+   "path": "Abilities/Weapons/ColdArrow/ColdArrowMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     266
+    ],
+    [
+     "Death",
+     1666
+    ]
+   ]
+  },
+  "frostdamage": {
+   "path": "Abilities/Spells/Other/FrostDamage/FrostDamage.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     34
+    ],
+    [
+     "Stand",
+     1500
+    ],
+    [
+     "Death",
+     33
+    ]
+   ]
+  },
+  "manadraincaster": {
+   "path": "Abilities/Spells/Other/Drain/ManaDrainCaster.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Birth",
+     134
+    ],
+    [
+     "Death",
+     1000
+    ]
+   ]
+  },
+  "manadraintarget": {
+   "path": "Abilities/Spells/Other/Drain/ManaDrainTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Birth",
+     134
+    ],
+    [
+     "Death",
+     1000
+    ]
+   ]
+  },
+  "searingarrowmissile": {
+   "path": "Abilities/Weapons/SearingArrow/SearingArrowMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     33
+    ],
+    [
+     "Stand",
+     266
+    ],
+    [
+     "Death",
+     1066
+    ]
+   ]
+  },
+  "phoenix_missile": {
+   "path": "Abilities/Weapons/PhoenixMissile/Phoenix_Missile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Death",
+     1000
+    ],
+    [
+     "Stand",
+     1600
+    ],
+    [
+     "Birth",
+     333
+    ]
+   ]
+  },
+  "waterelementalmissile": {
+   "path": "Abilities/Weapons/WaterElementalMissile/WaterElementalMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     500
+    ],
+    [
+     "Death",
+     2333
+    ]
+   ]
+  },
+  "blackarrowmissile": {
+   "path": "Abilities/Spells/Other/BlackArrow/BlackArrowMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     100
+    ],
+    [
+     "Stand",
+     100
+    ],
+    [
+     "Death",
+     2200
+    ]
+   ]
+  },
+  "brewmastermissile": {
+   "path": "Abilities/Spells/Other/StrongDrink/BrewmasterMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     567
+    ],
+    [
+     "Birth",
+     34
+    ],
+    [
+     "Death",
+     966
+    ]
+   ]
+  },
+  "brewmastertarget": {
+   "path": "Abilities/Spells/Other/StrongDrink/BrewmasterTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     33
+    ],
+    [
+     "Stand",
+     966
+    ]
+   ]
+  },
+  "nagacoldarrowmissile": {
+   "path": "Abilities/Spells/Other/FrostArrows/NagaColdArrowMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     33
+    ],
+    [
+     "Stand",
+     266
+    ],
+    [
+     "Death",
+     1666
+    ]
+   ]
+  },
+  "silenceareabirth": {
+   "path": "Abilities/Spells/Other/Silence/SilenceAreaBirth.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     567
+    ],
+    [
+     "Death",
+     200
+    ]
+   ]
+  },
+  "silencetarget": {
+   "path": "Abilities/Spells/Other/Silence/SilenceTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     334
+    ],
+    [
+     "Stand",
+     333
+    ],
+    [
+     "Death",
+     333
+    ]
+   ]
+  },
+  "stasistotemtarget": {
+   "path": "Abilities/Spells/Orc/StasisTrap/StasisTotemTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     434
+    ],
+    [
+     "Stand",
+     2367
+    ],
+    [
+     "Death",
+     3333
+    ]
+   ]
+  },
+  "unholyaura": {
+   "path": "Abilities/Spells/Undead/UnholyAura/UnholyAura.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     6667
+    ]
+   ]
+  },
+  "vampiricaura": {
+   "path": "Abilities/Spells/Undead/VampiricAura/VampiricAura.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1267
+    ]
+   ]
+  },
+  "raiseskeleton": {
+   "path": "Abilities/Spells/Undead/RaiseSkeletonWarrior/RaiseSkeleton.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     2333
+    ]
+   ]
+  },
+  "carrionswarmmissile": {
+   "path": "Abilities/Spells/Undead/CarrionSwarm/CarrionSwarmMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     33
+    ],
+    [
+     "stand",
+     1166
+    ],
+    [
+     "Death",
+     400
+    ]
+   ]
+  },
+  "carrionswarmdamage": {
+   "path": "Abilities/Spells/Undead/CarrionSwarm/CarrionSwarmDamage.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     900
+    ]
+   ]
+  },
+  "deathcoilspecialart": {
+   "path": "Abilities/Spells/Undead/DeathCoil/DeathCoilSpecialArt.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     4200
+    ]
+   ]
+  },
+  "deathanddecaytarget": {
+   "path": "Abilities/Spells/Undead/DeathandDecay/DeathandDecayTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1867
+    ],
+    [
+     "Stand 2",
+     2834
+    ],
+    [
+     "Stand 3",
+     1067
+    ]
+   ]
+  },
+  "deathanddecaydamage": {
+   "path": "Abilities/Spells/Undead/DeathandDecay/DeathandDecayDamage.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     967
+    ]
+   ]
+  },
+  "frostarmortarget": {
+   "path": "Abilities/Spells/Undead/FrostArmor/FrostArmorTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     2100
+    ],
+    [
+     "Birth",
+     333
+    ],
+    [
+     "Death",
+     334
+    ]
+   ]
+  },
+  "frostnovatarget": {
+   "path": "Abilities/Spells/Undead/FrostNova/FrostNovaTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1500
+    ]
+   ]
+  },
+  "sleeptarget": {
+   "path": "Abilities/Spells/Undead/Sleep/SleepTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1367
+    ],
+    [
+     "Death",
+     33
+    ]
+   ]
+  },
+  "sleepspecialart": {
+   "path": "Abilities/Spells/Undead/Sleep/SleepSpecialArt.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     1600
+    ]
+   ]
+  },
+  "lightningshieldbuff": {
+   "path": "Abilities/Spells/Orc/LightningShield/LightningShieldBuff.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1533
+    ]
+   ]
+  },
+  "lightningshieldtarget": {
+   "path": "Abilities/Spells/Orc/LightningShield/LightningShieldTarget.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Stand",
+     1000
+    ],
+    [
+     "Birth",
+     600
+    ],
+    [
+     "Death",
+     333
+    ],
+    [
+     "Stand Medium",
+     1000
+    ],
+    [
+     "Birth Medium",
+     600
+    ],
+    [
+     "Death Medium",
+     334
+    ],
+    [
+     "Stand Large",
+     1000
+    ],
+    [
+     "Birth Large",
+     600
+    ],
+    [
+     "Death Large",
+     333
+    ]
+   ]
+  },
+  "necromancermissile": {
+   "path": "Abilities/Weapons/NecromancerMissile/NecromancerMissile.mdx",
+   "source": "classic",
+   "sequences": [
+    [
+     "Birth",
+     33
+    ],
+    [
+     "Stand",
+     733
+    ],
+    [
+     "Death",
+     566
+    ]
+   ]
+  }
+ },
+ "spells": {
+  "A000": {
+   "name": "Fury",
+   "base": "Azv9",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "fury",
+    "kind": "dash",
+    "c": [
+     "thunderclapcaster"
+    ],
+    "h": [
+     "feralspirittarget",
+     "roarcaster"
+    ]
+   }
+  },
+  "A003": {
+   "name": "Monsoon",
+   "base": "ANmo",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "storm",
+    "kind": "aoe",
+    "f": [
+     "monsoonrain"
+    ],
+    "h": [
+     "monsoonbolttarget"
+    ]
+   }
+  },
+  "A004": {
+   "name": "Entangling Roots",
+   "base": "AEer",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "root",
+    "kind": "stun",
+    "t": [
+     "entanglingrootstarget"
+    ]
+   }
+  },
+  "A005": {
+   "name": "Detonation",
+   "base": "AHfs",
+   "map": {
+    "asat": "Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl,Abilities\\Spells\\Human\\FlameStrike\\FlameStrike2.mdl,Abilities\\Spells\\Human\\FlameStrike\\FlameStrike.mdl",
+    "aeat": "Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl,Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeTarget.mdl",
+    "abuf": "B01B"
+   },
+   "explicit": [
+    "asat",
+    "aeat"
+   ],
+   "resolved": {
+    "type": "firefield",
+    "kind": "aoe",
+    "f": [
+     "neutralbuildingexplosion",
+     "flamestriketarget"
+    ],
+    "h": [
+     "flamestrike1",
+     "flamestrike2",
+     "flamestrike"
+    ]
+   }
+  },
+  "A006": {
+   "name": "Fist of Justice",
+   "base": "AOcr",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "crit",
+    "kind": "passive",
+    "h": [
+     "bloodimpact"
+    ]
+   }
+  },
+  "A007": {
+   "name": "Shield of Justice",
+   "base": "AEsh",
+   "map": {
+    "amat": "Abilities\\Weapons\\DemolisherFireMissile\\DemolisherFireMissile.mdl"
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "burn",
+    "kind": "slow",
+    "m": [
+     "demolisherfiremissile"
+    ],
+    "t": [
+     "shadowstrike"
+    ]
+   }
+  },
+  "A008": {
+   "name": "Armor of Justice",
+   "base": "AUts",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "armor",
+    "kind": "passive",
+    "c": [
+     "defendcaster"
+    ]
+   }
+  },
+  "A009": {
+   "name": "Strength of Justice",
+   "base": "ANbr",
+   "map": {
+    "acat": "Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl,Abilities\\Spells\\NightElf\\BattleRoar\\RoarCaster.mdl",
+    "abuf": "B01F"
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "rage",
+    "kind": "buff",
+    "c": [
+     "thunderclapcaster",
+     "roarcaster"
+    ]
+   }
+  },
+  "A00B": {
+   "name": "Berserker",
+   "base": "Absk",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "rage",
+    "kind": "buff",
+    "c": [
+     "berserkertarget"
+    ]
+   }
+  },
+  "A00C": {
+   "name": "Shockwave",
+   "base": "ANsh",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "wave",
+    "kind": "aoe",
+    "m": [
+     "shockwavemissile"
+    ]
+   }
+  },
+  "A00E": {
+   "name": "Lightwave",
+   "base": "AOsh",
+   "map": {
+    "amat": "Abilities\\Spells\\Other\\Levelup\\LevelupCaster.mdl"
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "wave",
+    "kind": "aoe",
+    "m": [
+     "levelupcaster"
+    ]
+   }
+  },
+  "A00F": {
+   "name": "Duplicate",
+   "base": "AOmi",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "mirror",
+    "kind": "summon",
+    "c": [
+     "mirrorimagecaster"
+    ],
+    "h": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A00G": {
+   "name": "Massive Mana Burn",
+   "base": "AEmb",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "burnMana",
+    "kind": "bolt",
+    "t": [
+     "manaburntarget"
+    ],
+    "l": "LightningMana"
+   }
+  },
+  "A00I": {
+   "name": "Ninja Strike",
+   "base": "AHds",
+   "map": {
+    "abuf": "B00H"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "haste",
+    "kind": "buff",
+    "c": [
+     "thunderclapcaster",
+     "roarcaster"
+    ]
+   }
+  },
+  "A00K": {
+   "name": "Birds of Prey",
+   "base": "ANsh",
+   "map": {
+    "amat": "Units\\NightElf\\Owl\\Owl.mdl"
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "wave",
+    "kind": "aoe",
+    "m": [
+     "owl"
+    ]
+   }
+  },
+  "A00L": {
+   "name": "Roots Bash",
+   "base": "AHbh",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "bash",
+    "kind": "passive",
+    "h": [
+     "thunderclaptarget"
+    ]
+   }
+  },
+  "A00M": {
+   "name": "Shield of the Ancients",
+   "base": "AHds",
+   "map": {
+    "abuf": "B00G"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "divine",
+    "kind": "shield",
+    "c": [
+     "divineshieldtarget"
+    ]
+   }
+  },
+  "A00T": {
+   "name": "Death Lance",
+   "base": "AUdc",
+   "map": {
+    "amat": "Abilities\\Weapons\\CryptFiendMissile\\CryptFiendMissile.mdl",
+    "asat": "Abilities\\Weapons\\CryptFiendMissile\\CryptFiendMissile.mdl"
+   },
+   "explicit": [
+    "amat",
+    "asat"
+   ],
+   "resolved": {
+    "type": "coil",
+    "kind": "bolt",
+    "m": [
+     "cryptfiendmissile"
+    ],
+    "h": [
+     "cryptfiendmissile"
+    ]
+   }
+  },
+  "A00V": {
+   "name": "Ghost Eye",
+   "base": "AHtb",
+   "map": {
+    "amat": "Abilities\\Weapons\\FrostWyrmMissile\\FrostWyrmMissile.mdl",
+    "amsp": 900
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "frostwyrmmissile"
+    ],
+    "h": [
+     "stormbolttarget"
+    ],
+    "speed": 900
+   }
+  },
+  "A00W": {
+   "name": "Ghost Walk",
+   "base": "AOwk",
+   "map": {
+    "abuf": "B00B"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "cloak",
+    "kind": "buff",
+    "c": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A00X": {
+   "name": "Atomic Shadow",
+   "base": "AHfs",
+   "map": {
+    "asat": "Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl,Abilities\\Spells\\Human\\FlameStrike\\FlameStrike2.mdl,Abilities\\Spells\\Human\\FlameStrike\\FlameStrike.mdl",
+    "aeat": "Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl,Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeTarget.mdl",
+    "abuf": "B01C"
+   },
+   "explicit": [
+    "asat",
+    "aeat"
+   ],
+   "resolved": {
+    "type": "firefield",
+    "kind": "aoe",
+    "f": [
+     "neutralbuildingexplosion",
+     "flamestriketarget"
+    ],
+    "h": [
+     "flamestrike1",
+     "flamestrike2",
+     "flamestrike"
+    ]
+   }
+  },
+  "A00Z": {
+   "name": "Revenger",
+   "base": "AUts",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "spikes",
+    "kind": "passive",
+    "h": [
+     "thornsauradamage"
+    ]
+   }
+  },
+  "A010": {
+   "name": "Hell Fire",
+   "base": "ANrf",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "storm",
+    "kind": "aoe",
+    "f": [
+     "rainoffiretarget"
+    ]
+   }
+  },
+  "A011": {
+   "name": "Demonic Impale",
+   "base": "AUim",
+   "map": {
+    "asat": "Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl,Abilities\\Spells\\Orc\\Purge\\PurgeBuffTarget.mdl",
+    "abuf": "B012"
+   },
+   "explicit": [
+    "asat"
+   ],
+   "resolved": {
+    "type": "impale",
+    "kind": "aoe",
+    "c": [
+     "impalecaster"
+    ],
+    "f": [
+     "impalemisstarget"
+    ],
+    "h": [
+     "thunderclapcaster",
+     "purgebufftarget"
+    ]
+   }
+  },
+  "A012": {
+   "name": "Doom Lightning",
+   "base": "AOcl",
+   "map": {
+    "atat": "Abilities\\Spells\\Other\\Doom\\DoomTarget.mdl",
+    "alig": "CLPB,CLSB"
+   },
+   "explicit": [
+    "atat"
+   ],
+   "resolved": {
+    "type": "chain",
+    "kind": "aoe",
+    "l": "Lightning",
+    "h": [
+     "boltimpact"
+    ],
+    "t": [
+     "doomtarget"
+    ]
+   }
+  },
+  "A015": {
+   "name": "Legion Attack",
+   "base": "ANsh",
+   "map": {
+    "amat": "Abilities\\Weapons\\FarseerMissile\\FarseerMissile.mdl"
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "wave",
+    "kind": "aoe",
+    "m": [
+     "farseermissile"
+    ]
+   }
+  },
+  "A01M": {
+   "name": "Bloody Hit",
+   "base": "AEfk",
+   "map": {
+    "amat": "Abilities\\Spells\\Undead\\DarkSummoning\\DarkSummonMissile.mdl",
+    "aeat": "Abilities\\Spells\\Undead\\Darksummoning\\DarkSummonTarget.mdl",
+    "amsp": 300
+   },
+   "explicit": [
+    "amat",
+    "aeat"
+   ],
+   "resolved": {
+    "type": "knives",
+    "kind": "aoe",
+    "c": [
+     "fanofknivescaster"
+    ],
+    "m": [
+     "darksummonmissile"
+    ],
+    "f": [
+     "darksummontarget"
+    ],
+    "speed": 300
+   }
+  },
+  "A01N": {
+   "name": "Balistic Attack",
+   "base": "ANbf",
+   "map": {
+    "amat": "Abilities\\Weapons\\DemolisherFireMissile\\DemolisherFireMissile.mdl,units\\orc\\StasisTotem\\StasisTotem.mdl"
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "breath",
+    "kind": "aoe",
+    "m": [
+     "demolisherfiremissile",
+     "stasistotem"
+    ],
+    "t": [
+     "breathoffiretarget"
+    ],
+    "h": [
+     "breathoffiredamage"
+    ]
+   }
+  },
+  "A01P": {
+   "name": "Summon Stoners",
+   "base": "AHwe",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "guard",
+    "kind": "summon",
+    "h": [
+     "feralspirittarget"
+    ]
+   }
+  },
+  "A01S": {
+   "name": "Corruption",
+   "base": "AHfs",
+   "map": {
+    "asat": "Objects\\Spawnmodels\\Naga\\NagaBlood\\NagaBloodWindserpent.mdl",
+    "aeat": "Objects\\Spawnmodels\\Orc\\Orcblood\\BattrollBlood.mdl,Abilities\\Spells\\Other\\ImmolationRed\\ImmolationRedTarget.mdl",
+    "abuf": "B016"
+   },
+   "explicit": [
+    "asat",
+    "aeat"
+   ],
+   "resolved": {
+    "type": "firefield",
+    "kind": "aoe",
+    "f": [
+     "battrollblood",
+     "immolationredtarget"
+    ],
+    "h": [
+     "nagabloodwindserpent"
+    ]
+   }
+  },
+  "A01T": {
+   "name": "Ancient Sasquatch",
+   "base": "AUin",
+   "map": {
+    "aeat": "Objects\\Spawnmodels\\Human\\SmallFlameSpawn\\SmallFlameSpawn.mdl"
+   },
+   "explicit": [
+    "aeat"
+   ],
+   "resolved": {
+    "type": "infernal",
+    "kind": "summon",
+    "f": [
+     "smallflamespawn"
+    ]
+   }
+  },
+  "A01U": {
+   "name": "Killer Ball",
+   "base": "ANsh",
+   "map": {
+    "amat": "Objects\\Spawnmodels\\Undead\\UCancelDeath\\UCancelDeath.mdl"
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "wave",
+    "kind": "aoe",
+    "m": [
+     "ucanceldeath"
+    ]
+   }
+  },
+  "A01V": {
+   "name": "Copycat",
+   "base": "AOmi",
+   "map": {
+    "abuf": "B009"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "mirror",
+    "kind": "summon",
+    "c": [
+     "mirrorimagecaster"
+    ],
+    "h": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A01W": {
+   "name": "Fast Time",
+   "base": "AOwk",
+   "map": {
+    "abuf": "B008"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "cloak",
+    "kind": "buff",
+    "c": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A01X": {
+   "name": "CyberStomp",
+   "base": "AOw2",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "stomp",
+    "kind": "aoe",
+    "c": [
+     "warstompcaster"
+    ]
+   }
+  },
+  "A01Z": {
+   "name": "Guardian",
+   "base": "ANsw",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "satellite",
+    "kind": "summon",
+    "c": [
+     "spiritofvengeanceorbs2"
+    ],
+    "h": [
+     "spiritofvengeancebirthmissile"
+    ]
+   }
+  },
+  "A020": {
+   "name": "Starsphere",
+   "base": "Aslp",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "starsphere",
+    "kind": "aoe",
+    "m": [
+     "starfalltarget"
+    ]
+   }
+  },
+  "A024": {
+   "name": "Summon Fire Elements",
+   "base": "AHwe",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "fireling",
+    "kind": "summon",
+    "c": [
+     "smallflamespawn"
+    ]
+   }
+  },
+  "A029": {
+   "name": "Vertigo",
+   "base": "Acyc",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "cyclone",
+    "kind": "stun",
+    "t": [
+     "cyclonetarget"
+    ]
+   }
+  },
+  "A02B": {
+   "name": "Call To Arms",
+   "base": "AHwe",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "guard",
+    "kind": "summon",
+    "h": [
+     "feralspirittarget"
+    ]
+   }
+  },
+  "A02D": {
+   "name": "Rest In Hell",
+   "base": "ACwe",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "rest",
+    "kind": "heal",
+    "c": [
+     "rejuvenationtarget"
+    ]
+   }
+  },
+  "A02E": {
+   "name": "Fire Blast",
+   "base": "AUfn",
+   "map": {
+    "aeat": "Abilities\\Spells\\Human\\MarkOfChaos\\MarkOfChaosTarget.mdl"
+   },
+   "explicit": [
+    "aeat"
+   ],
+   "resolved": {
+    "type": "nova",
+    "kind": "aoe",
+    "f": [
+     "markofchaostarget"
+    ]
+   }
+  },
+  "A02F": {
+   "name": "Summon Tuskarrs",
+   "base": "AHwe",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "tuskarr",
+    "kind": "summon",
+    "h": [
+     "feralspirittarget"
+    ]
+   }
+  },
+  "A02G": {
+   "name": "Demonic Shock",
+   "base": "AHtb",
+   "map": {
+    "amat": "Abilities\\Weapons\\SludgeMissile\\SludgeMissile.mdl"
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "sludgemissile"
+    ],
+    "h": [
+     "stormbolttarget"
+    ]
+   }
+  },
+  "A02H": {
+   "name": "BioDefense",
+   "base": "AUts",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "spikes",
+    "kind": "passive",
+    "h": [
+     "thornsauradamage"
+    ]
+   }
+  },
+  "A02I": {
+   "name": "Tech Attack",
+   "base": "ACce",
+   "map": {
+    "asat": "Abilities\\Spells\\Items\\OrbCorruption\\OrbCorruption.mdl"
+   },
+   "explicit": [
+    "asat"
+   ],
+   "resolved": {
+    "type": "cleave",
+    "kind": "passive",
+    "h": [
+     "orbcorruption"
+    ]
+   }
+  },
+  "A02K": {
+   "name": "Terror",
+   "base": "ANht",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "terror",
+    "kind": "aoe",
+    "c": [
+     "howlcaster"
+    ],
+    "t": [
+     "howltarget"
+    ]
+   }
+  },
+  "A02L": {
+   "name": "Meteorite",
+   "base": "AUfn",
+   "map": {
+    "aeat": ""
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "meteor",
+    "kind": "aoe",
+    "f": [
+     "infernalbirth"
+    ]
+   }
+  },
+  "A02M": {
+   "name": "Anger",
+   "base": "AOws",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "stomp",
+    "kind": "aoe",
+    "c": [
+     "warstompcaster"
+    ]
+   }
+  },
+  "A02O": {
+   "name": "RegenX",
+   "base": "AHtc",
+   "map": {
+    "acat": ""
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "renew",
+    "kind": "heal",
+    "t": [
+     "replenishmanacaster"
+    ]
+   }
+  },
+  "A02P": {
+   "name": "Mimics",
+   "base": "AHwe",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "clone",
+    "kind": "summon",
+    "c": [
+     "mirrorimagecaster"
+    ],
+    "h": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A02Q": {
+   "name": "Fire",
+   "base": "AUin",
+   "map": {
+    "aeat": ""
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "nova",
+    "kind": "aoe",
+    "f": [
+     "infernalbirth"
+    ]
+   }
+  },
+  "A02R": {
+   "name": "Aeon",
+   "base": "ANef",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "split",
+    "kind": "summon",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  },
+  "A02S": {
+   "name": "Savage",
+   "base": "AHav",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "avatar",
+    "kind": "buff",
+    "c": [
+     "avatarcaster"
+    ],
+    "h": [
+     "breathoffiredamage"
+    ]
+   }
+  },
+  "A02U": {
+   "name": "Trapper",
+   "base": "Amls",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "trap",
+    "kind": "stun",
+    "h": [
+     "resourceeffecttarget",
+     "disenchantspecialart"
+    ]
+   }
+  },
+  "A02V": {
+   "name": "Mammoth Guard",
+   "base": "AHwe",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "guard",
+    "kind": "summon",
+    "h": [
+     "feralspirittarget"
+    ]
+   }
+  },
+  "A02W": {
+   "name": "Claws Attack",
+   "base": "AEsh",
+   "map": {
+    "amat": ""
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "leap",
+    "kind": "dash",
+    "c": [
+     "blinkcaster"
+    ],
+    "h": [
+     "cleavedamagetarget"
+    ]
+   }
+  },
+  "A02X": {
+   "name": "Haste Aura",
+   "base": "AOae",
+   "map": {
+    "abuf": "B00A"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "speedAura",
+    "kind": "aura",
+    "c": [
+     "commandaura"
+    ]
+   }
+  },
+  "A02Y": {
+   "name": "Steal Soul",
+   "base": "AUfn",
+   "map": {
+    "atat": "Abilities\\Spells\\Other\\Charm\\CharmTarget.mdl",
+    "aeat": ""
+   },
+   "explicit": [
+    "atat"
+   ],
+   "resolved": {
+    "type": "soul",
+    "kind": "bolt",
+    "t": [
+     "charmtarget"
+    ],
+    "h": [
+     "undeaddissipate"
+    ]
+   }
+  },
+  "A02Z": {
+   "name": "Sacrifice",
+   "base": "AOws",
+   "map": {
+    "acat": "Abilities\\Spells\\NightElf\\Starfall\\StarfallCaster.mdl"
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "sacrifice",
+    "kind": "aoe",
+    "c": [
+     "starfallcaster"
+    ],
+    "h": [
+     "starfalltarget",
+     "reincarnationtarget",
+     "warstompcaster",
+     "tomeofretrainingcaster"
+    ]
+   }
+  },
+  "A033": {
+   "name": "Meteor Fall",
+   "base": "AEsb",
+   "map": {
+    "abuf": "B000"
+   },
+   "explicit": [
+    "B000.ftat"
+   ],
+   "resolved": {
+    "type": "stars",
+    "kind": "aoe",
+    "c": [
+     "starfallcaster"
+    ],
+    "h": [
+     "infernalmeteor3"
+    ],
+    "b": [
+     "infernalmeteor3"
+    ]
+   }
+  },
+  "A035": {
+   "name": "Town Portal",
+   "base": "AItp",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "portal",
+    "kind": "buff",
+    "c": [
+     "massteleportcaster"
+    ],
+    "t": [
+     "massteleportto"
+    ]
+   }
+  },
+  "A036": {
+   "name": "CyberWave",
+   "base": "AUcs",
+   "map": {
+    "amat": "Abilities\\Spells\\Human\\CloudOfFog\\CloudOfFog.mdx",
+    "asat": "Abilities\\Spells\\Human\\CloudOfFog\\CloudOfFog.mdx"
+   },
+   "explicit": [
+    "amat",
+    "asat"
+   ],
+   "resolved": {
+    "type": "swarm",
+    "kind": "aoe",
+    "m": [
+     "cloudoffog"
+    ],
+    "h": [
+     "cloudoffog"
+    ]
+   }
+  },
+  "A038": {
+   "name": "Defensive Burrow",
+   "base": "Abur",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "burrow",
+    "kind": "shield",
+    "c": [
+     "impalemisstarget"
+    ]
+   }
+  },
+  "A039": {
+   "name": "Life Call",
+   "base": "AUan",
+   "map": {
+    "acat": "Abilities\\Spells\\Human\\Resurrect\\ResurrectCaster.mdl",
+    "atat": "Abilities\\Spells\\Human\\Resurrect\\ResurrectTarget.mdl",
+    "abuf": "B019"
+   },
+   "explicit": [
+    "acat",
+    "atat"
+   ],
+   "resolved": {
+    "type": "raise",
+    "kind": "summon",
+    "c": [
+     "resurrectcaster"
+    ],
+    "t": [
+     "resurrecttarget"
+    ]
+   }
+  },
+  "A03A": {
+   "name": "Darktouch",
+   "base": "AHtb",
+   "map": {
+    "amat": "Abilities\\Weapons\\BatTrollMissile\\BatTrollMissile.mdl"
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "battrollmissile"
+    ],
+    "h": [
+     "stormbolttarget"
+    ]
+   }
+  },
+  "A03E": {
+   "name": "Teleport",
+   "base": "AImt",
+   "map": {
+    "asat": "Abilities\\Spells\\NightElf\\MoonWell\\MoonWellCasterArt.mdl",
+    "aaea": "Abilities\\Spells\\Undead\\AntiMagicShell\\AntiMagicShell.mdl"
+   },
+   "explicit": [
+    "asat",
+    "aaea"
+   ],
+   "resolved": {
+    "type": "jump",
+    "kind": "blink",
+    "c": [
+     "blinkcaster"
+    ],
+    "t": [
+     "blinktarget"
+    ],
+    "h": [
+     "moonwellcasterart"
+    ],
+    "a": [
+     "antimagicshell"
+    ]
+   }
+  },
+  "A03F": {
+   "name": "Evade",
+   "base": "Apsh",
+   "map": {
+    "acat": "Abilities\\Spells\\Orc\\MirrorImage\\MirrorImageCaster.mdl"
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "divine",
+    "kind": "shield",
+    "c": [
+     "mirrorimagecaster"
+    ]
+   }
+  },
+  "A03G": {
+   "name": "Healing Shard",
+   "base": "AIhw",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "healingWard",
+    "kind": "heal",
+    "t": [
+     "drumscasterheal"
+    ]
+   }
+  },
+  "A03I": {
+   "name": "Critical X",
+   "base": "ANsb",
+   "map": {
+    "amat": "",
+    "abuf": "B011",
+    "amsp": 65536
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "leap",
+    "kind": "dash",
+    "c": [
+     "blinkcaster"
+    ],
+    "h": [
+     "ancestralspiritcaster",
+     "holyboltspecialart",
+     "resourceeffecttarget"
+    ],
+    "speed": 65536
+   }
+  },
+  "A03K": {
+   "name": "Fireline",
+   "base": "AUim",
+   "map": {
+    "acat": "Abilities\\Spells\\Other\\Charm\\CharmTarget.mdl",
+    "asat": "Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl"
+   },
+   "explicit": [
+    "acat",
+    "asat"
+   ],
+   "resolved": {
+    "type": "fireline",
+    "kind": "dash",
+    "c": [
+     "charmtarget"
+    ],
+    "h": [
+     "neutralbuildingexplosion"
+    ]
+   }
+  },
+  "A03L": {
+   "name": "Cloaking",
+   "base": "Ablo",
+   "map": {
+    "atat": "Abilities\\Spells\\Human\\Polymorph\\PolyMorphDoneGround.mdl",
+    "abuf": "B001"
+   },
+   "explicit": [
+    "atat"
+   ],
+   "resolved": {
+    "type": "cloak",
+    "kind": "buff",
+    "c": [
+     "mirrorimagedeathcaster"
+    ],
+    "t": [
+     "polymorphdoneground"
+    ]
+   }
+  },
+  "A03M": {
+   "name": "Pain Under",
+   "base": "AHfs",
+   "map": {
+    "asat": "Abilities\\Spells\\Orc\\earthquake\\earthquaketarget.mdl",
+    "aeat": "Abilities\\Spells\\Items\\AIso\\AIsoTarget.mdl",
+    "abuf": "B01D"
+   },
+   "explicit": [
+    "asat",
+    "aeat"
+   ],
+   "resolved": {
+    "type": "wounds",
+    "kind": "aoe",
+    "f": [
+     "aisotarget"
+    ],
+    "h": [
+     "earthquaketarget"
+    ]
+   }
+  },
+  "A03Q": {
+   "name": "Nemesis",
+   "base": "AHwe",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "guard",
+    "kind": "summon",
+    "h": [
+     "feralspirittarget"
+    ]
+   }
+  },
+  "A03R": {
+   "name": "Cow Stomp",
+   "base": "AOws",
+   "map": {
+    "asat": "Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl,Abilities\\Spells\\Orc\\Purge\\PurgeBuffTarget.mdl"
+   },
+   "explicit": [
+    "asat"
+   ],
+   "resolved": {
+    "type": "stomp",
+    "kind": "aoe",
+    "c": [
+     "warstompcaster"
+    ],
+    "h": [
+     "thunderclapcaster",
+     "purgebufftarget"
+    ]
+   }
+  },
+  "A03T": {
+   "name": "White Aura",
+   "base": "AEah",
+   "map": {
+    "abuf": "B00U"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "thorn",
+    "kind": "aura",
+    "c": [
+     "thornsaura"
+    ]
+   }
+  },
+  "A03V": {
+   "name": "Lavara",
+   "base": "ANrc",
+   "map": {
+    "acat": "Abilities\\Spells\\Other\\Awaken\\Awaken.mdl",
+    "atat": "Objects\\Spawnmodels\\Undead\\UCancelDeath\\UCancelDeath.mdl",
+    "aaea": "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeTarget.mdl"
+   },
+   "explicit": [
+    "acat",
+    "atat",
+    "aaea"
+   ],
+   "resolved": {
+    "type": "storm",
+    "kind": "aoe",
+    "f": [
+     "flamestriketarget"
+    ],
+    "c": [
+     "awaken"
+    ],
+    "t": [
+     "ucanceldeath"
+    ],
+    "a": [
+     "flamestriketarget"
+    ]
+   }
+  },
+  "A040": {
+   "name": "Acid Missile",
+   "base": "ANsh",
+   "map": {
+    "amat": "Abilities\\Weapons\\IllidanMissile\\IllidanMissile.mdl,Abilities\\Weapons\\AncientProtectorMissile\\AncientProtectorMissile.mdl",
+    "atat": "Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilMissile.mdl",
+    "amsp": 800
+   },
+   "explicit": [
+    "amat",
+    "atat"
+   ],
+   "resolved": {
+    "type": "wave",
+    "kind": "aoe",
+    "m": [
+     "illidanmissile",
+     "ancientprotectormissile"
+    ],
+    "t": [
+     "deathcoilmissile"
+    ],
+    "speed": 800
+   }
+  },
+  "A041": {
+   "name": "Moon Revenger",
+   "base": "AUts",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "spikes",
+    "kind": "passive",
+    "h": [
+     "thornsauradamage"
+    ]
+   }
+  },
+  "A045": {
+   "name": "Fingers",
+   "base": "ANfl",
+   "map": {
+    "asat": "Abilities\\Spells\\Undead\\PlagueCloud\\PlagueCloudCaster.mdl",
+    "alig": "SPLK"
+   },
+   "explicit": [
+    "asat"
+   ],
+   "resolved": {
+    "type": "fork",
+    "kind": "aoe",
+    "l": "LightningSpirit",
+    "h": [
+     "plaguecloudcaster"
+    ]
+   }
+  },
+  "A046": {
+   "name": "Moonwave",
+   "base": "AOsh",
+   "map": {
+    "acat": "Abilities\\Spells\\NightElf\\MoonWell\\MoonWellCasterArt.mdl",
+    "amat": "Units\\NightElf\\Owl\\Owl.mdl"
+   },
+   "explicit": [
+    "acat",
+    "amat"
+   ],
+   "resolved": {
+    "type": "wave",
+    "kind": "aoe",
+    "m": [
+     "owl"
+    ],
+    "c": [
+     "moonwellcasterart"
+    ]
+   }
+  },
+  "A049": {
+   "name": "Blaster",
+   "base": "AOsh",
+   "map": {
+    "amat": "Units\\NightElf\\Wisp\\WispExplode.mdl,Abilities\\Spells\\Human\\ManaFlare\\ManaFlareMissile.mdl",
+    "atat": "Abilities\\Spells\\Undead\\DarkRitual\\DarkRitualTarget.mdl"
+   },
+   "explicit": [
+    "amat",
+    "atat"
+   ],
+   "resolved": {
+    "type": "wave",
+    "kind": "aoe",
+    "m": [
+     "wispexplode",
+     "manaflaremissile"
+    ],
+    "t": [
+     "darkritualtarget"
+    ]
+   }
+  },
+  "A04A": {
+   "name": "Moon Charge",
+   "base": "AUls",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "locust",
+    "kind": "aoe",
+    "m": [
+     "locustmissile"
+    ]
+   }
+  },
+  "A04G": {
+   "name": "Critical Strike X",
+   "base": "AOcr",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "crit",
+    "kind": "passive",
+    "h": [
+     "bloodimpact"
+    ]
+   }
+  },
+  "A04Z": {
+   "name": "Sneak Attack",
+   "base": "AOwk",
+   "map": {
+    "abuf": "B00I"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "cloak",
+    "kind": "buff",
+    "c": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A050": {
+   "name": "Hardskin",
+   "base": "AUts",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "spikes",
+    "kind": "passive",
+    "h": [
+     "thornsauradamage"
+    ]
+   }
+  },
+  "A051": {
+   "name": "Shock Blaster",
+   "base": "AHtb",
+   "map": {
+    "amat": "",
+    "abuf": "",
+    "amsp": 750
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "radial",
+    "kind": "aoe",
+    "h": [
+     "stormbolttarget"
+    ],
+    "speed": 750
+   }
+  },
+  "A058": {
+   "name": "Command Aura",
+   "base": "ACac",
+   "map": {
+    "abuf": "BOac"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "command",
+    "kind": "aura",
+    "c": [
+     "commandaura"
+    ]
+   }
+  },
+  "A05A": {
+   "name": "Bash Attack",
+   "base": "AHbh",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "bash",
+    "kind": "passive",
+    "h": [
+     "thunderclaptarget"
+    ]
+   }
+  },
+  "A05D": {
+   "name": "Cluster Rockets",
+   "base": "ANcs",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "rockets",
+    "kind": "aoe",
+    "m": [
+     "tinkerrocketmissile"
+    ],
+    "h": [
+     "fragboomspawn"
+    ]
+   }
+  },
+  "A05E": {
+   "name": "Pocket Factory",
+   "base": "ANsy",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "factory",
+    "kind": "summon",
+    "h": [
+     "fragboomspawn"
+    ]
+   }
+  },
+  "A05F": {
+   "name": "Engineering Upgrade",
+   "base": "ANeg",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "engineering",
+    "kind": "passive",
+    "c": [
+     "spellstealtarget"
+    ]
+   }
+  },
+  "A05G": {
+   "name": "Robo-Goblin",
+   "base": "ANrg",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "robot",
+    "kind": "buff",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  },
+  "A05I": {
+   "name": "Force Field",
+   "base": "AEer",
+   "map": {
+    "abuf": "B00E"
+   },
+   "explicit": [
+    "B00E.ftat"
+   ],
+   "resolved": {
+    "type": "root",
+    "kind": "stun",
+    "t": [
+     "entanglingrootstarget"
+    ],
+    "b": [
+     "crippletarget"
+    ]
+   }
+  },
+  "A05J": {
+   "name": "Nightmare Clone",
+   "base": "AHwe",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "clone",
+    "kind": "summon",
+    "c": [
+     "mirrorimagecaster"
+    ],
+    "h": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A05K": {
+   "name": "Flamer",
+   "base": "ANsw",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "satellite",
+    "kind": "summon",
+    "c": [
+     "spiritofvengeanceorbs2"
+    ],
+    "h": [
+     "spiritofvengeancebirthmissile"
+    ]
+   }
+  },
+  "A05O": {
+   "name": "Critical Strike",
+   "base": "AOcr",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "crit",
+    "kind": "passive",
+    "h": [
+     "bloodimpact"
+    ]
+   }
+  },
+  "A05S": {
+   "name": "Ambush",
+   "base": "AHtc",
+   "map": {
+    "abuf": "B01E"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "ambush",
+    "kind": "dash",
+    "c": [
+     "blinkcaster"
+    ],
+    "h": [
+     "thunderclapcaster"
+    ]
+   }
+  },
+  "A064": {
+   "name": "Spirit Link",
+   "base": "Aspl",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "link",
+    "kind": "shield",
+    "t": [
+     "spiritlinktarget"
+    ],
+    "l": "LightningSpirit"
+   }
+  },
+  "A065": {
+   "name": "Darkness Aura",
+   "base": "AHad",
+   "map": {
+    "atat": "Abilities\\Spells\\Undead\\RegenerationAura\\ObsidianRegenAura.mdl",
+    "abuf": "B005"
+   },
+   "explicit": [
+    "atat"
+   ],
+   "resolved": {
+    "type": "darkAura",
+    "kind": "aura",
+    "c": [
+     "obsidianregenaura"
+    ],
+    "t": [
+     "obsidianregenaura"
+    ]
+   }
+  },
+  "A06G": {
+   "name": "Cyclic Obstruction",
+   "base": "ANcs",
+   "map": {
+    "amat": "",
+    "aefs": "PossessionMissileHit"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "freeze",
+    "kind": "aoe",
+    "h": [
+     "charmtarget"
+    ],
+    "f": [
+     "manashieldcaster"
+    ]
+   }
+  },
+  "A06H": {
+   "name": "Scout",
+   "base": "AEst",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "scout",
+    "kind": "summon",
+    "h": [
+     "owl"
+    ]
+   }
+  },
+  "A06J": {
+   "name": "Voodoo Shield",
+   "base": "Absk",
+   "map": {
+    "abuf": "B006"
+   },
+   "explicit": [
+    "B006.ftat"
+   ],
+   "resolved": {
+    "type": "voodoo",
+    "kind": "shield",
+    "c": [
+     "voodooaura"
+    ],
+    "b": [
+     "voodooaura"
+    ]
+   }
+  },
+  "A06K": {
+   "name": "Ravage",
+   "base": "Atau",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "stomp",
+    "kind": "aoe",
+    "c": [
+     "warstompcaster"
+    ]
+   }
+  },
+  "A071": {
+   "name": "Enflame",
+   "base": "AOhx",
+   "map": {
+    "acat": "Abilities\\Spells\\Undead\\DeathPact\\DeathPactCaster.mdl",
+    "atat": "Abilities\\Spells\\Undead\\DeathPact\\DeathPactTarget.mdl",
+    "abuf": "B00D"
+   },
+   "explicit": [
+    "acat",
+    "atat"
+   ],
+   "resolved": {
+    "type": "hex",
+    "kind": "stun",
+    "t": [
+     "deathpacttarget"
+    ],
+    "h": [
+     "entbirthtarget",
+     "nedeath"
+    ],
+    "c": [
+     "deathpactcaster"
+    ]
+   }
+  },
+  "A072": {
+   "name": "Blink",
+   "base": "AEbl",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "jump",
+    "kind": "blink",
+    "c": [
+     "blinkcaster"
+    ],
+    "t": [
+     "blinktarget"
+    ]
+   }
+  },
+  "A073": {
+   "name": "Tauren Spirit",
+   "base": "AOsf",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "pair",
+    "kind": "summon",
+    "c": [
+     "feralspiritdone"
+    ],
+    "h": [
+     "feralspirittarget"
+    ]
+   }
+  },
+  "A074": {
+   "name": "Avatar",
+   "base": "AHav",
+   "map": {
+    "abuf": "BHav"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "avatar",
+    "kind": "buff",
+    "c": [
+     "avatarcaster"
+    ]
+   }
+  },
+  "A075": {
+   "name": "Avatar",
+   "base": "AHav",
+   "map": {
+    "abuf": "BHav"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "avatar",
+    "kind": "buff",
+    "c": [
+     "avatarcaster"
+    ]
+   }
+  },
+  "A076": {
+   "name": "Avatar",
+   "base": "AHav",
+   "map": {
+    "abuf": "BHav"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "avatar",
+    "kind": "buff",
+    "c": [
+     "avatarcaster"
+    ]
+   }
+  },
+  "A077": {
+   "name": "Evasion",
+   "base": "AEev",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "evasion",
+    "kind": "passive",
+    "c": [
+     "faeriedragon_invis"
+    ]
+   }
+  },
+  "A078": {
+   "name": "Time Freeze",
+   "base": "AIfd",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "freeze",
+    "kind": "aoe",
+    "h": [
+     "charmtarget"
+    ]
+   }
+  },
+  "A079": {
+   "name": "Ravaging Infection",
+   "base": "AUls",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "locust",
+    "kind": "aoe",
+    "m": [
+     "locustmissile"
+    ]
+   }
+  },
+  "A07B": {
+   "name": "Stardom",
+   "base": "AOws",
+   "map": {
+    "acat": "Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl"
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "stomp",
+    "kind": "aoe",
+    "c": [
+     "neutralbuildingexplosion"
+    ]
+   }
+  },
+  "A07C": {
+   "name": "Hex",
+   "base": "AOhx",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "hex",
+    "kind": "stun",
+    "t": [
+     "polymorphtarget"
+    ],
+    "h": [
+     "polymorphdoneground"
+    ]
+   }
+  },
+  "A07D": {
+   "name": "Profane Buffer",
+   "base": "AHds",
+   "map": {
+    "acat": "Abilities\\Spells\\Other\\Charm\\CharmTarget.mdl",
+    "abuf": "B00F"
+   },
+   "explicit": [
+    "acat",
+    "B00F.ftat"
+   ],
+   "resolved": {
+    "type": "divine",
+    "kind": "shield",
+    "c": [
+     "charmtarget"
+    ],
+    "b": [
+     "vamppotioncaster"
+    ]
+   }
+  },
+  "A07E": {
+   "name": "Entrapment",
+   "base": "AHfs",
+   "map": {
+    "asat": "Abilities\\Spells\\Items\\SpellShieldAmulet\\SpellShieldCaster.mdl",
+    "aeat": "",
+    "abuf": ""
+   },
+   "explicit": [
+    "asat"
+   ],
+   "resolved": {
+    "type": "net",
+    "kind": "aoe",
+    "m": [
+     "ensnaremissile"
+    ],
+    "t": [
+     "ensnaretarget"
+    ],
+    "h": [
+     "spellshieldcaster"
+    ]
+   }
+  },
+  "A07G": {
+   "name": "Converse Charge",
+   "base": "AEfk",
+   "map": {
+    "acat": "Abilities\\Spells\\Other\\Charm\\CharmTarget.mdl",
+    "amat": "",
+    "aeat": "",
+    "amsp": 0,
+    "amac": 0.0
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "balance",
+    "kind": "aoe",
+    "c": [
+     "charmtarget"
+    ],
+    "h": [
+     "starfalltarget"
+    ],
+    "speed": 0,
+    "arc": 0.0
+   }
+  },
+  "A07I": {
+   "name": "Blazing Surge",
+   "base": "ANst",
+   "map": {
+    "acat": "Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl",
+    "amat": "abilities\\weapons\\DemolisherMissile\\DemolisherMissile.mdl",
+    "asat": "",
+    "amsp": 1100,
+    "amac": 0.44999998807907104
+   },
+   "explicit": [
+    "acat",
+    "amat"
+   ],
+   "resolved": {
+    "type": "storm",
+    "kind": "aoe",
+    "f": [
+     "rainoffiretarget"
+    ],
+    "c": [
+     "neutralbuildingexplosion"
+    ],
+    "m": [
+     "demolishermissile"
+    ],
+    "speed": 1100,
+    "arc": 0.44999998807907104
+   }
+  },
+  "A07J": {
+   "name": "Plunder",
+   "base": "AHab",
+   "map": {
+    "atat": "",
+    "abuf": "B00L"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "plunder",
+    "kind": "passive",
+    "c": [
+     "resourceeffecttarget"
+    ]
+   }
+  },
+  "A07K": {
+   "name": "Flame Walk",
+   "base": "AOwk",
+   "map": {
+    "acat": "Abilities\\Spells\\Human\\MarkOfChaos\\MarkOfChaosTarget.mdl",
+    "abuf": "B00K"
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "cloak",
+    "kind": "buff",
+    "c": [
+     "markofchaostarget"
+    ]
+   }
+  },
+  "A07L": {
+   "name": "Fulmination",
+   "base": "AHab",
+   "map": {
+    "atat": "Abilities\\Spells\\Items\\AIfb\\AIfbTarget.mdl",
+    "abuf": "B00N"
+   },
+   "explicit": [
+    "atat",
+    "B00N.ftat"
+   ],
+   "resolved": {
+    "type": "burst",
+    "kind": "passive",
+    "c": [
+     "thunderclapcaster"
+    ],
+    "t": [
+     "aifbtarget"
+    ],
+    "b": [
+     "aifbtarget"
+    ]
+   }
+  },
+  "A07M": {
+   "name": "Volcanic Shard",
+   "base": "AHtb",
+   "map": {
+    "amat": "Abilities\\Weapons\\FireBallMissile\\FireBallMissile.mdl",
+    "abuf": "B00M",
+    "amsp": 1100
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "shard",
+    "kind": "stun",
+    "m": [
+     "fireballmissile"
+    ],
+    "h": [
+     "smallflamespawn"
+    ],
+    "speed": 1100
+   }
+  },
+  "A07N": {
+   "name": "Thunderbolt",
+   "base": "AHtb",
+   "map": {
+    "abuf": "B00S",
+    "amsp": 1600
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "stormboltmissile"
+    ],
+    "h": [
+     "stormbolttarget"
+    ],
+    "speed": 1600
+   }
+  },
+  "A07O": {
+   "name": "Wind Walk",
+   "base": "AOwk",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "cloak",
+    "kind": "buff",
+    "c": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A07Q": {
+   "name": "Serenity Aura",
+   "base": "AOae",
+   "map": {
+    "atat": "Abilities\\Spells\\NightElf\\FaerieDragonInvis\\FaerieDragon_Invis.mdl",
+    "abuf": "B00P"
+   },
+   "explicit": [
+    "atat",
+    "B00P.ftat"
+   ],
+   "resolved": {
+    "type": "serenity",
+    "kind": "aura",
+    "c": [
+     "faeriedragon_invis"
+    ],
+    "t": [
+     "faeriedragon_invis"
+    ],
+    "b": [
+     "faeriedragon_invis"
+    ]
+   }
+  },
+  "A07R": {
+   "name": "Death Sacrament",
+   "base": "AUan",
+   "map": {
+    "abuf": "B00Q"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "raise",
+    "kind": "summon",
+    "c": [
+     "animatedeadtarget"
+    ]
+   }
+  },
+  "A07S": {
+   "name": "Divine Intervention",
+   "base": "ANcl",
+   "map": {
+    "acat": "Objects\\Spawnmodels\\NightElf\\EntBirthTarget\\EntBirthTarget.mdl",
+    "atat": "",
+    "aeat": ""
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "intervene",
+    "kind": "aoe",
+    "c": [
+     "entbirthtarget"
+    ],
+    "h": [
+     "holyboltspecialart"
+    ]
+   }
+  },
+  "A07V": {
+   "name": "Oxidization",
+   "base": "Acri",
+   "map": {
+    "atat": "Abilities\\Spells\\Undead\\DarkRitual\\DarkRitualTarget.mdl",
+    "abuf": "B00V"
+   },
+   "explicit": [
+    "atat",
+    "B00V.ftat"
+   ],
+   "resolved": {
+    "type": "oxidize",
+    "kind": "bolt",
+    "t": [
+     "darkritualtarget"
+    ],
+    "b": [
+     "unholyfrenzytarget"
+    ]
+   }
+  },
+  "A07X": {
+   "name": "Deadfall",
+   "base": "AHab",
+   "map": {
+    "atat": "",
+    "abuf": "B00X"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "drag",
+    "kind": "passive",
+    "m": [
+     "ensnaremissile"
+    ]
+   }
+  },
+  "A07Y": {
+   "name": "Demonic Fate",
+   "base": "AOws",
+   "map": {
+    "acat": "Abilities\\Spells\\Other\\Charm\\CharmTarget.mdl"
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "fate",
+    "kind": "aoe",
+    "h": [
+     "lightningbolt",
+     "markofchaostarget"
+    ],
+    "c": [
+     "charmtarget"
+    ]
+   }
+  },
+  "A07Z": {
+   "name": "Impaler",
+   "base": "AHab",
+   "map": {
+    "atat": "",
+    "abuf": "B00T"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "counter",
+    "kind": "passive",
+    "h": [
+     "thunderclapcaster"
+    ]
+   }
+  },
+  "A081": {
+   "name": "Bash",
+   "base": "AHbh",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "bash",
+    "kind": "passive",
+    "h": [
+     "thunderclaptarget"
+    ]
+   }
+  },
+  "A082": {
+   "name": "Mana Discharge",
+   "base": "AOwk",
+   "map": {
+    "acat": "Units\\NightElf\\Wisp\\WispExplode.mdl",
+    "aefs": "SpiritTouch"
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "manaBlast",
+    "kind": "aoe",
+    "t": [
+     "manaburntarget"
+    ],
+    "l": "LightningMana",
+    "c": [
+     "wispexplode"
+    ]
+   }
+  },
+  "A083": {
+   "name": "Mirror Image",
+   "base": "AOmi",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "mirror",
+    "kind": "summon",
+    "c": [
+     "mirrorimagecaster"
+    ],
+    "h": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A084": {
+   "name": "Mirror Image",
+   "base": "AOmi",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "mirror",
+    "kind": "summon",
+    "c": [
+     "mirrorimagecaster"
+    ],
+    "h": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A085": {
+   "name": "Mirror Image",
+   "base": "AOmi",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "mirror",
+    "kind": "summon",
+    "c": [
+     "mirrorimagecaster"
+    ],
+    "h": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A086": {
+   "name": "Mirror Image",
+   "base": "AOmi",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "mirror",
+    "kind": "summon",
+    "c": [
+     "mirrorimagecaster"
+    ],
+    "h": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A087": {
+   "name": "Bash",
+   "base": "AHbh",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "bash",
+    "kind": "passive",
+    "h": [
+     "thunderclaptarget"
+    ]
+   }
+  },
+  "A088": {
+   "name": "Wind Walk",
+   "base": "AOwk",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "cloak",
+    "kind": "buff",
+    "c": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A089": {
+   "name": "Wind Walk",
+   "base": "AOwk",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "cloak",
+    "kind": "buff",
+    "c": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "A08K": {
+   "name": "Cone of Flames",
+   "base": "ANbf",
+   "map": {
+    "acat": "Abilities\\Spells\\Items\\OrbCorruption\\OrbCorruption.mdl",
+    "atat": "Abilities\\Spells\\Items\\OrbCorruption\\OrbCorruption.mdl",
+    "asat": "Abilities\\Spells\\Items\\OrbCorruption\\OrbCorruptionSpecialArt.mdl",
+    "abuf": "B00O"
+   },
+   "explicit": [
+    "acat",
+    "atat",
+    "asat"
+   ],
+   "resolved": {
+    "type": "breath",
+    "kind": "aoe",
+    "m": [
+     "breathoffiremissile"
+    ],
+    "t": [
+     "orbcorruption"
+    ],
+    "h": [
+     "orbcorruptionspecialart"
+    ],
+    "c": [
+     "orbcorruption"
+    ]
+   }
+  },
+  "A08M": {
+   "name": "Slow Aura",
+   "base": "AOae",
+   "map": {
+    "atat": "Abilities\\Spells\\Human\\Slow\\SlowCaster.mdl",
+    "abuf": "B00W"
+   },
+   "explicit": [
+    "atat",
+    "B00W.ftat"
+   ],
+   "resolved": {
+    "type": "slowAura",
+    "kind": "aura",
+    "c": [
+     "slowcaster"
+    ],
+    "t": [
+     "slowcaster"
+    ],
+    "b": [
+     "barkskintarget"
+    ]
+   }
+  },
+  "A08N": {
+   "name": "Blackstorm",
+   "base": "AOww",
+   "map": {
+    "acat": "Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl"
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "whirl",
+    "kind": "aoe",
+    "c": [
+     "flamestrike1"
+    ]
+   }
+  },
+  "A08Q": {
+   "name": "Fan of Knives",
+   "base": "AEfk",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "knives",
+    "kind": "aoe",
+    "c": [
+     "fanofknivescaster"
+    ],
+    "m": [
+     "fanofknivesmissile"
+    ]
+   }
+  },
+  "A08S": {
+   "name": "Sagacity",
+   "base": "AHab",
+   "map": {
+    "atat": "",
+    "abuf": "B00Y"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "sagacity",
+    "kind": "passive",
+    "h": [
+     "manaburntarget"
+    ]
+   }
+  },
+  "A08T": {
+   "name": "Fear Aura",
+   "base": "ACac",
+   "map": {
+    "atat": "Abilities\\Spells\\Undead\\RegenerationAura\\ObsidianRegenAura.mdl",
+    "abuf": "B00Z"
+   },
+   "explicit": [
+    "atat"
+   ],
+   "resolved": {
+    "type": "fearAura",
+    "kind": "aura",
+    "c": [
+     "obsidianregenaura"
+    ],
+    "t": [
+     "obsidianregenaura"
+    ]
+   }
+  },
+  "A08U": {
+   "name": "Mana Shield",
+   "base": "ANms",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "manaShield",
+    "kind": "shield",
+    "c": [
+     "manashieldcaster"
+    ]
+   }
+  },
+  "A08V": {
+   "name": "Light Aura",
+   "base": "AHad",
+   "map": {
+    "abuf": "B010"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "armorAura",
+    "kind": "aura",
+    "c": [
+     "devotionaura"
+    ]
+   }
+  },
+  "A092": {
+   "name": "Healing Wave",
+   "base": "AOhw",
+   "map": {
+    "alig": "HWPB,HWSB"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "chainHeal",
+    "kind": "heal",
+    "l": "LightningSpirit",
+    "h": [
+     "healingwavetarget"
+    ]
+   }
+  },
+  "A093": {
+   "name": "Gloomwave",
+   "base": "ANsh",
+   "map": {
+    "amat": "Abilities\\Spells\\NightElf\\Starfall\\StarfallCaster.mdl"
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "wave",
+    "kind": "aoe",
+    "m": [
+     "starfallcaster"
+    ]
+   }
+  },
+  "A094": {
+   "name": "Omnislash",
+   "base": "AHtb",
+   "map": {
+    "amat": "",
+    "amsp": 5000
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "omni",
+    "kind": "dash",
+    "c": [
+     "blinkcaster"
+    ],
+    "h": [
+     "boltimpact"
+    ],
+    "speed": 5000
+   }
+  },
+  "A096": {
+   "name": "Storm Bolt",
+   "base": "AHtb",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "stormboltmissile"
+    ],
+    "h": [
+     "stormbolttarget"
+    ]
+   }
+  },
+  "A099": {
+   "name": "Fire Nova",
+   "base": "AUfn",
+   "map": {
+    "aeat": "Abilities\\Spells\\Human\\MarkOfChaos\\MarkOfChaosTarget.mdl"
+   },
+   "explicit": [
+    "aeat"
+   ],
+   "resolved": {
+    "type": "nova",
+    "kind": "aoe",
+    "f": [
+     "markofchaostarget"
+    ]
+   }
+  },
+  "A09A": {
+   "name": "Divine Shield",
+   "base": "AHds",
+   "map": {
+    "abuf": "B015"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "divine",
+    "kind": "shield",
+    "c": [
+     "divineshieldtarget"
+    ]
+   }
+  },
+  "A09B": {
+   "name": "Death Call",
+   "base": "AUan",
+   "map": {
+    "abuf": "B018"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "raise",
+    "kind": "summon",
+    "c": [
+     "animatedeadtarget"
+    ]
+   }
+  },
+  "A09C": {
+   "name": "Oscillation",
+   "base": "AHab",
+   "map": {
+    "atat": "",
+    "abuf": "B01A"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "burst",
+    "kind": "passive",
+    "c": [
+     "thunderclapcaster"
+    ]
+   }
+  },
+  "A09D": {
+   "name": "Impale",
+   "base": "AUim",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "impale",
+    "kind": "aoe",
+    "c": [
+     "impalecaster"
+    ],
+    "f": [
+     "impalemisstarget"
+    ],
+    "h": [
+     "impalehittarget"
+    ]
+   }
+  },
+  "A09E": {
+   "name": "Fission Shell",
+   "base": "AHbz",
+   "map": {
+    "acat": "Abilities\\Spells\\Human\\Flare\\FlareCaster.mdl"
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "cluster",
+    "kind": "aoe",
+    "m": [
+     "scattershotmissile"
+    ],
+    "h": [
+     "scattershottarget"
+    ],
+    "c": [
+     "flarecaster"
+    ]
+   }
+  },
+  "A09F": {
+   "name": "Forked Lightning",
+   "base": "ANfl",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "fork",
+    "kind": "aoe",
+    "l": "LightningForked",
+    "h": [
+     "forkedlightningtarget"
+    ]
+   }
+  },
+  "A09G": {
+   "name": "Tsunami",
+   "base": "AOs2",
+   "map": {
+    "acat": "Abilities\\Spells\\Other\\Charm\\CharmTarget.mdl",
+    "amat": "Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveMissile.mdl",
+    "asat": "Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveDamage.mdl"
+   },
+   "explicit": [
+    "acat",
+    "amat",
+    "asat"
+   ],
+   "resolved": {
+    "type": "wave",
+    "kind": "aoe",
+    "m": [
+     "crushingwavemissile"
+    ],
+    "t": [
+     "nagadeath"
+    ],
+    "c": [
+     "charmtarget"
+    ],
+    "h": [
+     "crushingwavedamage"
+    ]
+   }
+  },
+  "A09H": {
+   "name": "Elune's Wrath",
+   "base": "AOws",
+   "map": {
+    "acat": "Abilities\\Spells\\NightElf\\Starfall\\StarfallCaster.mdl"
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "stars",
+    "kind": "aoe",
+    "c": [
+     "starfallcaster"
+    ],
+    "h": [
+     "starfalltarget"
+    ]
+   }
+  },
+  "A09N": {
+   "name": "Fireline",
+   "base": "AUim",
+   "map": {
+    "acat": "Abilities\\Spells\\Other\\Charm\\CharmTarget.mdl",
+    "asat": "Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl"
+   },
+   "explicit": [
+    "acat",
+    "asat"
+   ],
+   "resolved": {
+    "type": "fireline",
+    "kind": "dash",
+    "c": [
+     "charmtarget"
+    ],
+    "h": [
+     "neutralbuildingexplosion"
+    ]
+   }
+  },
+  "ACs8": {
+   "name": "Spirit Beast",
+   "base": "ACs8",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "pair",
+    "kind": "summon",
+    "c": [
+     "feralspiritdone"
+    ],
+    "h": [
+     "feralspirittarget"
+    ]
+   }
+  },
+  "AEah": {
+   "name": "Thorns Aura",
+   "base": "AEah",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "thorn",
+    "kind": "aura",
+    "c": [
+     "thornsaura"
+    ]
+   }
+  },
+  "AEar": {
+   "name": "Trueshot Aura",
+   "base": "AEar",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "command",
+    "kind": "aura",
+    "c": [
+     "trueshotaura"
+    ]
+   }
+  },
+  "AEbl": {
+   "name": "Blink",
+   "base": "AEbl",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "jump",
+    "kind": "blink",
+    "c": [
+     "blinkcaster"
+    ],
+    "t": [
+     "blinktarget"
+    ]
+   }
+  },
+  "AEev": {
+   "name": "Evasion",
+   "base": "AEev",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "evasion",
+    "kind": "passive",
+    "c": [
+     "faeriedragon_invis"
+    ]
+   }
+  },
+  "AEfk": {
+   "name": "Fan of Knives",
+   "base": "AEfk",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "knives",
+    "kind": "aoe",
+    "c": [
+     "fanofknivescaster"
+    ],
+    "m": [
+     "fanofknivesmissile"
+    ]
+   }
+  },
+  "AEim": {
+   "name": "Immolation",
+   "base": "AEim",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "immolate",
+    "kind": "aoe",
+    "c": [
+     "immolationtarget"
+    ],
+    "h": [
+     "immolationdamage"
+    ]
+   }
+  },
+  "AEmb": {
+   "name": "Mana Burn",
+   "base": "AEmb",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "burnMana",
+    "kind": "bolt",
+    "t": [
+     "manaburntarget"
+    ],
+    "l": "LightningMana"
+   }
+  },
+  "AEsb": {
+   "name": "Starfall",
+   "base": "AEsb",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "stars",
+    "kind": "aoe",
+    "c": [
+     "starfallcaster"
+    ],
+    "h": [
+     "starfalltarget"
+    ]
+   }
+  },
+  "AEsh": {
+   "name": "Shadow Strike",
+   "base": "AEsh",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "venom",
+    "kind": "slow",
+    "m": [
+     "shadowstrikemissile"
+    ],
+    "t": [
+     "shadowstrike"
+    ]
+   }
+  },
+  "AEst": {
+   "name": "Scout",
+   "base": "AEst",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "scout",
+    "kind": "summon",
+    "h": [
+     "owl"
+    ]
+   }
+  },
+  "AEsv": {
+   "name": "Vengeance",
+   "base": "AEsv",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "vengeance",
+    "kind": "summon",
+    "c": [
+     "spiritofvengeanceorbs1"
+    ],
+    "h": [
+     "spiritofvengeancebirthmissile"
+    ]
+   }
+  },
+  "AEtq": {
+   "name": "Tranquility",
+   "base": "AEtq",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "tranquil",
+    "kind": "heal",
+    "c": [
+     "tranquility"
+    ],
+    "h": [
+     "tranquilitytarget"
+    ]
+   }
+  },
+  "AEvi": {
+   "name": "Metamorphosis",
+   "base": "AEvi",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "ranged",
+    "kind": "buff",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  },
+  "AHab": {
+   "name": "Brilliance Aura",
+   "base": "AHab",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "manaAura",
+    "kind": "aura",
+    "c": [
+     "brilliance"
+    ]
+   }
+  },
+  "AHad": {
+   "name": "Devotion Aura",
+   "base": "AHad",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "armorAura",
+    "kind": "aura",
+    "c": [
+     "devotionaura"
+    ]
+   }
+  },
+  "AHav": {
+   "name": "Avatar",
+   "base": "AHav",
+   "map": {
+    "abuf": "BHav"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "avatar",
+    "kind": "buff",
+    "c": [
+     "avatarcaster"
+    ]
+   }
+  },
+  "AHbz": {
+   "name": "Blizzard",
+   "base": "AHbz",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "blizzard",
+    "kind": "aoe",
+    "f": [
+     "blizzardtarget"
+    ]
+   }
+  },
+  "AHca": {
+   "name": "Cold Arrows",
+   "base": "AHca",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "chill",
+    "kind": "slow",
+    "m": [
+     "coldarrowmissile"
+    ],
+    "h": [
+     "frostdamage"
+    ]
+   }
+  },
+  "AHdr": {
+   "name": "Siphon Mana",
+   "base": "AHdr",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "siphon",
+    "kind": "bolt",
+    "c": [
+     "manadraincaster"
+    ],
+    "t": [
+     "manadraintarget"
+    ],
+    "l": "DrainManaLightning"
+   }
+  },
+  "AHfa": {
+   "name": "Searing Arrows",
+   "base": "AHfa",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "flame",
+    "kind": "bolt",
+    "m": [
+     "searingarrowmissile"
+    ]
+   }
+  },
+  "AHfs": {
+   "name": "Flame Strike",
+   "base": "AHfs",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "firefield",
+    "kind": "aoe",
+    "f": [
+     "flamestrike"
+    ],
+    "h": [
+     "flamestriketarget"
+    ]
+   }
+  },
+  "AHhb": {
+   "name": "Holy Light",
+   "base": "AHhb",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "light",
+    "kind": "heal",
+    "t": [
+     "holyboltspecialart"
+    ]
+   }
+  },
+  "AHpx": {
+   "name": "Phoenix",
+   "base": "AHpx",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "phoenix",
+    "kind": "summon",
+    "h": [
+     "phoenix_missile"
+    ]
+   }
+  },
+  "AHtb": {
+   "name": "Storm Bolt",
+   "base": "AHtb",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "stormboltmissile"
+    ],
+    "h": [
+     "stormbolttarget"
+    ]
+   }
+  },
+  "AHtc": {
+   "name": "Thunder Clap",
+   "base": "AHtc",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "clap",
+    "kind": "aoe",
+    "c": [
+     "thunderclapcaster"
+    ],
+    "h": [
+     "thunderclaptarget"
+    ]
+   }
+  },
+  "AHwe": {
+   "name": "Summon Ice Elemental",
+   "base": "AHwe",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "elemental",
+    "kind": "summon",
+    "c": [
+     "waterelementalmissile"
+    ],
+    "h": [
+     "feralspirittarget"
+    ]
+   }
+  },
+  "ANba": {
+   "name": "Black Arrow",
+   "base": "ANba",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "blackarrow",
+    "kind": "bolt",
+    "m": [
+     "blackarrowmissile"
+    ]
+   }
+  },
+  "ANbf": {
+   "name": "Breath of Fire",
+   "base": "ANbf",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "breath",
+    "kind": "aoe",
+    "m": [
+     "breathoffiremissile"
+    ],
+    "t": [
+     "breathoffiretarget"
+    ],
+    "h": [
+     "breathoffiredamage"
+    ]
+   }
+  },
+  "ANbr": {
+   "name": "Battle Roar",
+   "base": "ANbr",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "roar",
+    "kind": "buff",
+    "c": [
+     "roarcaster"
+    ]
+   }
+  },
+  "ANca": {
+   "name": "Cleaving Attack",
+   "base": "ANca",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "cleave",
+    "kind": "passive",
+    "h": [
+     "cleavedamagetarget"
+    ]
+   }
+  },
+  "ANdb": {
+   "name": "Drunken Brawler",
+   "base": "ANdb",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "brawler",
+    "kind": "passive",
+    "h": [
+     "bloodimpact"
+    ]
+   }
+  },
+  "ANdh": {
+   "name": "Drunken Haze",
+   "base": "ANdh",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "haze",
+    "kind": "slow",
+    "m": [
+     "brewmastermissile"
+    ],
+    "t": [
+     "brewmastertarget"
+    ]
+   }
+  },
+  "ANdo": {
+   "name": "Doom",
+   "base": "ANdo",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "doom",
+    "kind": "bolt",
+    "t": [
+     "doomtarget"
+    ]
+   }
+  },
+  "ANef": {
+   "name": "Storm, Earth, And Fire",
+   "base": "ANef",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "split",
+    "kind": "summon",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  },
+  "ANfa": {
+   "name": "Frost Arrows",
+   "base": "ANfa",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "chill",
+    "kind": "slow",
+    "m": [
+     "nagacoldarrowmissile"
+    ],
+    "h": [
+     "frostdamage"
+    ]
+   }
+  },
+  "ANfl": {
+   "name": "Forked Lightning",
+   "base": "ANfl",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "fork",
+    "kind": "aoe",
+    "l": "LightningForked",
+    "h": [
+     "forkedlightningtarget"
+    ]
+   }
+  },
+  "ANms": {
+   "name": "Mana Shield",
+   "base": "ANms",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "manaShield",
+    "kind": "shield",
+    "c": [
+     "manashieldcaster"
+    ]
+   }
+  },
+  "ANsg": {
+   "name": "Summon Bear",
+   "base": "ANsg",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "guard",
+    "kind": "summon",
+    "h": [
+     "feralspirittarget"
+    ]
+   }
+  },
+  "ANsi": {
+   "name": "Silence",
+   "base": "ANsi",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "silence",
+    "kind": "aoe",
+    "f": [
+     "silenceareabirth"
+    ],
+    "h": [
+     "silencetarget"
+    ]
+   }
+  },
+  "AOae": {
+   "name": "Endurance Aura",
+   "base": "AOae",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "speedAura",
+    "kind": "aura",
+    "c": [
+     "commandaura"
+    ]
+   }
+  },
+  "AOcl": {
+   "name": "Chain Lightning",
+   "base": "AOcl",
+   "map": {
+    "alig": "CLPB,CLSB"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "chain",
+    "kind": "aoe",
+    "l": "Lightning",
+    "h": [
+     "boltimpact"
+    ]
+   }
+  },
+  "AOcr": {
+   "name": "Critical Strike",
+   "base": "AOcr",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "crit",
+    "kind": "passive",
+    "h": [
+     "bloodimpact"
+    ]
+   }
+  },
+  "AOhw": {
+   "name": "Healing Wave",
+   "base": "AOhw",
+   "map": {
+    "alig": "HWPB,HWSB"
+   },
+   "explicit": [],
+   "resolved": {
+    "type": "chainHeal",
+    "kind": "heal",
+    "l": "LightningSpirit",
+    "h": [
+     "healingwavetarget"
+    ]
+   }
+  },
+  "AOhx": {
+   "name": "Hex",
+   "base": "AOhx",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "hex",
+    "kind": "stun",
+    "t": [
+     "polymorphtarget"
+    ],
+    "h": [
+     "polymorphdoneground"
+    ]
+   }
+  },
+  "AOmi": {
+   "name": "Mirror Image",
+   "base": "AOmi",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "mirror",
+    "kind": "summon",
+    "c": [
+     "mirrorimagecaster"
+    ],
+    "h": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "AOre": {
+   "name": "Reincarnation",
+   "base": "AOre",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "rebirth",
+    "kind": "passive",
+    "c": [
+     "reincarnationtarget"
+    ]
+   }
+  },
+  "AOsf": {
+   "name": "Feral Spirit",
+   "base": "AOsf",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "pair",
+    "kind": "summon",
+    "c": [
+     "feralspiritdone"
+    ],
+    "h": [
+     "feralspirittarget"
+    ]
+   }
+  },
+  "AOsh": {
+   "name": "Shockwave",
+   "base": "AOsh",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "wave",
+    "kind": "aoe",
+    "m": [
+     "shockwavemissile"
+    ]
+   }
+  },
+  "AOsw": {
+   "name": "Serpent Ward",
+   "base": "AOsw",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "wards",
+    "kind": "summon",
+    "h": [
+     "stasistotemtarget"
+    ]
+   }
+  },
+  "AOwk": {
+   "name": "Wind Walk",
+   "base": "AOwk",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "cloak",
+    "kind": "buff",
+    "c": [
+     "mirrorimagedeathcaster"
+    ]
+   }
+  },
+  "AOws": {
+   "name": "War Stomp",
+   "base": "AOws",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "stomp",
+    "kind": "aoe",
+    "c": [
+     "warstompcaster"
+    ]
+   }
+  },
+  "AUan": {
+   "name": "Animate Dead",
+   "base": "AUan",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "raise",
+    "kind": "summon",
+    "c": [
+     "animatedeadtarget"
+    ]
+   }
+  },
+  "AUau": {
+   "name": "Unholy Aura",
+   "base": "AUau",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "regenAura",
+    "kind": "aura",
+    "c": [
+     "unholyaura"
+    ]
+   }
+  },
+  "AUav": {
+   "name": "Vampiric Aura",
+   "base": "AUav",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "vampire",
+    "kind": "aura",
+    "c": [
+     "vampiricaura"
+    ]
+   }
+  },
+  "AUcb": {
+   "name": "Carrion Beetles",
+   "base": "AUcb",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "horde",
+    "kind": "summon",
+    "c": [
+     "raiseskeleton"
+    ]
+   }
+  },
+  "AUcs": {
+   "name": "Carrion Swarm",
+   "base": "AUcs",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "swarm",
+    "kind": "aoe",
+    "m": [
+     "carrionswarmmissile"
+    ],
+    "h": [
+     "carrionswarmdamage"
+    ]
+   }
+  },
+  "AUdc": {
+   "name": "Death Coil",
+   "base": "AUdc",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "coil",
+    "kind": "bolt",
+    "m": [
+     "deathcoilmissile"
+    ],
+    "h": [
+     "deathcoilspecialart"
+    ]
+   }
+  },
+  "AUdd": {
+   "name": "Death And Decay",
+   "base": "AUdd",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "decay",
+    "kind": "aoe",
+    "f": [
+     "deathanddecaytarget"
+    ],
+    "h": [
+     "deathanddecaydamage"
+    ]
+   }
+  },
+  "AUfa": {
+   "name": "Frost Armor",
+   "base": "AUfa",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "frostArmor",
+    "kind": "shield",
+    "c": [
+     "frostarmortarget"
+    ]
+   }
+  },
+  "AUfn": {
+   "name": "Frost Nova",
+   "base": "AUfn",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "frost",
+    "kind": "aoe",
+    "f": [
+     "frostnovatarget"
+    ]
+   }
+  },
+  "AUim": {
+   "name": "Impale",
+   "base": "AUim",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "impale",
+    "kind": "aoe",
+    "c": [
+     "impalecaster"
+    ],
+    "f": [
+     "impalemisstarget"
+    ],
+    "h": [
+     "impalehittarget"
+    ]
+   }
+  },
+  "AUin": {
+   "name": "Inferno",
+   "base": "AUin",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "infernal",
+    "kind": "summon",
+    "f": [
+     "infernalbirth"
+    ]
+   }
+  },
+  "AUsl": {
+   "name": "Sleep",
+   "base": "AUsl",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "sleep",
+    "kind": "stun",
+    "t": [
+     "sleeptarget"
+    ],
+    "h": [
+     "sleepspecialart"
+    ]
+   }
+  },
+  "AUts": {
+   "name": "Spiked Carapace",
+   "base": "AUts",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "spikes",
+    "kind": "passive",
+    "h": [
+     "thornsauradamage"
+    ]
+   }
+  },
+  "S002": {
+   "name": "Elemental Fury",
+   "base": "SNeq",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "quake",
+    "kind": "aoe",
+    "f": [
+     "earthquaketarget"
+    ],
+    "h": [
+     "lightningbolt"
+    ]
+   }
+  },
+  "S003": {
+   "name": "Outraged Ferocity",
+   "base": "SNeq",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "quake",
+    "kind": "aoe",
+    "f": [
+     "earthquaketarget"
+    ],
+    "h": [
+     "lightningbolt"
+    ]
+   }
+  },
+  "T000": {
+   "name": "Hurl Boulder",
+   "base": "TSHB",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "stormboltmissile"
+    ],
+    "h": [
+     "stormbolttarget"
+    ]
+   }
+  },
+  "T001": {
+   "name": "Summon Fire Elementals",
+   "base": "TSFE",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "fireling",
+    "kind": "summon",
+    "c": [
+     "smallflamespawn"
+    ]
+   }
+  },
+  "T002": {
+   "name": "Bear Metamorphosis",
+   "base": "TSBM",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "morph",
+    "kind": "buff",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  },
+  "T005": {
+   "name": "Ensnare",
+   "base": "TSES",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "root",
+    "kind": "stun",
+    "t": [
+     "entanglingrootstarget"
+    ]
+   }
+  },
+  "T006": {
+   "name": "Force of Nature",
+   "base": "TSFN",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "trees",
+    "kind": "summon",
+    "c": [
+     "entbirthtarget"
+    ]
+   }
+  },
+  "T007": {
+   "name": "Goblin Mine",
+   "base": "TSPM",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "mine",
+    "kind": "aoe",
+    "f": [
+     "stasistotemtarget"
+    ]
+   }
+  },
+  "T008": {
+   "name": "Kaboom!",
+   "base": "TSKB",
+   "map": {
+    "acat": "Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl,Objects\\Spawnmodels\\Human\\FragmentationShards\\FragBoomSpawn.mdl"
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "sacrifice",
+    "kind": "aoe",
+    "c": [
+     "thunderclapcaster",
+     "fragboomspawn"
+    ]
+   }
+  },
+  "T009": {
+   "name": "Murloc Mutant",
+   "base": "TSMM",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "guard",
+    "kind": "summon",
+    "h": [
+     "feralspirittarget"
+    ]
+   }
+  },
+  "T00A": {
+   "name": "Raise Dead",
+   "base": "TSRD",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "horde",
+    "kind": "summon",
+    "c": [
+     "raiseskeleton"
+    ]
+   }
+  },
+  "T00C": {
+   "name": "Rejuvenation",
+   "base": "TSRJ",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "renew",
+    "kind": "heal",
+    "t": [
+     "rejuvenationtarget"
+    ]
+   }
+  },
+  "T00D": {
+   "name": "Finger of Death",
+   "base": "TSFD",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "death",
+    "kind": "bolt",
+    "m": [
+     "deathcoilmissile"
+    ],
+    "h": [
+     "deathcoilspecialart"
+    ]
+   }
+  },
+  "T00F": {
+   "name": "Firebolt",
+   "base": "TSFB",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "fireballmissile"
+    ],
+    "h": [
+     "stormbolttarget"
+    ]
+   }
+  },
+  "T00G": {
+   "name": "Cannibalize",
+   "base": "TSCB",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "consume",
+    "kind": "heal",
+    "c": [
+     "deathpactcaster"
+    ]
+   }
+  },
+  "T00H": {
+   "name": "Kaboom!",
+   "base": "TSKB",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "sacrifice",
+    "kind": "aoe",
+    "c": [
+     "neutralbuildingexplosion"
+    ]
+   }
+  },
+  "T00I": {
+   "name": "Nature Wraith",
+   "base": "TSKB",
+   "map": {
+    "acat": "Abilities\\Spells\\Human\\Resurrect\\ResurrectCaster.mdl"
+   },
+   "explicit": [
+    "acat"
+   ],
+   "resolved": {
+    "type": "wrath",
+    "kind": "aoe",
+    "c": [
+     "resurrectcaster"
+    ]
+   }
+  },
+  "T00J": {
+   "name": "Fire Arrow",
+   "base": "TSFB",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "fireballmissile"
+    ],
+    "h": [
+     "stormbolttarget"
+    ]
+   }
+  },
+  "T00K": {
+   "name": "Stone Boulder",
+   "base": "TSHB",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "stormboltmissile"
+    ],
+    "h": [
+     "stormbolttarget"
+    ]
+   }
+  },
+  "T00M": {
+   "name": "Doom Call",
+   "base": "TSRM",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "morph",
+    "kind": "buff",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  },
+  "T00O": {
+   "name": "CyberHand",
+   "base": "TSFB",
+   "map": {
+    "amat": "Abilities\\Spells\\Orc\\LightningShield\\LightningShieldBuff.mdl,Abilities\\Spells\\Orc\\LightningShield\\LightningShieldTarget.mdl"
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "lightningshieldbuff",
+     "lightningshieldtarget"
+    ],
+    "h": [
+     "stormbolttarget"
+    ]
+   }
+  },
+  "T00P": {
+   "name": "Sword Master",
+   "base": "TSRM",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "morph",
+    "kind": "buff",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  },
+  "T00Q": {
+   "name": "Zagg Element",
+   "base": "TSRM",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "avatar",
+    "kind": "buff",
+    "c": [
+     "avatarcaster"
+    ]
+   }
+  },
+  "T00R": {
+   "name": "Damnation",
+   "base": "TSRM",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "morph",
+    "kind": "buff",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  },
+  "T00S": {
+   "name": "Firekill",
+   "base": "TSFB",
+   "map": {
+    "amat": "Abilities\\Weapons\\NecromancerMissile\\NecromancerMissile.mdx"
+   },
+   "explicit": [
+    "amat"
+   ],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "necromancermissile"
+    ],
+    "h": [
+     "stormbolttarget"
+    ]
+   }
+  },
+  "T00T": {
+   "name": "Rage",
+   "base": "TSRM",
+   "map": {
+    "asat": "Abilities\\Spells\\Other\\BreathOfFire\\BreathOfFireDamage.mdl"
+   },
+   "explicit": [
+    "asat"
+   ],
+   "resolved": {
+    "type": "morph",
+    "kind": "buff",
+    "c": [
+     "spiritwalkerchange"
+    ],
+    "h": [
+     "breathoffiredamage"
+    ]
+   }
+  },
+  "T00U": {
+   "name": "Deadly Roots",
+   "base": "TSRM",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "morph",
+    "kind": "buff",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  },
+  "T00V": {
+   "name": "Corrupt Nature",
+   "base": "TSFN",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "trees",
+    "kind": "summon",
+    "c": [
+     "entbirthtarget"
+    ]
+   }
+  },
+  "T00W": {
+   "name": "Minimoo",
+   "base": "TSRM",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "morph",
+    "kind": "buff",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  },
+  "T00X": {
+   "name": "Gargoyle Metamorphosis",
+   "base": "TSRM",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "ranged",
+    "kind": "buff",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  },
+  "T00Z": {
+   "name": "Firebolt",
+   "base": "TSFB",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "hammer",
+    "kind": "stun",
+    "m": [
+     "fireballmissile"
+    ],
+    "h": [
+     "stormbolttarget"
+    ]
+   }
+  },
+  "T010": {
+   "name": "Zergs",
+   "base": "TSRD",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "horde",
+    "kind": "summon",
+    "c": [
+     "raiseskeleton"
+    ]
+   }
+  },
+  "T012": {
+   "name": "Acid Alien",
+   "base": "TSRM",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "morph",
+    "kind": "buff",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  },
+  "TSPA": {
+   "name": "Disease Aura",
+   "base": "TSPA",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "disease",
+    "kind": "aura",
+    "c": [
+     "plaguecloudcaster"
+    ]
+   }
+  },
+  "TSRM": {
+   "name": "Raven Metamorphosis",
+   "base": "TSRM",
+   "map": {},
+   "explicit": [],
+   "resolved": {
+    "type": "ranged",
+    "kind": "buff",
+    "c": [
+     "spiritwalkerchange"
+    ]
+   }
+  }
+ },
+ "textures": {
+  "textures/lightningball.blp": "e93bf460174e0482",
+  "abilities/spells/human/thunderclap/lightning2b.blp": "784ee23ebc254251",
+  "textures/zap1.blp": "5f059e5904060186",
+  "textures/zap1_red.blp": "6486fb7631d948a7",
+  "textures/clouds8x8fade.blp": "2e90d748b18b3b7d",
+  "textures/genericglow2b.blp": "e956bca62ae3d775",
+  "textures/firering1a.blp": "462986f22ca7b6e3",
+  "textures/deathscream.blp": "177211bfb25868d1",
+  "textures/dust3x.blp": "0dba9f1caf08859b",
+  "textures/dust5a.blp": "28c25926bb152c63",
+  "abilities/spells/other/monsoon/lightning2b.blp": "784ee23ebc254251",
+  "abilities/spells/other/monsoon/lightning1b.blp": "b74927e148b08a7c",
+  "abilities/spells/other/monsoon/hitbase.blp": "6f2a521a577e474b",
+  "abilities/spells/other/monsoon/lightning4b.blp": "ea5574609f8d99e3",
+  "abilities/spells/other/monsoon/lensflare1a.blp": "ce7f4750678c0860",
+  "textures/clouds8x8.blp": "17e57ff6996cae4f",
+  "textures/star6.blp": "251de9c97e4522c0",
+  "textures/blue_glow2.blp": "5edaafd66b402822",
+  "textures/stranglevines.blp": "356cd162b1d1296d",
+  "textures/green_star.blp": "0e93da9c71e870df",
+  "textures/cartooncloud.blp": "b7912416d5640ec6",
+  "replaceabletextures/weather/clouds8x8.blp": "17e57ff6996cae4f",
+  "textures/megablast.blp": "2e89410ce7ba6507",
+  "abilities/spells/human/flamestrike/megablasttail.blp": "cc4d7b79ef52eee9",
+  "textures/shockwave1.blp": "8a3c92e170c124ca",
+  "textures/clouds8x8modfire.blp": "176ad7637cca3929",
+  "abilities/spells/human/flamestrike/white1_star5tga.blp": "340aa5e7cbe55fdd",
+  "abilities/weapons/blood/blood2.blp": "1411199b0cb96b3e",
+  "textures/lavalump2.blp": "b80574db41a49c0c",
+  "textures/shockwavewater1.blp": "5c521fbdcf900454",
+  "textures/demolisher.blp": "f45fd943a3fcfbbf",
+  "textures/red_glow3.blp": "b6be69a191455fe5",
+  "textures/black32.blp": "d7a9256562afbe97",
+  "textures/eyes.blp": "99f7c2f4e6dfc50e",
+  "textures/clouds8x8mod.blp": "f358f50e0c7711bb",
+  "textures/yellow_star_dim.blp": "7001e1288d544274",
+  "textures/yellow_glow3.blp": "fc74246d0016a0ff",
+  "textures/shockwave10.blp": "7e94339fc3daf30b",
+  "abilities/spells/orc/berserker/green_glow2.blp": "687ac25c1ebb24ee",
+  "textures/yellow_glow.blp": "1d8bed8faa5f251b",
+  "textures/clouds8x8grey.blp": "d6cbf826003d5b87",
+  "textures/star2_32.blp": "38290422cb8146df",
+  "textures/yellow_glow_dim2.blp": "cf2864d790f28daa",
+  "textures/firering4.blp": "486e251ebc2463ac",
+  "textures/heroblademaster.blp": "1dffdad255f36589",
+  "textures/yellow_star.blp": "9102ca16d0e6a6d8",
+  "textures/green_glow3.blp": "7ae00022ff3e8229",
+  "textures/sentinelspell.blp": "fba05d7032656079",
+  "textures/star4_32.blp": "8c349e3112616ab2",
+  "textures/star8b.blp": "2a83d72e0940605a",
+  "textures/magic1.blp": "84a7c026a9d38c93",
+  "textures/pixies1.blp": "924449968184cc4e",
+  "textures/genericglow2c.blp": "f1af0de04b0c3201",
+  "textures/rune1d.blp": "b14f21f4a2b3fe68",
+  "textures/cryptfiend.blp": "9babd335b381bbc0",
+  "textures/shadow.blp": "950d1d83a2cdf3f1",
+  "textures/ribbonne1.blp": "71fa4ed7e1adfbb4",
+  "textures/snowflake.blp": "29ad6bd43013c52f",
+  "textures/raintail.blp": "3cdc5ce42145c2fe",
+  "abilities/spells/nightelf/thornsaura/thorns.blp": "c9168ddc92ece400",
+  "textures/flame4.blp": "766f8f11a128f5be",
+  "textures/eq_rock2.blp": "928c764f8e4208c4",
+  "abilities/spells/undead/impale/impalearm.blp": "62b2d79acf96cb61",
+  "textures/e_smoke_anim256.blp": "1e12a4f710517044",
+  "textures/tail_dust3.blp": "f31e81d275e8dfa9",
+  "textures/firering6.blp": "aa405ca283cb6238",
+  "textures/star32.blp": "c759ae334dbac756",
+  "textures/lensflare1a.blp": "55ace4f957b21216",
+  "textures/genericglow1.blp": "233d7fe1d7bdc7bb",
+  "textures/ribbonne1_blue.blp": "c349db0c64acbf5c",
+  "textures/arrowmissile.blp": "6358322a040d9eed",
+  "textures/ghost2.blp": "6298bca10fcf074b",
+  "textures/genericglow64.blp": "f134be598127d8f0",
+  "textures/genericglow2_64_blue.blp": "566ed63fbdbab2da",
+  "textures/wards1.blp": "d4fc28638cd8bd50",
+  "textures/shockwave4.blp": "259021092e8b254f",
+  "textures/red_star3.blp": "8388071bb2676251",
+  "textures/red_star2.blp": "0bfe29090dd801e1",
+  "textures/red_glow2.blp": "e825b48accd8543e",
+  "units/orc/stasistotem/zap3.blp": "7a4e3c2127db3ff1",
+  "textures/bloodwhitesmall.blp": "be40477bc553bc6b",
+  "textures/cloudsingle.blp": "8cf1567d7594ccb6",
+  "textures/aurarune7green.blp": "f16e7c9d6193c6fe",
+  "textures/grad2d.blp": "5c9a0d85ac62f6ed",
+  "textures/ribbonblur1b.blp": "c885dcbd83ad165b",
+  "textures/genericglowx.blp": "e7c7bafeb9994077",
+  "textures/star5tga.blp": "54e2f85ae813650c",
+  "textures/blue_star2.blp": "521a2849e4b1f28f",
+  "textures/purple_star.blp": "43c6a3a9bb09341b",
+  "textures/grad2b.blp": "9589c183fc23edaa",
+  "textures/purple_glow.blp": "38ccefcc3d42d988",
+  "abilities/spells/nightelf/cyclone/shadowwalk2.blp": "294b18893126674a",
+  "textures/genericglowfaded.blp": "bef2fc6e848541a1",
+  "textures/waterblobs1.blp": "935493c155b31f59",
+  "textures/ribbonblur1.blp": "c28d29b0f2437200",
+  "textures/genericglow5.blp": "88a1524ebf06bcfd",
+  "abilities/spells/other/howlofterror/skull1.blp": "f1c45259f260b80f",
+  "units/demon/infernal/infernal.blp": "8579e94567423e5c",
+  "textures/clouds_anim1_bw.blp": "436db488fa7c6d4e",
+  "textures/dust3.blp": "8910131af0f81d00",
+  "textures/rock64.blp": "48d44208bfcb2d10",
+  "abilities/spells/orc/etherealform/ghost1t.blp": "d52b2662f020f0b5",
+  "replaceabletextures/heromountainking/heromountainking.blp": "3de373dc28a93ed4",
+  "textures/drainin.blp": "66e9a84b8ecfc0cc",
+  "abilities/spells/nightelf/blink/star11d.blp": "97cd23c4db536184",
+  "abilities/spells/other/cleave/acidsplash2.blp": "de994bef1e32fe07",
+  "abilities/spells/orc/commandaura/flash.blp": "e77f9a2e0098219d",
+  "textures/manadrainin.blp": "ab2e5ceda49516c0",
+  "textures/manadrainin2.blp": "6017be50640aecd5",
+  "textures/ghost1.blp": "14b1d9628ab1bb4a",
+  "textures/herolich.blp": "85b8ee16b561bde5",
+  "abilities/spells/nightelf/starfall/moon_cresent.blp": "00cbdbcc40a9c95b",
+  "textures/demonrune1.blp": "ebe1b3da2fc3dcd5",
+  "textures/shockwave11.blp": "1c2724294227ccd9",
+  "abilities/spells/orc/reincarnation/grave1.blp": "031b77e2c60935b1",
+  "abilities/spells/orc/reincarnation/grave1_ball.blp": "23d91d13fc5a5227",
+  "abilities/spells/orc/reincarnation/vines1.blp": "b69c20095474a004",
+  "textures/star8c.blp": "f8e0087c2c69a4e6",
+  "textures/clouds8x8black.blp": "a4280e55353dc9cb",
+  "objects/spawnmodels/demon/infernalmeteor/star2ax.blp": "ea0d869f5fb63341",
+  "abilities/spells/human/massteleport/rune1.blp": "fc41c6a71d6e1ee6",
+  "textures/demonrune2.blp": "ba632b513e10c320",
+  "textures/demonrune3.blp": "cfbc21f5b7863a64",
+  "abilities/spells/human/resurrect/yellow_firering2b.blp": "db70b63776003c23",
+  "abilities/spells/human/resurrect/rune9.blp": "c3516fe5e754a412",
+  "abilities/spells/human/resurrect/demonrune4backup.blp": "620902c8b5783a67",
+  "abilities/spells/human/resurrect/angel1.blp": "2d6b5d7e87b1e673",
+  "abilities/spells/human/resurrect/sword1.blp": "477248725ebff170",
+  "abilities/spells/human/resurrect/holyshaft.blp": "3d5e95877b6ce125",
+  "textures/rune4b.blp": "22e9c95801983133",
+  "abilities/spells/human/resurrect/rune1b_64.blp": "c81049703de3e053",
+  "abilities/spells/human/resurrect/star9.blp": "62c3f4f5564c85ef",
+  "textures/battroll.blp": "10c07a0dc490a006",
+  "textures/clouds8x8fire.blp": "ee2f86785ff7f834",
+  "textures/genericglow2_mip1.blp": "d473dd9f6098b27e",
+  "textures/dust6color.blp": "c86fdaec9c8abaa4",
+  "textures/ringofire.blp": "d552b23e9b621991",
+  "replaceabletextures/teamglow/teamglow02.blp": "c432439d94b17a26",
+  "textures/yellow_glow2.blp": "6c210da1e11903fe",
+  "textures/demonrune6.blp": "619acb3e0ed17063",
+  "abilities/spells/items/aiso/handsoulgem.blp": "f71b3090fd87ca40",
+  "abilities/spells/items/aiso/soulgem.blp": "193ccf28640bfe4b",
+  "textures/clouds32_anim.blp": "4a6a83745e6df64e",
+  "textures/lavalump.blp": "267c9399e13b50c5",
+  "textures/genericglow2_64.blp": "10fd1f0bd1d8781c",
+  "textures/db-rock.blp": "c84bb307d423a2bd",
+  "textures/shockwave1b.blp": "51639159e83bb16b",
+  "textures/clouds8x8fadewhite.blp": "a9a9b4c556fe9d8a",
+  "textures/green_glow2.blp": "687ac25c1ebb24ee",
+  "textures/genericglowx_mod2.blp": "32dc16b71b5735ca",
+  "textures/dust6.blp": "781042dbe799351e",
+  "textures/star8.blp": "f995697413c33254",
+  "textures/star7b.blp": "c24b8553e059402c",
+  "abilities/spells/other/tinkerrocket/tinkerrocketribbon.blp": "899b3f8b3673cb22",
+  "textures/herotinker.blp": "aaa428b7f9ad1833",
+  "textures/ball1.blp": "fe24e81d18dd84e0",
+  "textures/genericglow2_32.blp": "642a84036969009b",
+  "textures/roman1.blp": "7fc295000b174464",
+  "textures/roman.blp": "3cb24faa510efdd2",
+  "textures/star4.blp": "a5a6e2577a4c36e1",
+  "abilities/spells/undead/regenerationaura/darksummon.blp": "39e7ddcb5b323c22",
+  "abilities/spells/orc/voodoo/aurarune11b.blp": "e80f2bba5c85c6e6",
+  "abilities/spells/orc/voodoo/aurarune11.blp": "82d39a69a3600466",
+  "textures/trollsymbol1.blp": "6b977ca6eecd2fc0",
+  "textures/ashenvalenatural.blp": "f00c973d79b9569b",
+  "textures/green_firering2b.blp": "88be5b82f901e1df",
+  "textures/leaf.blp": "edb7b2863b19a803",
+  "textures/leaf4x4.blp": "17a7e9e16e5f2b21",
+  "abilities/spells/orc/ensnare/tornado2.blp": "f3a9d6ca318d742f",
+  "textures/ensnare.blp": "85c1e09710a90a22",
+  "abilities/weapons/fireballmissile/dust6color.blp": "c86fdaec9c8abaa4",
+  "textures/dust5ablack.blp": "f292b4183d5023d6",
+  "abilities/weapons/fireballmissile/dust6colorred.blp": "928c42a80f0403d0",
+  "replaceabletextures/teamcolor/teamcolor00.blp": "70e14c72187ced9a",
+  "textures/purple_glow_dim.blp": "4253ab09ff39ea9f",
+  "doodads/cinematic/lightningbolt/hitbase.blp": "6f2a521a577e474b",
+  "doodads/cinematic/lightningbolt/lightning4b.blp": "ea5574609f8d99e3",
+  "textures/sparkle_anim.blp": "221b77ebcfcc1f7a",
+  "abilities/spells/human/devotionaura/aurarune10.blp": "e6666cc2580eb671",
+  "abilities/spells/human/devotionaura/aurarunearrow1.blp": "11af67c4a17c63cf",
+  "textures/mortarteam.blp": "ed6c526410d87e45",
+  "abilities/weapons/mortar/roman.blp": "3cb24faa510efdd2",
+  "textures/deathsmug.blp": "9ca9ff3dbba5bd98",
+  "textures/red_glow1.blp": "0bf2347ae88edd34",
+  "textures/dust5.blp": "8812fb134dc1d530",
+  "textures/white_64_foam1.blp": "3e97ad7b25d0fd84",
+  "textures/waterwake3.blp": "b091eb6a22a528ab",
+  "abilities/spells/nightelf/trueshotaura/quartercircle2.blp": "935587a9c008e005",
+  "abilities/spells/nightelf/trueshotaura/tjcrosshair.blp": "5b44fc62c857ae5c",
+  "textures/zap1b.blp": "fc8ed6bf23b27caa",
+  "abilities/spells/human/brilliance/tjshockwave2.blp": "1732c39e4ebdefce",
+  "textures/ice.blp": "fdfb309e98d014f9",
+  "textures/frost3.blp": "de9f3657aa62f19f",
+  "textures/snowflake2.blp": "962b3ff7f27b4857",
+  "textures/shockwave_blue.blp": "132478f2cf0f825f",
+  "abilities/spells/human/blizzard/frost3test.blp": "12a4ac46ce6620c3",
+  "abilities/spells/other/drain/manadrainout.blp": "bcd6bba0e458ddcc",
+  "textures/rune1.blp": "fc41c6a71d6e1ee6",
+  "abilities/weapons/searingarrow/energybolt.blp": "fccd02cecbd04fd5",
+  "textures/ribbonne1_red2.blp": "62a6a9f7bf10a88d",
+  "abilities/weapons/phoenixmissile/ribbonmagic1.blp": "4e93a4c46c8d9f13",
+  "textures/energy1.blp": "ee71235f95728e46",
+  "textures/brewmastermissile.blp": "bc1bdb18d185aa86",
+  "abilities/spells/other/strongdrink/crystalball3a.blp": "cd9f1ca412efdc5f",
+  "abilities/spells/other/silence/silence.blp": "18627cda4d1daf47",
+  "abilities/spells/undead/unholyaura/aurarune9b_128.blp": "2247431365b1eafa",
+  "abilities/spells/undead/vampiricaura/aurarune6.blp": "cca09550ffef2898",
+  "textures/gutz.blp": "c5bb37bd92421a31",
+  "abilities/spells/undead/carrionswarm/herodreadlord.blp": "c9854208ebaf9544",
+  "textures/frost2.blp": "286b34dc8f159e4c",
+  "textures/ice3b.blp": "004fe48d27fd7dc9",
+  "textures/sleep_z.blp": "c526a47efb7e5626",
+  "replaceabletextures/weather/drainmanalightning.blp": "ed0aeecf65fdc9cf",
+  "replaceabletextures/weather/lightning.blp": "8ea0a4bccb3b5fb0",
+  "replaceabletextures/weather/lightningforked.blp": "964348346bc196dc",
+  "replaceabletextures/weather/lightningmana.blp": "0864032a199c306e",
+  "replaceabletextures/weather/lightningspirit.blp": "81aa3f050c461c2f"
+ }
+}

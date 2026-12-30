@@ -1,0 +1,33 @@
+#hud #playback24{position:absolute;left:50%;top:calc(var(--safeTop) + var(--btn) + 19px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#071321ee;border:1px solid #ae935e;border-radius:6px;padding:4px 7px;pointer-events:auto;width:min(510px,76vw);color:#efdaab;font-variant-numeric:tabular-nums}
+#playback24 input{flex:1;min-width:30px;accent-color:#daa953;padding:0}
+#playback24 button{min-height:29px;font-size:.92em}
+#playback24 output{white-space:nowrap;font-size:.9em}
+#games24{display:grid;gap:6px}
+#games24 button{display:grid;grid-template-columns:1fr auto;justify-items:start;white-space:normal;text-align:left}
+#games24 small{color:#b4c9d5;grid-column:1/-1}
+#hud:has(#playback24) #watch19{top:calc(var(--safeTop) + var(--btn) + 68px);max-width:min(40vw,250px)}
+#utility #profile24,#utility #replays24{color:#ebc585}
+@media(max-width:600px) and (orientation:portrait){
+ #home.menu19 #utility:has(#profile24){display:flex;flex-direction:column;gap:3px}
+}
+@media(max-width:690px) or (max-height:480px){
+ #hud #playback24{width:min(410px,90vw);font-size:12px;gap:3px}
+ #hud #playback24 button{min-height:25px}
+}
+@media(max-height:410px){
+ #home.menu19 #utility:has(#profile24){display:grid;grid-template-columns:repeat(2,1fr);gap:2px}
+}
+
+/* playback layout */
+#hud:has(#playback24) :is(#event19,#statusBar){display:none}
+#hud:has(#playback24) #banner19{top:calc(var(--safeTop) + var(--btn) + 76px);z-index:1;padding:4px 8px;font-size:clamp(12px,1.9vw,20px)}
+#hud #playback24{z-index:5;top:calc(var(--safeTop) + var(--btn) + 9px)}
+#hud #playback24 input{height:26px;min-height:24px;outline-offset:1px}
+#hud #playback24 button{padding:3px 8px}
+#hud:has(#playback24) #watch19{top:calc(var(--safeTop) + var(--btn) + 55px);max-width:35vw}
+#hud:has(#playback24) #feed{top:calc(var(--safeTop) + var(--btn) + 101px)}
+@media (max-width:480px){
+ #hud #playback24{width:calc(100vw - 16px);padding:3px}
+ #hud #playback24 button{padding:3px 4px}
+ #hud:has(#playback24) #watch19{max-width:54vw}
+}

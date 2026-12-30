@@ -1,0 +1,502 @@
+// The network and simulation never depend on WebGL. Both views use WC3 coordinates.
+import * as T from './vendor/three.js'
+import { createTerrain } from './terrain.js'
+import { createModels } from './models.js'
+import { BOUNDS } from './world.js'
+import { HEROES } from './data.js'
+import { soundEvent } from './sfx.js'
+import { drawEffects, drawBars, drawAura } from './effects.js'
+
+const [L,B,R,U]=BOUNDS, clamp=(v,l,h)=>Math.max(l,Math.min(h,v))
+const rad=Math.PI/180, angle=54*rad, fov=31, sin=Math.sin(angle), cos=Math.cos(angle)
+const scaleY=2*Math.tan(fov*rad/2), heights={hero:245,creep:133,tower:354,base:446}
+const metadata=new Map(HEROES.map(h=>[h.id,h]))
+const image=url=>{let i=new Image(); i.src=url;return i}
+
+const profiles={
+  low:{dpr:1,width:960,hud:1.2,shadow:0},
+  medium:{dpr:1.35,width:1550,hud:1.65,shadow:0},
+  high:{dpr:1.8,width:2300,hud:2,shadow:1024},
+  ultra:{dpr:2.5,width:3414,hud:2.5,shadow:2048}
+}
+const tiers=Object.keys(profiles)
+export function createRenderer(canvas,{onPick,onPan}={}) {
+  let renderer,models,terrain,active=true,low=false,quality='auto',lastRatio=0
+  let w=0,h=0,ratio=1,hw=0,hh=0,worldW,worldH,now=0,current=null
+  let cx=0,cy=-1970,cz=0,follow=true,focusSet=false,dist=3100,desired=3100,frames=0,frameTime=0
+  let cursor=null,aim=null,ping=null,fx=[],lastSeen=-1,me,lastTime=0
+  const small=matchMedia('(pointer:coarse)').matches, actors=new Map(),pointers=new Map()
+  const nativeLevel=small?'medium':'high'
+  let level=null,sun,selection=null,locked=null,slow=0,fast=0,avgFps=0
+  const camera=new T.PerspectiveCamera(fov,1,30,16000),scene=new T.Scene()
+  const buffer=document.createElement('canvas')
+  Object.assign(buffer.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:getComputedStyle(canvas).zIndex})
+  buffer.setAttribute('aria-hidden','true')
+  canvas.after(buffer)
+  const ctx=buffer.getContext('2d')
+  canvas.style.touchAction='none'
+  canvas.style.cursor='crosshair'
+  const map=image('assets/minimap.jpg'), portraits=new Map()
+  try{
+    renderer=new T.WebGLRenderer({canvas,antialias:!small,powerPreference:'high-performance',alpha:false})
+    renderer.outputColorSpace=T.SRGBColorSpace
+    scene.background=new T.Color(0x1a2c35)
+    const sky=new T.HemisphereLight(0xfff5ee,0xb7c4e2,1.55)
+    sun=new T.DirectionalLight(0xffebc0,2.0)
+    const rim=new T.DirectionalLight(0xb6eaff,0.75)
+    sun.position.set(-2900,4900,2100)
+    rim.position.set(520,810,-1360)
+    scene.add(sky,sun,rim)
+    terrain=createTerrain(scene)
+    scene.getObjectByName('Dalaran')?.traverse(o=>{if(o.isMesh)o.receiveShadow=true})
+    scene.add(sun.target)
+    sun.shadow.bias=-.00035
+    sun.shadow.normalBias=2.3
+    sun.shadow.camera.near=400
+    sun.shadow.camera.far=12500
+    renderer.shadowMap.type=T.PCFSoftShadowMap
+    models=createModels({compact:renderer.capabilities.isWebGL2})
+    scene.add(camera)
+  } catch(err) {
+    console.warn('Chuyển sang bản đồ chiến thuật',err)
+    renderer?.dispose()
+    renderer=null
+  }
+  function applyQuality(next){
+    if(level===next)return
+    level=next
+    low=next==='low'
+    models?.quality?.(next)
+    terrain?.quality?.(next)
+    if(!renderer)return
+    const size=profiles[next].shadow
+    if(sun.shadow.map&&sun.shadow.map.width!==size){
+      sun.shadow.map.dispose()
+      sun.shadow.map=null
+    }
+    renderer.shadowMap.enabled=sun.castShadow=!!size
+    if(size)sun.shadow.mapSize.setScalar(size)
+  }
+  function qualityMode(q){
+    quality=Object.hasOwn(profiles,q)?q:'auto'
+    slow=fast=frames=frameTime=0
+    applyQuality(quality==='auto'?nativeLevel:quality)
+  }
+  qualityMode(quality)
+  const elev=(x,y)=>terrain?.height(x,y)||0
+  // Ensure the first view contains the actual models and terrain. Resource reuse
+  // also avoids flashes on the first pan between bases or first meeting in lane.
+  let primed=false
+  function ready(){
+    const pending=[...actors.values()].map(a=>a.group?.userData.ready)
+    pending.push(terrain?.ready,models?.preload?.(current?.units||[]))
+    scene.traverse(obj=>{
+      const map=obj.material?.map
+      if(map&&!map.image&&!map.isDataTexture&&map.source?.data==null){
+        pending.push(new Promise(resolve=>{
+          const started=performance.now()
+          function check(){
+            if(map.image||!active||performance.now()-started>8000)return resolve()
+            requestAnimationFrame(check)
+          }
+          check()
+        }))
+      }
+    })
+    return Promise.race([Promise.allSettled(pending),new Promise(r=>setTimeout(r,9000))])
+  }
+  let visible=[],lastRender=0
+  const vector=new T.Vector3(), intersection=new T.Vector3(), ray=new T.Raycaster()
+  function project(x,y,z=elev(x,y)){
+    if(!renderer)return {x:hw+(x-cx)*w/worldW,y:hh-(y-cy)*h/worldH-z*h/worldH*.7}
+    vector.set(x,z,-y).project(camera)
+    return {x:hw*(1+vector.x),y:hh*(1-vector.y)}
+  }
+  function unproject(x,y){
+    if(!renderer){
+      const wx=cx+(x-hw)*worldW/w
+      let wy=cy-(y-hh)*worldH/h
+      for(let i=0;i<4;i++)wy=cy-(y-hh)*worldH/h-.7*elev(wx,wy)
+      return {x:wx,y:wy}
+    }
+    ray.setFromCamera({x:x/hw-1,y:1-y/hh},camera)
+    let z=cz
+    for(let i=0;i<4;i++){
+      let d=(z-ray.ray.origin.y)/ray.ray.direction.y
+      ray.ray.at(d,intersection)
+      const t=elev(intersection.x,-intersection.z)
+      if(Math.abs(z-t)<1)break
+      z=t
+    }
+    return {x:intersection.x,y:-intersection.z}
+  }
+  function select(x,y,touch){
+    const p=unproject(x,y)
+    let best=Infinity
+    for(const a of visible){
+      const u=a.u
+      if(u.hp<=0||u.id===me?.id)continue
+      const r=Math.max(touch?23:12,a.radius)
+      const d=Math.hypot(a.x-x,(a.y-a.tall*.42-y)*.82)/r
+      const bias=u.team===me?.team ? 0.29 : 0
+      if(d<1.1&&d+bias<best){best=d+bias;p.target=u.id}
+    }
+    p.x=clamp(Math.round(p.x),L,R)
+    p.y=clamp(Math.round(p.y),B,U)
+    return p
+  }
+  function relative(e){
+    const rect=canvas.getBoundingClientRect()
+    return {x:e.clientX-rect.left,y:e.clientY-rect.top}
+  }
+  function zoom(factor){
+    if(factor>0)desired=clamp(desired/factor,1350,6500)
+  }
+  function pan(dx,dy){
+    if(!Number.isFinite(dx+dy))return
+    cx=clamp(cx+dx,L+100,R-100)
+    cy=clamp(cy+dy,B+100,U-100)
+    follow=false;focusSet=true
+  }
+  const signal=new AbortController()
+  const listen=(name,fn)=>canvas.addEventListener(name,fn,{signal:signal.signal,passive:false})
+  const span=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+  listen('pointerdown',e=>{
+    if(!active)return
+    e.preventDefault()
+    canvas.setPointerCapture(e.pointerId)
+    const p=relative(e)
+    cursor=p
+    pointers.set(e.pointerId,{...p,start:p,dragged:e.button===1})
+    if(pointers.size>1)for(const a of pointers.values())a.dragged=true
+  })
+  listen('pointermove',e=>{
+    cursor=relative(e)
+    let a=pointers.get(e.pointerId)
+    if(!a)return
+    const old=pointers.size===2?span():0
+    const dx=a.x-cursor.x,dy=a.y-cursor.y
+    a.x=cursor.x;a.y=cursor.y
+    if(old>0){zoom(span()/old);return}
+    if(!a.dragged&&Math.hypot(a.x-a.start.x,a.y-a.start.y)>(e.pointerType==='touch'?10:5))a.dragged=true
+    if(a.dragged&&worldW){pan(dx*worldW/w,-dy*worldH/h);onPan?.()}
+  })
+  listen('pointercancel',e=>pointers.delete(e.pointerId))
+  listen('lostpointercapture',e=>pointers.delete(e.pointerId))
+  listen('pointerleave',()=>cursor=null)
+  listen('pointerup',e=>{
+    const a=pointers.get(e.pointerId)
+    pointers.delete(e.pointerId)
+    if(!active||!a||a.dragged||!current||!worldW)return
+    const {x,y}=relative(e), p=select(x,y,e.pointerType==='touch')
+    if(typeof onPick==='function'&&onPick(p)!==false)
+      ping={...p,t:now,kind:'ping',team:me?.team}
+    if(e.pointerType==='touch')cursor=null
+  })
+  listen('wheel',e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-200,200)*.0015))})
+  listen('contextmenu',e=>e.preventDefault())
+  function measure(dt){
+    // Hysteresis keeps automatic quality stable across short shader compilation stalls.
+    if(dt>0&&dt<.6&&primed&&!document.hidden){
+      frames++;frameTime+=dt
+      if(frameTime>1.35&&frames>5){
+        avgFps=frames/frameTime
+        if(quality==='auto'){
+          slow=avgFps<29?slow+1:0
+          fast=avgFps>52?fast+1:0
+          const i=tiers.indexOf(level)
+          if(slow>=2&&i>0){applyQuality(tiers[i-1]);slow=fast=0}
+          else if(fast>=6&&i<tiers.indexOf(nativeLevel)){applyQuality(tiers[i+1]);slow=fast=0}
+        }
+        frames=0;frameTime=0
+      }
+    }
+    const W=canvas.clientWidth,H=canvas.clientHeight
+    if(!W||!H)return false
+    const cfg=profiles[level]
+    const next=Math.min(devicePixelRatio||1,cfg.hud,3510/Math.max(W,H))
+    const renderRatio=Math.min(devicePixelRatio||1,cfg.dpr,cfg.width/Math.max(W,H))
+    if(w!==W||h!==H||ratio!==next||lastRatio!==renderRatio){
+      w=W;h=H;hw=w/2;hh=h/2;ratio=next;lastRatio=renderRatio
+      renderer?.setPixelRatio(renderRatio)
+      renderer?.setSize(w,h,false)
+      buffer.width=Math.round(w*ratio);buffer.height=Math.round(h*ratio)
+      ctx.setTransform(ratio,0,0,ratio,0,0)
+      camera.aspect=w/h
+      camera.updateProjectionMatrix()
+    }
+    return true
+  }
+  let vx=0,vy=0,vz=0,zoomSpeed=0,previousSlot
+  // Critically damped spring. The solution is independent of display frame rate,
+  // including when the simulation runs at 2x or the player is paused.
+  function spring(position,velocity,target,rate,dt){
+    const delta=position-target,term=velocity+rate*delta,e=Math.exp(-rate*dt)
+    return [target+(delta+term*dt)*e,(velocity-rate*term*dt)*e]
+  }
+  function track(dt){
+    ;[dist,zoomSpeed]=spring(dist,zoomSpeed,desired,19,dt)
+    worldW=dist*scaleY*w/h
+    worldH=dist*scaleY/sin
+    if(follow&&me&&me.hp>0){
+      const x=me.x+(me.team?-1:1)*Math.min(180,worldW*.042),y=me.y-worldH*.073
+      if(!focusSet||me.slot!==previousSlot||Math.abs(cx-x)>worldW||Math.abs(cy-y)>worldH){
+        cx=x;cy=y;cz=elev(x,y);vx=vy=vz=0;focusSet=true
+      }else{
+        ;[cx,vx]=spring(cx,vx,x,22,dt)
+        ;[cy,vy]=spring(cy,vy,y,22,dt)
+      }
+      previousSlot=me.slot
+    }
+    ;[cz,vz]=spring(cz,vz,elev(cx,cy),15,dt)
+    if(sun?.castShadow){
+      // Snap the light to its shadow-map texel. This avoids shimmering on pans.
+      const radius=Math.ceil(Math.min(4950,Math.hypot(worldW,worldH)*.59+200)/64)*64
+      const texel=2*radius/sun.shadow.mapSize.x
+      const x=Math.round(cx/texel)*texel,z=-Math.round(cy/texel)*texel
+      sun.target.position.set(x,0,z)
+      sun.position.set(x-2900,4900,z+2100)
+      const c=sun.shadow.camera
+      if(c.right!==radius){
+        c.left=c.bottom=-radius
+        c.right=c.top=radius
+        c.updateProjectionMatrix()
+      }
+    }
+    camera.position.set(cx,cz+dist*sin,-cy+dist*cos)
+    camera.lookAt(cx,cz,-cy)
+    camera.updateMatrixWorld()
+  }
+  function cleanupActor(a){
+    if(!a.group)return
+    a.group.removeFromParent()
+    a.group.userData.release?.()
+    a.group=null
+  }
+  function process(s,dt){
+    visible=[]
+    for(const u of s.units){
+      let a=actors.get(u.id)
+      if(a&&(u.code!==a.code||u.team!==a.team||u.kind!==a.kind)){
+        cleanupActor(a);a=null
+      }
+      if(!a){
+        a={x:u.x,y:u.y,angle:u.facing||0,u,id:u.id,group:null,appeared:now,
+          code:u.code,kind:u.kind,team:u.team}
+        actors.set(u.id,a)
+      }
+      a.u=u;a.tick=now
+      if(u.hp<=0){
+        if(a.group){
+          if(!a.down)a.down=s.time
+          if(u.kind==='base'||u.kind==='tower'||s.time-a.down>.84)cleanupActor(a)
+          else {
+            a.group.userData.animate?.('death',(s.time-a.down)*2.6,dt)
+            a.group.position.y=elev(a.x,a.y)-Math.max(0,s.time-a.down-.54)*220
+          }
+        }
+        continue
+      }
+      a.down=0
+      const k=Math.hypot(u.x-a.x,u.y-a.y)>400?1:1-Math.exp(-dt*18)
+      a.x+=(u.x-a.x)*k;a.y+=(u.y-a.y)*k
+      const da=(u.facing||0)-a.angle
+      a.angle+=Math.atan2(Math.sin(da),Math.cos(da))*(1-Math.exp(-dt*19))
+      const z=elev(a.x,a.y)
+      const p=project(a.x,a.y,z)
+      const px=w/worldW
+      const offscreen=p.x<-450*px||p.x>w+450*px||p.y<-210*px||p.y>h+660*px
+      if(primed&&offscreen){
+        if(a.group){a.group.visible=false;if(now-a.drawn>7)cleanupActor(a)}
+        continue
+      }
+      a.drawn=now
+      if(renderer&&!a.group&&!a.failed){
+        try{
+          a.group=models.make(u)
+          if(a.group)scene.add(a.group)
+          else a.failed=true
+        }catch(e){a.failed=true; console.warn(u.code,e)}
+      }
+      if(offscreen){if(a.group)a.group.visible=false;continue}
+      if(a.group){
+        a.group.visible=true
+        a.group.position.set(a.x,z,-a.y)
+        if(u.kind==='hero'||u.kind==='creep')a.group.rotation.y=a.angle
+        const detail=u.kind==='hero'||u.boss||u.id===locked?1:clamp(px*2*(low?.63:1),.23,1)
+        a.group.userData.animate?.(u.anim||'stand',s.time,dt,detail,u.id===locked,u.speed)
+      }
+      const size=u.code==='N010'?365:u.boss?287:u.spawner?249:heights[u.kind]||160
+      const tall=p.y-project(a.x,a.y,z+size).y
+      const radius=clamp(px*(u.boss?137:({hero:100,creep:60,tower:110,base:192}[u.kind]||80)),4,200)
+      visible.push({x:p.x,y:p.y,z,tall,radius,u,own:u.id===me?.id,group:!!a.group})
+    }
+    for(const [id,a] of actors)if(a.tick!==now){cleanupActor(a);actors.delete(id)}
+    visible.sort((a,b)=>a.y-b.y)
+  }
+  function tactical(){
+    ctx.fillStyle='#162325';ctx.fillRect(0,0,w,h)
+    if(map.naturalWidth)ctx.drawImage(map,hw+(L-cx)*w/worldW,hh-(U-cy)*h/worldH,(R-L)*w/worldW,(U-B)*h/worldH)
+  }
+  function token(a){
+    const u=a.u,r=clamp(a.radius,9,58)
+    if(!portraits.has(u.code)&&metadata.get(u.code)?.icon)portraits.set(u.code,image(metadata.get(u.code).icon))
+    const img=portraits.get(u.code)
+    ctx.save()
+    ctx.translate(a.x,a.y-a.tall*.46)
+    ctx.beginPath()
+    if(u.kind==='tower'||u.kind==='base')ctx.rect(-r*.77,-r*.77,1.54*r,1.54*r)
+    else ctx.arc(0,0,r,0,2*Math.PI)
+    ctx.fillStyle=u.team?'#993f3e':'#20569d';ctx.fill()
+    ctx.strokeStyle=a.own?'#fff198':u.team?'#ff8a85':'#82caff';ctx.lineWidth=3;ctx.stroke()
+    if(img?.naturalWidth){ctx.clip();ctx.drawImage(img,-r,-r,r*2,r*2)}
+    else {ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold '+Math.round(r)+'px Georgia';ctx.fillText(u.kind==='base'?'♛':u.kind==='tower'?'♜':'◆',0,r*.34)}
+    ctx.restore()
+  }
+  function eventEffects(s){
+    if(s.time<lastTime){lastSeen=-1;fx=[]}
+    lastTime=s.time
+    for(const e of s.events){
+      if(e.id<=lastSeen)continue
+      lastSeen=e.id
+      if(s.time-e.t>1.2||e.kind==='msg')continue
+      if(e.kind==='announce'){fx.push({...e,t:now});soundEvent(e,0);continue}
+      const p=project(e.x,e.y)
+      if(p.x<-90||p.y<-90||p.x>w+90||p.y>h+90)continue
+      fx.push({...e,t:now})
+      soundEvent(e,clamp(p.x/w*2-1,-1,1))
+    }
+    fx=fx.filter(e=>now-e.t<(e.kind==='announce'?2.35:1.4)).slice(low?-42:-96)
+    if(ping&&now-ping.t>.52)ping=null
+    drawEffects(ctx,fx,ping,project,elev,now,w/worldW,low)
+  }
+  function drawLock(a){
+    const r=clamp(a.radius+5,15,94)
+    ctx.save()
+    ctx.translate(a.x,a.y)
+    ctx.scale(1,.79)
+    ctx.shadowColor='#240d04';ctx.shadowBlur=4
+    ctx.strokeStyle='#ffb336';ctx.lineWidth=2.6
+    ctx.fillStyle='#ffde82'
+    for(let i=0;i<4;i++){
+      ctx.rotate(Math.PI/2)
+      ctx.beginPath();ctx.arc(0,0,r,-.5,.5);ctx.stroke()
+      ctx.beginPath();ctx.moveTo(r+2,0);ctx.lineTo(r+10,-4);ctx.lineTo(r+10,4);ctx.closePath();ctx.fill()
+    }
+    ctx.restore()
+  }
+  function drawRange(p){
+    if(!p||!me||me.hp<=0||!Number.isFinite(p.x+p.y))return
+    const range=clamp(Number(p.range)||800,1,5000)
+    const radius=clamp(Number(p.radius)||140,20,2500)
+    const valid=Math.hypot(p.x-me.x,p.y-me.y)<=range
+    const ink=valid?'#88faff':'#ff7654'
+    const c=project(me.x,me.y),end=project(p.x,p.y)
+    function outline(x,y,r){
+      ctx.beginPath()
+      const plane=elev(x,y)
+      for(let i=0;i<=56;i++){
+        const t=i*Math.PI/28
+        const q=project(x+Math.cos(t)*r,y+Math.sin(t)*r,plane)
+        if(i===0)ctx.moveTo(q.x,q.y)
+        else ctx.lineTo(q.x,q.y)
+      }
+      ctx.closePath()
+    }
+    ctx.save()
+    ctx.lineJoin='round'
+    ctx.strokeStyle='#aae6ffda';ctx.lineWidth=1.6
+    ctx.shadowColor='#001526';ctx.shadowBlur=3
+    outline(me.x,me.y,range);ctx.stroke()
+    ctx.fillStyle='#52b8ff0c';ctx.fill()
+    ctx.strokeStyle=ink
+    ctx.setLineDash([8,6]);ctx.lineDashOffset=-now*24
+    ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(end.x,end.y);ctx.stroke()
+    ctx.setLineDash([])
+    outline(p.x,p.y,radius)
+    ctx.fillStyle=valid?'#42d5ff32':'#ff573333'
+    ctx.fill();ctx.lineWidth=2;ctx.stroke()
+    ctx.translate(end.x,end.y)
+    for(let i=0;i<4;i++){
+      ctx.rotate(Math.PI/2)
+      ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(12,0);ctx.stroke()
+    }
+    ctx.restore()
+  }
+  function render(s,slotId,dt=1/60){
+    const timestamp=performance.now(),elapsed=(timestamp-lastRender)/1000
+    if(!active||!s||!measure(dt>0?elapsed:0))return
+    const camTime=lastRender?clamp(elapsed,.001,.15):1/60
+    lastRender=timestamp
+    dt=clamp(dt||.001,.001,.18);now+=dt;current=s
+    me=s.units.find(u=>u.kind==='hero'&&u.slot===slotId)
+    track(camTime)
+    process(s,dt)
+    ctx.clearRect(0,0,w,h)
+    if(renderer){
+      terrain.update?.(s.time,dt)
+      renderer.render(scene,camera)
+    } else tactical()
+    if(selection)drawRange(selection)
+    else if(aim!=null&&cursor&&me){
+      const d=metadata.get(me.code)?.skills[aim]
+      drawRange({...unproject(cursor.x,cursor.y),range:d?.range||(['blink','dash'].includes(d?.kind)?620:800),radius:d?.radius||175})
+    }
+    const hovered=cursor?select(cursor.x,cursor.y,false).target:null
+    for(const a of visible){
+      const selected=a.u.id===hovered||a.u.id===me?.target||a.u.id===locked
+      drawAura(ctx,a,selected,now)
+      if(!a.group)token(a)
+      if(a.u.id===locked)drawLock(a)
+    }
+    // Keep nearby health bars apart, giving the player's bar first choice.
+    const heads=[]
+    for(const a of [...visible].sort((a,b)=>Number(b.own)-Number(a.own))){
+      if(a.u.kind!=='hero')continue
+      let top=a.y-a.tall-10
+      for(let n=0;n<6;n++){
+        const other=heads.find(o=>Math.abs(o.x-a.x)<109&&Math.abs(o.top-top)<32)
+        if(!other)break
+        top=other.top-33
+      }
+      a.bar=top
+      heads.push({x:a.x,top})
+    }
+    for(const a of visible)drawBars(ctx,a,me,small,now)
+    primed=true
+    eventEffects(s)
+  }
+  return {
+    render,zoom,pan,ready,
+    project(x,y){
+      const rect=canvas.getBoundingClientRect(),p=project(x,y)
+      return {x:p.x+rect.left,y:p.y+rect.top}
+    },
+    world(x,y){
+      const rect=canvas.getBoundingClientRect()
+      return unproject(x-rect.left,y-rect.top)
+    },
+    aimPoint(point){selection=point||null},
+    lock(id){locked=id??null},
+    stats(){
+      return {quality,level,avgFps:Math.round(avgFps),renderScale:lastRatio,
+        shadows:!!sun?.castShadow,shadowResolution:sun?.shadow?.map?.width||0,
+        models:models?.stats(),calls:renderer?.info.render.calls,triangles:renderer?.info.render.triangles}
+    },
+    focus(x,y){if(Number.isFinite(x+y)){cx=x;cy=y;pan(0,0)}},
+    follow(){follow=true;focusSet=false},
+    target(i){aim=i},
+    quality:qualityMode,
+    camera(){return {x:cx,y:cy,w:worldW||3000,h:worldH||1900,follow}},
+    dispose(){
+      if(!active)return
+      active=false;signal.abort()
+      pointers.clear();portraits.clear()
+      sun?.shadow?.dispose()
+      for(const a of actors.values())cleanupActor(a)
+      actors.clear()
+      terrain?.dispose?.();models?.dispose?.()
+      scene.clear();renderer?.dispose();buffer.remove()
+    }
+  }
+}

@@ -1,0 +1,19 @@
+signal {"name":"War3XMainScreen.mp3","position":0.493424,"loop":true,"gain":0.3499999940395355,"fx":1}
+signal {"name":"War3XMainScreen.mp3","position":0.783673,"loop":true,"gain":0.4188263714313507,"fx":0.6700000166893005}
+signal {"name":"War3XMainScreen.mp3","position":2.892153,"loop":true,"gain":0.41999998688697815,"fx":0}
+signal {"name":"War3XMainScreen.mp3","position":3.964807,"loop":true,"gain":0.419963538646698,"fx":0.6700000166893005}
+signal {"name":"War3XMainScreen.mp3","position":0.411545,"loop":true,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"HumanX1.mp3","position":2.60244,"loop":false,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"HumanX1.mp3","position":4.870385,"loop":false,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"NightElfX1.mp3","position":0.591809,"loop":false,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"OrcX1.mp3","position":0.889719,"loop":false,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"UndeadX1.mp3","position":0.627062,"loop":false,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"HumanX1.mp3","position":0.632744,"loop":false,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"War3XMainScreen.mp3","position":0.632744,"loop":true,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"PursuitTheme.mp3","position":0.481814,"loop":false,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"War3XMainScreen.mp3","position":0.532363,"loop":true,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"IllidansTheme.mp3","position":0.641451,"loop":false,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"War3XMainScreen.mp3","position":0.539864,"loop":true,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"PH1.mp3","position":0.751746,"loop":false,"gain":0.41999998688697815,"fx":0.6700000166893005}
+signal {"name":"War3XMainScreen.mp3","position":0.542766,"loop":true,"gain":0.41999998688697815,"fx":0.6700000166893005}
+MUSIC OK 8 18

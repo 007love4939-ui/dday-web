@@ -1,0 +1,62 @@
+{
+  "frames": [
+    {
+      "name": "level24-frame-10",
+      "t": 0.1,
+      "draws": 2
+    },
+    {
+      "name": "level24-frame-25",
+      "t": 0.25,
+      "draws": 3
+    },
+    {
+      "name": "level24-frame-45",
+      "t": 0.45,
+      "draws": 4
+    },
+    {
+      "name": "level24-frame-65",
+      "t": 0.65,
+      "draws": 5
+    },
+    {
+      "name": "level24-frame-85",
+      "t": 0.85,
+      "draws": 6
+    },
+    {
+      "name": "level24-frame-105",
+      "t": 1.05,
+      "draws": 7
+    },
+    {
+      "name": "level24-frame-130",
+      "t": 1.3,
+      "draws": 8
+    },
+    {
+      "name": "level24-frame-155",
+      "t": 1.55,
+      "draws": 9
+    },
+    {
+      "name": "level24-frame-180",
+      "t": 1.8,
+      "draws": 10
+    }
+  ],
+  "moving": {
+    "name": "level24-moving",
+    "width": 1080,
+    "height": 640,
+    "colors": 1806
+  },
+  "shared": {
+    "name": "level24-shared",
+    "width": 1080,
+    "height": 640,
+    "colors": 1648
+  },
+  "errors": []
+}

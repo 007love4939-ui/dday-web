@@ -1,0 +1,19 @@
+/* Mix controls share the pause/menu toolbar. */
+#modal.audio24{width:min(100%,404px)}
+.mix24{display:grid;gap:16px;text-align:left}
+.mix24 .now24{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #92764c80;border-radius:4px;background:linear-gradient(100deg,#44331f77,#131e2a);color:var(--gold)}
+.mix24 .now24 svg{width:25px;height:25px}
+.mix24 .now24 small{color:#c5cdd5;display:block;font-size:.8em;letter-spacing:.035em}
+.mix24 .now24 strong{display:block;margin-top:2px;font-family:Georgia,serif;font-size:1.12em}
+.mix24 label:not(.check){display:grid;grid-template-columns:1fr auto;align-items:center;font-weight:600}
+.mix24 output{font-variant-numeric:tabular-nums;color:var(--gold)}
+.mix24 input[type=range]{grid-column:1/-1;min-height:28px;margin:1px 0 0;padding:0;border:0;background:none;box-shadow:none;accent-color:#efc477;cursor:pointer;width:100%;touch-action:pan-y}
+.mix24 .check{justify-content:flex-start;border-top:1px solid #92764c55;padding-top:12px;font-size:.94em}
+.mix24 .check input{accent-color:#efc477}
+@media(max-height:460px){
+ .mix24{gap:6px}.mix24 .now24{padding:5px 9px}
+ .mix24 .check{padding-top:6px}.mix24 .now24 small{display:none}
+}
+@media(max-width:660px) and (orientation:portrait){
+ #home.menu19 #utility{gap:4px}
+}

@@ -1,0 +1,18 @@
+✔ Effects share the simulation type with audio, including fallback and streaks (2.1011ms)
+✔ Generated SFX have distinct PCM, bounded peaks and a smooth release (141.6826ms)
+✔ VFX on mobile and desktop draw valid paths, bosses, wards, projectiles and offscreen notices (19.5686ms)
+✔ Classic level-up stays on the hero for one full MDX sequence and has its original sound (7.2983ms)
+✔ Level-up has a usable fallback when the MDX renderer is unavailable (0.8092ms)
+✔ Training still awards all five levels, capped at maximum, without a fake skill cast (3.852ms)
+✔ All hero skills have preview art and valid drawing parameters (14.3611ms)
+✔ Clap follows the caster, hammers fly to the unit and all chain hops have endpoints (9.8696ms)
+✔ Spirit Link selects the shielded ally, radial hits use the area and Fate finds distant heroes (3.779ms)
+✔ Falling stars start on the actual pulse and survive a serialized state (2.4ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 324.5066

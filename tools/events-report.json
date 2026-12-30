@@ -1,0 +1,643 @@
+{
+  "hbar": {
+    "path": "Buildings/Other/MageTower/MageTower.mdx",
+    "bytes": 24364,
+    "n": 539,
+    "bones": 7,
+    "h": 382,
+    "w": 293,
+    "floor": -143,
+    "skins": [
+      "other_magetower_towerofthesun"
+    ],
+    "clips": [
+      "Stand"
+    ]
+  },
+  "usep": {
+    "path": "Buildings/Demon/DemonGate/DemonGate.mdx",
+    "bytes": 22344,
+    "n": 484,
+    "bones": 1,
+    "h": 498,
+    "w": 564,
+    "floor": -119,
+    "skins": [
+      "textures_demongate"
+    ],
+    "clips": [
+      "stand"
+    ]
+  },
+  "N010": {
+    "path": "Units/Human/BloodElfSpellThief/BloodElfSpellThief.mdx",
+    "bytes": 190596,
+    "n": 496,
+    "bones": 64,
+    "h": 153,
+    "w": 152,
+    "floor": 7,
+    "skins": [
+      "textures_bloodelf_spellthief"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack",
+      "Spell",
+      "Death"
+    ]
+  },
+  "n00W": {
+    "path": "Units/Other/DranaiWhite/DranaiWhite.mdx",
+    "bytes": 209742,
+    "n": 581,
+    "bones": 77,
+    "h": 133,
+    "w": 92,
+    "floor": 0,
+    "skins": [
+      "other_dranaiwhite_dranaiwhite"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack - Unarmed",
+      "Spell",
+      "Death"
+    ]
+  },
+  "n00U": {
+    "path": "Units/Creeps/RockGolem/RockGolem.mdx",
+    "bytes": 93968,
+    "n": 582,
+    "bones": 23,
+    "h": 200,
+    "w": 194,
+    "floor": -1,
+    "skins": [
+      "creeps_rockgolem_rocktile",
+      "creeps_rockgolem_rockgolem2"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack",
+      "Spell Slam",
+      "Death"
+    ]
+  },
+  "n00I": {
+    "path": "Units/Other/BloodElfLieutenant/BloodElfLieutenant.mdx",
+    "bytes": 99086,
+    "n": 500,
+    "bones": 35,
+    "h": 109,
+    "w": 68,
+    "floor": 0,
+    "skins": [
+      "other_bloodelflieutenant_bloodelflieutenant"
+    ],
+    "clips": [
+      "Stand - 1",
+      "Walk",
+      "Attack - 1",
+      "-",
+      "Death"
+    ]
+  },
+  "n001": {
+    "path": "Units/Other/DranaiAkama/DranaiAkama.mdx",
+    "bytes": 215434,
+    "n": 658,
+    "bones": 78,
+    "h": 133,
+    "w": 124,
+    "floor": 0,
+    "skins": [
+      "other_dranaiakama_dranaiakama"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack - Unarmed",
+      "Spell",
+      "Death"
+    ]
+  },
+  "nsgb": {
+    "path": "Units/Creeps/SeaGiantGreen/SeaGiantGreen.mdx",
+    "bytes": 265224,
+    "n": 804,
+    "bones": 67,
+    "h": 237,
+    "w": 218,
+    "floor": -4,
+    "skins": [
+      "creeps_seagiantgreen_seagiantgreen",
+      "textures_shark"
+    ],
+    "clips": [
+      "Stand Ready",
+      "Walk",
+      "Attack",
+      "spell ",
+      "Death"
+    ]
+  },
+  "njgb": {
+    "path": "Units/Creeps/JungleBeast/JungleBeast.mdx",
+    "bytes": 90602,
+    "n": 437,
+    "bones": 31,
+    "h": 163,
+    "w": 135,
+    "floor": -3,
+    "skins": [
+      "creeps_junglebeast_junglebeast"
+    ],
+    "clips": [
+      "Stand ",
+      "Walk",
+      "Attack Spell Slam",
+      "-",
+      "Death"
+    ]
+  },
+  "nano": {
+    "path": "Units/Creeps/Archnathid/Archnathid.mdx",
+    "bytes": 174100,
+    "n": 719,
+    "bones": 53,
+    "h": 138,
+    "w": 189,
+    "floor": -4,
+    "skins": [
+      "creeps_archnathid_arachnathid"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack",
+      "Spell",
+      "DEATH"
+    ]
+  },
+  "nsbm": {
+    "path": "Units/Creeps/SpiderBlack/SpiderBlack.mdx",
+    "bytes": 146564,
+    "n": 409,
+    "bones": 61,
+    "h": 71,
+    "w": 219,
+    "floor": 0,
+    "skins": [
+      "creeps_spiderblack_spiderblack"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack",
+      "Spell",
+      "Death"
+    ]
+  },
+  "e00L": {
+    "path": "Units/NightElf/RiddenHippoGryph/RiddenHippoGryph.mdx",
+    "bytes": 340694,
+    "n": 707,
+    "bones": 141,
+    "h": 153,
+    "w": 161,
+    "floor": -44,
+    "skins": [
+      "textures_hippogryph",
+      "textures_ranger"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack",
+      "-",
+      "Death"
+    ]
+  },
+  "u00J": {
+    "path": "Units/Undead/UndeadAirBarge/UndeadAirBarge.mdx",
+    "bytes": 139496,
+    "n": 790,
+    "bones": 57,
+    "h": 234,
+    "w": 231,
+    "floor": -139,
+    "skins": [
+      "textures_undeadairbarge"
+    ],
+    "clips": [
+      "Stand - 1",
+      "Walk",
+      "-",
+      "-",
+      "Death"
+    ]
+  },
+  "n02M": {
+    "path": "Units/Creeps/WindSerpent/WindSerpent.mdx",
+    "bytes": 151350,
+    "n": 620,
+    "bones": 47,
+    "h": 110,
+    "w": 169,
+    "floor": -24,
+    "skins": [
+      "creeps_windserpent_dragonhawk"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "attack",
+      "Spell",
+      "Death"
+    ]
+  },
+  "u00G": {
+    "path": "Units/Undead/FrostWyrm/FrostWyrm.mdx",
+    "bytes": 110762,
+    "n": 572,
+    "bones": 40,
+    "h": 154,
+    "w": 279,
+    "floor": -73,
+    "skins": [
+      "undead_frostwyrm_frostwyrm"
+    ],
+    "clips": [
+      "Stand - 1",
+      "Walk",
+      "Attack 1",
+      "Spell Slam",
+      "Death"
+    ]
+  },
+  "earc": {
+    "path": "Units/NightElf/Archer/Archer.mdx",
+    "bytes": 143958,
+    "n": 404,
+    "bones": 59,
+    "h": 92,
+    "w": 104,
+    "floor": 1,
+    "skins": [
+      "textures_ranger"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack - 1",
+      "-",
+      "Death"
+    ]
+  },
+  "ohun": {
+    "path": "Units/Orc/HeadHunter/Headhunter.mdx",
+    "bytes": 157598,
+    "n": 474,
+    "bones": 62,
+    "h": 108,
+    "w": 103,
+    "floor": 0,
+    "skins": [
+      "textures_headhunter"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack Range ",
+      "-",
+      "Death"
+    ]
+  },
+  "ucry": {
+    "path": "Units/Undead/CryptFiend/CryptFiend.mdx",
+    "bytes": 178892,
+    "n": 483,
+    "bones": 73,
+    "h": 141,
+    "w": 170,
+    "floor": -1,
+    "skins": [
+      "undead_cryptfiend_cryptfiend"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack",
+      "-",
+      "Death"
+    ]
+  },
+  "hkni": {
+    "path": "Units/Human/Knight/Knight.mdx",
+    "bytes": 339054,
+    "n": 629,
+    "bones": 128,
+    "h": 152,
+    "w": 138,
+    "floor": 0,
+    "skins": [
+      "textures_knight"
+    ],
+    "clips": [
+      "Stand -1",
+      "Walk",
+      "Attack -1",
+      "-",
+      "Death"
+    ]
+  },
+  "uabo": {
+    "path": "Units/Undead/Abomination/Abomination.mdx",
+    "bytes": 218990,
+    "n": 483,
+    "bones": 60,
+    "h": 171,
+    "w": 218,
+    "floor": -2,
+    "skins": [
+      "textures_abomination"
+    ],
+    "clips": [
+      "Stand - 1",
+      "Walk",
+      "Attack",
+      "Stand Channel",
+      "Death"
+    ]
+  },
+  "ebal": {
+    "path": "Units/NightElf/Ballista/Ballista.mdx",
+    "bytes": 78696,
+    "n": 482,
+    "bones": 17,
+    "h": 87,
+    "w": 182,
+    "floor": 0,
+    "skins": [
+      "textures_ballista"
+    ],
+    "clips": [
+      "Stand",
+      "walk",
+      "Attack",
+      "-",
+      "Death"
+    ]
+  },
+  "umtw": {
+    "path": "Units/Undead/Meatwagon/Meatwagon.mdx",
+    "bytes": 163576,
+    "n": 743,
+    "bones": 43,
+    "h": 146,
+    "w": 209,
+    "floor": -2,
+    "skins": [
+      "textures_meatwagon"
+    ],
+    "clips": [
+      "Stand",
+      "walk",
+      "Attack",
+      "-",
+      "Death"
+    ]
+  },
+  "hmpr": {
+    "path": "Units/Human/Priest/Priest.mdx",
+    "bytes": 152210,
+    "n": 397,
+    "bones": 50,
+    "h": 118,
+    "w": 71,
+    "floor": 1,
+    "skins": [
+      "textures_priest"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Spell Attack",
+      "Spell Attack",
+      "Death"
+    ]
+  },
+  "nbzd": {
+    "path": "Units/Creeps/BronzeDragon/BronzeDragon.mdx",
+    "bytes": 158262,
+    "n": 527,
+    "bones": 60,
+    "h": 124,
+    "w": 222,
+    "floor": -77,
+    "skins": [
+      "textures_bronzedragon"
+    ],
+    "clips": [
+      "Stand - 1",
+      "Walk",
+      "Attack 1",
+      "Spell Devour",
+      "Death"
+    ]
+  },
+  "hhes": {
+    "path": "Units/Human/TheCaptain/TheCaptain.mdx",
+    "bytes": 99030,
+    "n": 499,
+    "bones": 35,
+    "h": 109,
+    "w": 66,
+    "floor": 0,
+    "skins": [
+      "human_thecaptain_thecaptain"
+    ],
+    "clips": [
+      "Stand - 1",
+      "Walk",
+      "Attack - 1",
+      "-",
+      "Death"
+    ]
+  },
+  "nfel": {
+    "path": "Units/Demon/felhound/felhound.mdx",
+    "bytes": 219486,
+    "n": 539,
+    "bones": 87,
+    "h": 95,
+    "w": 173,
+    "floor": -4,
+    "skins": [
+      "demon_felhound_felhound"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack",
+      "-",
+      "Death"
+    ]
+  },
+  "nwzd": {
+    "path": "Units/Creeps/HumanMage/HumanMage.mdx",
+    "bytes": 151590,
+    "n": 383,
+    "bones": 50,
+    "h": 118,
+    "w": 71,
+    "floor": 1,
+    "skins": [
+      "creeps_humanmage_humanmage"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Spell Attack",
+      "Spell Attack",
+      "Death"
+    ]
+  },
+  "nrvi": {
+    "path": "Units/Creeps/Revenant/Revenant.mdx",
+    "bytes": 148460,
+    "n": 320,
+    "bones": 37,
+    "h": 191,
+    "w": 111,
+    "floor": 18,
+    "skins": [
+      "creeps_revenant_revenant"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack - 1",
+      "Spell",
+      "Death"
+    ]
+  },
+  "nbld": {
+    "path": "Units/Creeps/BanditLord/BanditLord.mdx",
+    "bytes": 339070,
+    "n": 629,
+    "bones": 128,
+    "h": 152,
+    "w": 138,
+    "floor": 0,
+    "skins": [
+      "creeps_banditlord_banditlord"
+    ],
+    "clips": [
+      "Stand -1",
+      "Walk",
+      "Attack -1",
+      "-",
+      "Death"
+    ]
+  },
+  "nfot": {
+    "path": "Units/Creeps/FacelessOne/FacelessOne.mdx",
+    "bytes": 132428,
+    "n": 605,
+    "bones": 39,
+    "h": 105,
+    "w": 93,
+    "floor": 0,
+    "skins": [
+      "creeps_facelessone_facelessone"
+    ],
+    "clips": [
+      "Stand - 1",
+      "walk",
+      "Attack - 1",
+      "Spell",
+      "Death"
+    ]
+  },
+  "eshd": {
+    "path": "Units/Creeps/HighElfArcher/HighElfArcher.mdx",
+    "bytes": 143978,
+    "n": 404,
+    "bones": 59,
+    "h": 92,
+    "w": 104,
+    "floor": 1,
+    "skins": [
+      "creeps_highelfarcher_highelfarcher"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack - 1",
+      "-",
+      "Death"
+    ]
+  },
+  "ndqv": {
+    "path": "Units/Demon/Demoness/Demoness.mdx",
+    "bytes": 193116,
+    "n": 608,
+    "bones": 64,
+    "h": 107,
+    "w": 138,
+    "floor": -1,
+    "skins": [
+      "demon_demoness_demoness"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack - 1",
+      "Spell",
+      "Death"
+    ]
+  },
+  "nssn": {
+    "path": "Units/Creeps/Assassin/Assassin.mdx",
+    "bytes": 164582,
+    "n": 559,
+    "bones": 76,
+    "h": 114,
+    "w": 103,
+    "floor": -1,
+    "skins": [
+      "creeps_assassin_assassin"
+    ],
+    "clips": [
+      "Stand - 1",
+      "Walk",
+      "Attack - 1",
+      "Spell blink",
+      "Death"
+    ]
+  },
+  "nskm": {
+    "path": "Units/Creeps/SkeletonArcher/SkeletonArcher.mdx",
+    "bytes": 93712,
+    "n": 335,
+    "bones": 33,
+    "h": 113,
+    "w": 107,
+    "floor": -1,
+    "skins": [
+      "textures_skeletonarcher"
+    ],
+    "clips": [
+      "Stand",
+      "Walk",
+      "Attack - 1",
+      "-",
+      "Death"
+    ]
+  }
+}

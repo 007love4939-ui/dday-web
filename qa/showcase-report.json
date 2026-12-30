@@ -1,0 +1,62 @@
+[
+  {
+    "width": 568,
+    "height": 320,
+    "team": 1,
+    "err": [],
+    "bounds": [],
+    "table": 0,
+    "crowded": false,
+    "issues": []
+  },
+  {
+    "width": 720,
+    "height": 540,
+    "team": 0,
+    "err": [],
+    "bounds": [],
+    "table": 0,
+    "crowded": false,
+    "issues": []
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "team": 1,
+    "err": [],
+    "bounds": [],
+    "table": 0,
+    "crowded": false,
+    "issues": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "team": 0,
+    "err": [],
+    "bounds": [],
+    "table": 0,
+    "crowded": false,
+    "issues": []
+  },
+  {
+    "width": 915,
+    "height": 412,
+    "team": 1,
+    "err": [],
+    "bounds": [],
+    "table": 0,
+    "crowded": false,
+    "issues": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "team": 0,
+    "err": [],
+    "bounds": [],
+    "table": 0,
+    "crowded": false,
+    "issues": []
+  }
+]

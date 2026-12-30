@@ -1,0 +1,1957 @@
+[
+  {
+    "time": 0,
+    "winner": null,
+    "wave": 0,
+    "score": [
+      0,
+      0
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        15000,
+        15000
+      ]
+    ],
+    "towers": [
+      59,
+      59
+    ],
+    "flags": [
+      0,
+      0
+    ],
+    "buys": 0,
+    "transfers": 0,
+    "heroes": [
+      {
+        "code": "H008",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": -3908,
+        "y": -1920
+      },
+      {
+        "code": "H001",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": -3908,
+        "y": -1726
+      },
+      {
+        "code": "E000",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": -3908,
+        "y": -2114
+      },
+      {
+        "code": "Eill",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": -3908,
+        "y": -1540
+      },
+      {
+        "code": "H003",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": -3908,
+        "y": -2300
+      },
+      {
+        "code": "U000",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": 4356,
+        "y": -2112
+      },
+      {
+        "code": "Otcc",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": 4356,
+        "y": -1918
+      },
+      {
+        "code": "N025",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": 4356,
+        "y": -2306
+      },
+      {
+        "code": "Oshd",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": 4356,
+        "y": -1732
+      },
+      {
+        "code": "N022",
+        "level": 1,
+        "kills": 0,
+        "farm": 0,
+        "items": 0,
+        "gold": 800,
+        "wood": 0,
+        "tomes": {},
+        "x": 4356,
+        "y": -2492
+      }
+    ]
+  },
+  {
+    "time": 300,
+    "winner": null,
+    "wave": 16,
+    "score": [
+      1,
+      0
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        15000,
+        15000
+      ]
+    ],
+    "towers": [
+      59,
+      54
+    ],
+    "flags": [
+      0,
+      0
+    ],
+    "buys": 0,
+    "transfers": 0,
+    "heroes": [
+      {
+        "code": "H008",
+        "level": 3,
+        "kills": 0,
+        "farm": 9,
+        "items": 1,
+        "gold": 1482,
+        "wood": 10,
+        "tactic": "kite",
+        "tomes": {},
+        "x": 875,
+        "y": -1717
+      },
+      {
+        "code": "H001",
+        "level": 5,
+        "kills": 0,
+        "farm": 10,
+        "items": 2,
+        "gold": 475,
+        "wood": 15,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 1564,
+        "y": 53
+      },
+      {
+        "code": "E000",
+        "level": 2,
+        "kills": 0,
+        "farm": 3,
+        "items": 1,
+        "gold": 877,
+        "wood": 5,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 888,
+        "y": -3779
+      },
+      {
+        "code": "Eill",
+        "level": 2,
+        "kills": 0,
+        "farm": 6,
+        "items": 2,
+        "gold": 131,
+        "wood": 9,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 2195,
+        "y": -3726
+      },
+      {
+        "code": "H003",
+        "level": 2,
+        "kills": 0,
+        "farm": 6,
+        "items": 2,
+        "gold": 98,
+        "wood": 6,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 863,
+        "y": -1971
+      },
+      {
+        "code": "U000",
+        "level": 3,
+        "kills": 0,
+        "farm": 7,
+        "items": 1,
+        "gold": 1192,
+        "wood": 10,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 1518,
+        "y": -1973
+      },
+      {
+        "code": "Otcc",
+        "level": 4,
+        "kills": 0,
+        "farm": 20,
+        "items": 3,
+        "gold": 693,
+        "wood": 29,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 1869,
+        "y": 8
+      },
+      {
+        "code": "N025",
+        "level": 3,
+        "kills": 0,
+        "farm": 8,
+        "items": 2,
+        "gold": 406,
+        "wood": 11,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": 3190,
+        "y": -3476
+      },
+      {
+        "code": "Oshd",
+        "level": 3,
+        "kills": 0,
+        "farm": 6,
+        "items": 2,
+        "gold": 24,
+        "wood": 6,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 1528,
+        "y": -1906
+      },
+      {
+        "code": "N022",
+        "level": 2,
+        "kills": 0,
+        "farm": 2,
+        "items": 1,
+        "gold": 806,
+        "wood": 2,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 3421,
+        "y": -3659
+      }
+    ]
+  },
+  {
+    "time": 600,
+    "winner": null,
+    "wave": 31,
+    "score": [
+      1,
+      2
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        15000,
+        15000
+      ]
+    ],
+    "towers": [
+      58,
+      53
+    ],
+    "flags": [
+      0,
+      0
+    ],
+    "buys": 0,
+    "transfers": 3,
+    "heroes": [
+      {
+        "code": "H008",
+        "level": 5,
+        "kills": 0,
+        "farm": 24,
+        "items": 3,
+        "gold": 790,
+        "wood": 24,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 1458,
+        "y": -1980
+      },
+      {
+        "code": "H001",
+        "level": 6,
+        "kills": 0,
+        "farm": 18,
+        "items": 3,
+        "gold": 444,
+        "wood": 25,
+        "tactic": "duel",
+        "tomes": {},
+        "x": -1924,
+        "y": -3811
+      },
+      {
+        "code": "E000",
+        "level": 3,
+        "kills": 0,
+        "farm": 10,
+        "items": 2,
+        "gold": 480,
+        "wood": 13,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": -2649,
+        "y": -3498
+      },
+      {
+        "code": "Eill",
+        "level": 4,
+        "kills": 0,
+        "farm": 18,
+        "items": 3,
+        "gold": 366,
+        "wood": 27,
+        "tactic": "split",
+        "tomes": {},
+        "x": -3637,
+        "y": -2633
+      },
+      {
+        "code": "H003",
+        "level": 4,
+        "kills": 0,
+        "farm": 12,
+        "items": 2,
+        "gold": 695,
+        "wood": 13,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 1450,
+        "y": -1907
+      },
+      {
+        "code": "U000",
+        "level": 4,
+        "kills": 0,
+        "farm": 13,
+        "items": 2,
+        "gold": 668,
+        "wood": 16,
+        "tactic": "lane",
+        "tomes": {},
+        "x": 3198,
+        "y": -2063
+      },
+      {
+        "code": "Otcc",
+        "level": 7,
+        "kills": 0,
+        "farm": 42,
+        "items": 5,
+        "gold": 952,
+        "wood": 48,
+        "tactic": "lane",
+        "tomes": {},
+        "x": -1348,
+        "y": 262
+      },
+      {
+        "code": "N025",
+        "level": 5,
+        "kills": 1,
+        "farm": 28,
+        "items": 3,
+        "gold": 1247,
+        "wood": 39,
+        "tactic": "siege",
+        "tomes": {},
+        "x": -1225,
+        "y": -3619
+      },
+      {
+        "code": "Oshd",
+        "level": 4,
+        "kills": 0,
+        "farm": 7,
+        "items": 2,
+        "gold": 91,
+        "wood": 7,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 1806,
+        "y": -2100
+      },
+      {
+        "code": "N022",
+        "level": 5,
+        "kills": 0,
+        "farm": 9,
+        "items": 2,
+        "gold": 664,
+        "wood": 13,
+        "tactic": "duel",
+        "tomes": {},
+        "x": -1476,
+        "y": -3913
+      }
+    ]
+  },
+  {
+    "time": 900,
+    "winner": null,
+    "wave": 46,
+    "score": [
+      2,
+      5
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        15000,
+        15000
+      ]
+    ],
+    "towers": [
+      55,
+      53
+    ],
+    "flags": [
+      0,
+      0
+    ],
+    "buys": 2,
+    "transfers": 5,
+    "heroes": [
+      {
+        "code": "H008",
+        "level": 6,
+        "kills": 1,
+        "farm": 40,
+        "items": 4,
+        "gold": 971,
+        "wood": 50,
+        "tactic": "kite",
+        "tomes": {},
+        "x": -2969,
+        "y": -1758
+      },
+      {
+        "code": "H001",
+        "level": 7,
+        "kills": 0,
+        "farm": 35,
+        "items": 4,
+        "gold": 862,
+        "wood": 34,
+        "tactic": "farm",
+        "tomes": {},
+        "x": -2617,
+        "y": -1742
+      },
+      {
+        "code": "E000",
+        "level": 4,
+        "kills": 0,
+        "farm": 16,
+        "items": 3,
+        "gold": 20,
+        "wood": 12,
+        "tactic": "duel",
+        "tomes": {},
+        "x": 577,
+        "y": -4100
+      },
+      {
+        "code": "Eill",
+        "level": 5,
+        "kills": 0,
+        "farm": 30,
+        "items": 4,
+        "gold": 711,
+        "wood": 28,
+        "tactic": "farm",
+        "tomes": {},
+        "x": -2652,
+        "y": -1816
+      },
+      {
+        "code": "H003",
+        "level": 5,
+        "kills": 0,
+        "farm": 20,
+        "items": 2,
+        "gold": 1207,
+        "wood": 26,
+        "tactic": "farm",
+        "tomes": {},
+        "x": -242,
+        "y": -1998
+      },
+      {
+        "code": "U000",
+        "level": 5,
+        "kills": 0,
+        "farm": 26,
+        "items": 3,
+        "gold": 730,
+        "wood": 20,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 648,
+        "y": -2090
+      },
+      {
+        "code": "Otcc",
+        "level": 8,
+        "kills": 0,
+        "farm": 63,
+        "items": 6,
+        "gold": 1784,
+        "wood": 64,
+        "tactic": "disengage",
+        "tomes": {
+          "hp": 50
+        },
+        "x": -1108,
+        "y": -756
+      },
+      {
+        "code": "N025",
+        "level": 7,
+        "kills": 2,
+        "farm": 52,
+        "items": 6,
+        "gold": 801,
+        "wood": 56,
+        "tactic": "farm",
+        "tomes": {
+          "int": 2
+        },
+        "x": 1341,
+        "y": -4061
+      },
+      {
+        "code": "Oshd",
+        "level": 5,
+        "kills": 0,
+        "farm": 14,
+        "items": 2,
+        "gold": 752,
+        "wood": 16,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 562,
+        "y": -1996
+      },
+      {
+        "code": "N022",
+        "level": 6,
+        "kills": 0,
+        "farm": 23,
+        "items": 3,
+        "gold": 1227,
+        "wood": 34,
+        "tactic": "siege",
+        "tomes": {},
+        "x": -1307,
+        "y": 235
+      }
+    ]
+  },
+  {
+    "time": 1200,
+    "winner": null,
+    "wave": 60,
+    "score": [
+      5,
+      10
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        15000,
+        15000
+      ]
+    ],
+    "towers": [
+      47,
+      48
+    ],
+    "flags": [
+      0,
+      0
+    ],
+    "buys": 18,
+    "transfers": 11,
+    "heroes": [
+      {
+        "code": "H008",
+        "level": 10,
+        "kills": 1,
+        "farm": 56,
+        "items": 6,
+        "gold": 531,
+        "wood": 16,
+        "tactic": "farm",
+        "tomes": {
+          "str": 6,
+          "agi": 6,
+          "int": 8
+        },
+        "x": 1469,
+        "y": -2047
+      },
+      {
+        "code": "H001",
+        "level": 8,
+        "kills": 1,
+        "farm": 38,
+        "items": 6,
+        "gold": 27,
+        "wood": 35,
+        "tactic": "siege",
+        "tomes": {},
+        "x": 2488,
+        "y": -3597
+      },
+      {
+        "code": "E000",
+        "level": 6,
+        "kills": 0,
+        "farm": 25,
+        "items": 4,
+        "gold": 408,
+        "wood": 22,
+        "tactic": "siege",
+        "tomes": {},
+        "x": 2170,
+        "y": -3979
+      },
+      {
+        "code": "Eill",
+        "level": 7,
+        "kills": 2,
+        "farm": 36,
+        "items": 6,
+        "gold": 8,
+        "wood": 38,
+        "tactic": "farm",
+        "tomes": {
+          "hp": 100
+        },
+        "x": 1472,
+        "y": -1966
+      },
+      {
+        "code": "H003",
+        "level": 7,
+        "kills": 0,
+        "farm": 26,
+        "items": 4,
+        "gold": 133,
+        "wood": 28,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 1518,
+        "y": -2090
+      },
+      {
+        "code": "U000",
+        "level": 8,
+        "kills": 0,
+        "farm": 44,
+        "items": 5,
+        "gold": 340,
+        "wood": 46,
+        "tactic": "lane",
+        "tomes": {},
+        "x": 3978,
+        "y": -2112
+      },
+      {
+        "code": "Otcc",
+        "level": 11,
+        "kills": 1,
+        "farm": 74,
+        "items": 6,
+        "gold": 290,
+        "wood": 86,
+        "tactic": "rotate",
+        "tomes": {
+          "hp": 50,
+          "str": 10,
+          "agi": 4,
+          "int": 4
+        },
+        "x": 4174,
+        "y": -2597
+      },
+      {
+        "code": "N025",
+        "level": 11,
+        "kills": 4,
+        "farm": 61,
+        "items": 6,
+        "gold": 506,
+        "wood": 79,
+        "tactic": "farm",
+        "tomes": {
+          "int": 12,
+          "str": 6,
+          "agi": 6
+        },
+        "x": 3167,
+        "y": -3816
+      },
+      {
+        "code": "Oshd",
+        "level": 7,
+        "kills": 0,
+        "farm": 18,
+        "items": 3,
+        "gold": 189,
+        "wood": 12,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": 2251,
+        "y": -2236
+      },
+      {
+        "code": "N022",
+        "level": 8,
+        "kills": 0,
+        "farm": 35,
+        "items": 5,
+        "gold": 264,
+        "wood": 44,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": -3114,
+        "y": -3339
+      }
+    ]
+  },
+  {
+    "time": 1500,
+    "winner": null,
+    "wave": 74,
+    "score": [
+      9,
+      17
+    ],
+    "bases": [
+      [
+        15000,
+        15000
+      ],
+      [
+        15000,
+        15000
+      ]
+    ],
+    "towers": [
+      47,
+      46
+    ],
+    "flags": [
+      0,
+      0
+    ],
+    "buys": 44,
+    "transfers": 11,
+    "heroes": [
+      {
+        "code": "H008",
+        "level": 11,
+        "kills": 1,
+        "farm": 72,
+        "items": 6,
+        "gold": 1182,
+        "wood": 39,
+        "tactic": "retreat",
+        "tomes": {
+          "str": 6,
+          "agi": 6,
+          "int": 14
+        },
+        "x": 2040,
+        "y": -1640
+      },
+      {
+        "code": "H001",
+        "level": 9,
+        "kills": 1,
+        "farm": 45,
+        "items": 6,
+        "gold": 347,
+        "wood": 49,
+        "tactic": "retreat",
+        "tomes": {
+          "str": 2,
+          "hp": 50
+        },
+        "x": -2063,
+        "y": -3715
+      },
+      {
+        "code": "E000",
+        "level": 6,
+        "kills": 0,
+        "farm": 30,
+        "items": 5,
+        "gold": 212,
+        "wood": 28,
+        "tactic": "duel",
+        "tomes": {},
+        "x": -2117,
+        "y": -1989
+      },
+      {
+        "code": "Eill",
+        "level": 9,
+        "kills": 3,
+        "farm": 42,
+        "items": 6,
+        "gold": 232,
+        "wood": 53,
+        "tactic": "duel",
+        "tomes": {
+          "hp": 250,
+          "agi": 4
+        },
+        "x": -1624,
+        "y": -3722
+      },
+      {
+        "code": "H003",
+        "level": 8,
+        "kills": 0,
+        "farm": 26,
+        "items": 4,
+        "gold": 283,
+        "wood": 29,
+        "tactic": "duel",
+        "tomes": {},
+        "x": -1902,
+        "y": -2013
+      },
+      {
+        "code": "U000",
+        "level": 11,
+        "kills": 3,
+        "farm": 62,
+        "items": 6,
+        "gold": 1088,
+        "wood": 79,
+        "tactic": "retreat",
+        "tomes": {
+          "int": 12,
+          "hp": 50
+        },
+        "x": -1286,
+        "y": -2060
+      },
+      {
+        "code": "Otcc",
+        "level": 13,
+        "kills": 1,
+        "farm": 93,
+        "items": 6,
+        "gold": 482,
+        "wood": 114,
+        "tactic": "kite",
+        "tomes": {
+          "hp": 150,
+          "str": 16,
+          "agi": 6,
+          "int": 6
+        },
+        "x": -1495,
+        "y": -3757
+      },
+      {
+        "code": "N025",
+        "level": 13,
+        "kills": 7,
+        "farm": 74,
+        "items": 6,
+        "gold": 15,
+        "wood": 99,
+        "tactic": "protect",
+        "tomes": {
+          "int": 18,
+          "str": 12,
+          "agi": 12,
+          "hp": 50
+        },
+        "x": -1073,
+        "y": -3921
+      },
+      {
+        "code": "Oshd",
+        "level": 9,
+        "kills": 0,
+        "farm": 19,
+        "items": 3,
+        "gold": 266,
+        "wood": 13,
+        "tactic": "siege",
+        "tomes": {},
+        "x": -1335,
+        "y": -1627
+      },
+      {
+        "code": "N022",
+        "level": 9,
+        "kills": 0,
+        "farm": 38,
+        "items": 5,
+        "gold": 556,
+        "wood": 49,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": -3307,
+        "y": -2625
+      }
+    ]
+  },
+  {
+    "time": 1800,
+    "winner": null,
+    "wave": 88,
+    "score": [
+      10,
+      21
+    ],
+    "bases": [
+      [
+        19500,
+        19500
+      ],
+      [
+        19500,
+        19500
+      ]
+    ],
+    "towers": [
+      39,
+      46
+    ],
+    "flags": [
+      1,
+      1
+    ],
+    "buys": 73,
+    "transfers": 11,
+    "heroes": [
+      {
+        "code": "H008",
+        "level": 12,
+        "kills": 1,
+        "farm": 91,
+        "items": 6,
+        "gold": 827,
+        "wood": 47,
+        "tactic": "duel",
+        "tomes": {
+          "str": 6,
+          "agi": 6,
+          "int": 22
+        },
+        "x": -3146,
+        "y": -46
+      },
+      {
+        "code": "H001",
+        "level": 9,
+        "kills": 1,
+        "farm": 54,
+        "items": 6,
+        "gold": 476,
+        "wood": 61,
+        "tactic": "farm",
+        "tomes": {
+          "str": 6,
+          "hp": 150
+        },
+        "x": 1709,
+        "y": -4007
+      },
+      {
+        "code": "E000",
+        "level": 7,
+        "kills": 0,
+        "farm": 30,
+        "items": 5,
+        "gold": 212,
+        "wood": 28,
+        "tactic": "lane",
+        "tomes": {},
+        "x": -1906,
+        "y": -3963
+      },
+      {
+        "code": "Eill",
+        "level": 11,
+        "kills": 4,
+        "farm": 51,
+        "items": 6,
+        "gold": 588,
+        "wood": 73,
+        "tactic": "duel",
+        "tomes": {
+          "hp": 450,
+          "agi": 6
+        },
+        "x": 981,
+        "y": -1954
+      },
+      {
+        "code": "H003",
+        "level": 9,
+        "kills": 0,
+        "farm": 31,
+        "items": 4,
+        "gold": 772,
+        "wood": 36,
+        "tactic": "duel",
+        "tomes": {},
+        "x": -114,
+        "y": -2135
+      },
+      {
+        "code": "U000",
+        "level": 15,
+        "kills": 7,
+        "farm": 101,
+        "items": 5,
+        "gold": 654,
+        "wood": 56,
+        "tactic": "gank",
+        "tomes": {
+          "int": 26,
+          "hp": 100,
+          "str": 6,
+          "agi": 6
+        },
+        "x": 2397,
+        "y": -2264
+      },
+      {
+        "code": "Otcc",
+        "level": 15,
+        "kills": 1,
+        "farm": 115,
+        "items": 6,
+        "gold": 2134,
+        "wood": 155,
+        "tactic": "disengage",
+        "tomes": {
+          "hp": 150,
+          "str": 20,
+          "agi": 8,
+          "int": 8
+        },
+        "x": -2869,
+        "y": 287
+      },
+      {
+        "code": "N025",
+        "level": 14,
+        "kills": 7,
+        "farm": 84,
+        "items": 6,
+        "gold": 1091,
+        "wood": 114,
+        "tactic": "siege",
+        "tomes": {
+          "int": 18,
+          "str": 12,
+          "agi": 12,
+          "hp": 50
+        },
+        "x": -2801,
+        "y": 206
+      },
+      {
+        "code": "Oshd",
+        "level": 10,
+        "kills": 0,
+        "farm": 21,
+        "items": 3,
+        "gold": 505,
+        "wood": 17,
+        "tactic": "split",
+        "tomes": {},
+        "x": 3945,
+        "y": -2839
+      },
+      {
+        "code": "N022",
+        "level": 10,
+        "kills": 0,
+        "farm": 57,
+        "items": 6,
+        "gold": 159,
+        "wood": 58,
+        "tactic": "lane",
+        "tomes": {
+          "str": 6,
+          "hp": 50
+        },
+        "x": 4018,
+        "y": -3339
+      }
+    ]
+  },
+  {
+    "time": 2100,
+    "winner": null,
+    "wave": 102,
+    "score": [
+      12,
+      30
+    ],
+    "bases": [
+      [
+        37500,
+        37500
+      ],
+      [
+        37500,
+        37500
+      ]
+    ],
+    "towers": [
+      29,
+      46
+    ],
+    "flags": [
+      4,
+      4
+    ],
+    "buys": 97,
+    "transfers": 12,
+    "heroes": [
+      {
+        "code": "H008",
+        "level": 13,
+        "kills": 1,
+        "farm": 110,
+        "items": 6,
+        "gold": 329,
+        "wood": 28,
+        "tactic": "duel",
+        "tomes": {
+          "str": 6,
+          "agi": 6,
+          "int": 22
+        },
+        "x": 394,
+        "y": -1958
+      },
+      {
+        "code": "H001",
+        "level": 11,
+        "kills": 2,
+        "farm": 57,
+        "items": 6,
+        "gold": 55,
+        "wood": 52,
+        "tactic": "retreat",
+        "tomes": {
+          "str": 14,
+          "hp": 150
+        },
+        "x": 208,
+        "y": -2209
+      },
+      {
+        "code": "E000",
+        "level": 7,
+        "kills": 0,
+        "farm": 35,
+        "items": 5,
+        "gold": 751,
+        "wood": 37,
+        "tactic": "farm",
+        "tomes": {},
+        "x": -2260,
+        "y": -1229
+      },
+      {
+        "code": "Eill",
+        "level": 13,
+        "kills": 5,
+        "farm": 60,
+        "items": 6,
+        "gold": 772,
+        "wood": 82,
+        "tactic": "retreat",
+        "tomes": {
+          "hp": 450,
+          "agi": 10
+        },
+        "x": -1003,
+        "y": 8
+      },
+      {
+        "code": "H003",
+        "level": 9,
+        "kills": 0,
+        "farm": 31,
+        "items": 4,
+        "gold": 772,
+        "wood": 36,
+        "tactic": "farm",
+        "tomes": {},
+        "x": 1175,
+        "y": -3679
+      },
+      {
+        "code": "U000",
+        "level": 21,
+        "kills": 15,
+        "farm": 148,
+        "items": 6,
+        "gold": 1319,
+        "wood": 117,
+        "tactic": "lane",
+        "tomes": {
+          "int": 32,
+          "hp": 100,
+          "str": 12,
+          "agi": 12
+        },
+        "x": -1228,
+        "y": -2003
+      },
+      {
+        "code": "Otcc",
+        "level": 17,
+        "kills": 1,
+        "farm": 127,
+        "items": 5,
+        "gold": 892,
+        "wood": 29,
+        "tactic": "siege",
+        "tomes": {
+          "hp": 150,
+          "str": 22,
+          "agi": 10,
+          "int": 10
+        },
+        "x": -3343,
+        "y": -289
+      },
+      {
+        "code": "N025",
+        "level": 16,
+        "kills": 8,
+        "farm": 103,
+        "items": 6,
+        "gold": 2538,
+        "wood": 137,
+        "tactic": "siege",
+        "tomes": {
+          "int": 28,
+          "str": 14,
+          "agi": 14,
+          "hp": 50
+        },
+        "x": -3261,
+        "y": -216
+      },
+      {
+        "code": "Oshd",
+        "level": 12,
+        "kills": 0,
+        "farm": 21,
+        "items": 3,
+        "gold": 655,
+        "wood": 18,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": -487,
+        "y": -974
+      },
+      {
+        "code": "N022",
+        "level": 13,
+        "kills": 0,
+        "farm": 78,
+        "items": 6,
+        "gold": 175,
+        "wood": 54,
+        "tactic": "split",
+        "tomes": {
+          "str": 12,
+          "hp": 50,
+          "agi": 2,
+          "int": 2
+        },
+        "x": 3973,
+        "y": -616
+      }
+    ]
+  },
+  {
+    "time": 2400,
+    "winner": null,
+    "wave": 116,
+    "score": [
+      15,
+      35
+    ],
+    "bases": [
+      [
+        37500,
+        37500
+      ],
+      [
+        37500,
+        37500
+      ]
+    ],
+    "towers": [
+      24,
+      45
+    ],
+    "flags": [
+      4,
+      4
+    ],
+    "buys": 105,
+    "transfers": 12,
+    "heroes": [
+      {
+        "code": "H008",
+        "level": 14,
+        "kills": 2,
+        "farm": 119,
+        "items": 6,
+        "gold": 629,
+        "wood": 35,
+        "tactic": "judge",
+        "tomes": {
+          "str": 6,
+          "agi": 6,
+          "int": 28
+        },
+        "x": -2436,
+        "y": -1734
+      },
+      {
+        "code": "H001",
+        "level": 11,
+        "kills": 2,
+        "farm": 60,
+        "items": 6,
+        "gold": 321,
+        "wood": 56,
+        "tactic": "retreat",
+        "tomes": {
+          "str": 14,
+          "hp": 150
+        },
+        "x": -1983,
+        "y": -2108
+      },
+      {
+        "code": "E000",
+        "level": 8,
+        "kills": 0,
+        "farm": 36,
+        "items": 5,
+        "gold": 875,
+        "wood": 39,
+        "tactic": "judge",
+        "tomes": {},
+        "x": -2578,
+        "y": -1987
+      },
+      {
+        "code": "Eill",
+        "level": 14,
+        "kills": 6,
+        "farm": 62,
+        "items": 6,
+        "gold": 216,
+        "wood": 77,
+        "tactic": "judge",
+        "tomes": {
+          "hp": 450,
+          "agi": 16
+        },
+        "x": -2417,
+        "y": -2271
+      },
+      {
+        "code": "H003",
+        "level": 9,
+        "kills": 0,
+        "farm": 33,
+        "items": 4,
+        "gold": 943,
+        "wood": 39,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": -2108,
+        "y": -2114
+      },
+      {
+        "code": "U000",
+        "level": 22,
+        "kills": 20,
+        "farm": 158,
+        "items": 6,
+        "gold": 5474,
+        "wood": 165,
+        "tactic": "judge",
+        "tomes": {
+          "int": 34,
+          "hp": 100,
+          "str": 14,
+          "agi": 14
+        },
+        "x": -1317,
+        "y": -2291
+      },
+      {
+        "code": "Otcc",
+        "level": 17,
+        "kills": 1,
+        "farm": 132,
+        "items": 5,
+        "gold": 1831,
+        "wood": 38,
+        "tactic": "lane",
+        "tomes": {
+          "hp": 150,
+          "str": 22,
+          "agi": 10,
+          "int": 10
+        },
+        "x": 3773,
+        "y": -926
+      },
+      {
+        "code": "N025",
+        "level": 18,
+        "kills": 8,
+        "farm": 117,
+        "items": 5,
+        "gold": 593,
+        "wood": 74,
+        "tactic": "lane",
+        "tomes": {
+          "int": 30,
+          "str": 16,
+          "agi": 16,
+          "hp": 50
+        },
+        "x": 3807,
+        "y": -1059
+      },
+      {
+        "code": "Oshd",
+        "level": 14,
+        "kills": 0,
+        "farm": 21,
+        "items": 3,
+        "gold": 655,
+        "wood": 18,
+        "tactic": "judge",
+        "tomes": {},
+        "x": -1344,
+        "y": -2239
+      },
+      {
+        "code": "N022",
+        "level": 14,
+        "kills": 0,
+        "farm": 78,
+        "items": 6,
+        "gold": 175,
+        "wood": 54,
+        "tactic": "judge",
+        "tomes": {
+          "str": 12,
+          "hp": 50,
+          "agi": 2,
+          "int": 2
+        },
+        "x": 1987,
+        "y": -1860
+      }
+    ]
+  },
+  {
+    "time": 2700,
+    "winner": null,
+    "wave": 130,
+    "score": [
+      16,
+      44
+    ],
+    "bases": [
+      [
+        11819,
+        37500
+      ],
+      [
+        35360,
+        37500
+      ]
+    ],
+    "towers": [
+      17,
+      32
+    ],
+    "flags": [
+      4,
+      4
+    ],
+    "buys": 118,
+    "transfers": 12,
+    "heroes": [
+      {
+        "code": "H008",
+        "level": 15,
+        "kills": 2,
+        "farm": 130,
+        "items": 6,
+        "gold": 82,
+        "wood": 39,
+        "tactic": "duel",
+        "tomes": {
+          "str": 6,
+          "agi": 6,
+          "int": 38
+        },
+        "x": -3652,
+        "y": -922
+      },
+      {
+        "code": "H001",
+        "level": 13,
+        "kills": 3,
+        "farm": 68,
+        "items": 6,
+        "gold": 30,
+        "wood": 56,
+        "tactic": "retreat",
+        "tomes": {
+          "str": 20,
+          "hp": 150
+        },
+        "x": -624,
+        "y": -3916
+      },
+      {
+        "code": "E000",
+        "level": 9,
+        "kills": 0,
+        "farm": 38,
+        "items": 6,
+        "gold": 216,
+        "wood": 36,
+        "tactic": "lane",
+        "tomes": {},
+        "x": -2912,
+        "y": -3680
+      },
+      {
+        "code": "Eill",
+        "level": 15,
+        "kills": 6,
+        "farm": 62,
+        "items": 6,
+        "gold": 216,
+        "wood": 77,
+        "tactic": "farm",
+        "tomes": {
+          "hp": 450,
+          "agi": 16
+        },
+        "x": 15,
+        "y": -4055
+      },
+      {
+        "code": "H003",
+        "level": 10,
+        "kills": 0,
+        "farm": 33,
+        "items": 4,
+        "gold": 943,
+        "wood": 39,
+        "tactic": "lane",
+        "tomes": {},
+        "x": -1726,
+        "y": -3977
+      },
+      {
+        "code": "U000",
+        "level": 26,
+        "kills": 25,
+        "farm": 180,
+        "items": 6,
+        "gold": 28116,
+        "wood": 244,
+        "tactic": "lane",
+        "tomes": {
+          "int": 38,
+          "hp": 100,
+          "str": 18,
+          "agi": 18
+        },
+        "x": -1360,
+        "y": -3024
+      },
+      {
+        "code": "Otcc",
+        "level": 18,
+        "kills": 1,
+        "farm": 146,
+        "items": 6,
+        "gold": 1805,
+        "wood": 49,
+        "tactic": "hold",
+        "tomes": {
+          "hp": 150,
+          "str": 22,
+          "agi": 10,
+          "int": 10
+        },
+        "x": -3542,
+        "y": -337
+      },
+      {
+        "code": "N025",
+        "level": 19,
+        "kills": 8,
+        "farm": 129,
+        "items": 5,
+        "gold": 1345,
+        "wood": 92,
+        "tactic": "lane",
+        "tomes": {
+          "int": 32,
+          "str": 18,
+          "agi": 18,
+          "hp": 50
+        },
+        "x": 3348,
+        "y": -314
+      },
+      {
+        "code": "Oshd",
+        "level": 17,
+        "kills": 0,
+        "farm": 22,
+        "items": 3,
+        "gold": 759,
+        "wood": 20,
+        "tactic": "escort",
+        "tomes": {},
+        "x": 3620,
+        "y": -1005
+      },
+      {
+        "code": "N022",
+        "level": 14,
+        "kills": 1,
+        "farm": 80,
+        "items": 6,
+        "gold": 653,
+        "wood": 61,
+        "tactic": "split",
+        "tomes": {
+          "str": 16,
+          "hp": 50,
+          "agi": 2,
+          "int": 2
+        },
+        "x": 3315,
+        "y": -323
+      }
+    ]
+  },
+  {
+    "time": 2793.6,
+    "winner": 1,
+    "wave": 134,
+    "score": [
+      17,
+      47
+    ],
+    "bases": [
+      [
+        0,
+        37500
+      ],
+      [
+        33982,
+        37500
+      ]
+    ],
+    "towers": [
+      9,
+      14
+    ],
+    "flags": [
+      4,
+      4
+    ],
+    "buys": 121,
+    "transfers": 12,
+    "heroes": [
+      {
+        "code": "H008",
+        "level": 15,
+        "kills": 2,
+        "farm": 130,
+        "items": 6,
+        "gold": 82,
+        "wood": 39,
+        "tactic": "retreat",
+        "tomes": {
+          "str": 6,
+          "agi": 6,
+          "int": 38
+        },
+        "x": -2648,
+        "y": -2005
+      },
+      {
+        "code": "H001",
+        "level": 13,
+        "kills": 3,
+        "farm": 68,
+        "items": 6,
+        "gold": 30,
+        "wood": 56,
+        "tactic": "duel",
+        "tomes": {
+          "str": 20,
+          "hp": 150
+        },
+        "x": -3855,
+        "y": -1761
+      },
+      {
+        "code": "E000",
+        "level": 9,
+        "kills": 0,
+        "farm": 38,
+        "items": 6,
+        "gold": 216,
+        "wood": 36,
+        "tactic": "retreat",
+        "tomes": {},
+        "x": -31,
+        "y": -3763
+      },
+      {
+        "code": "Eill",
+        "level": 15,
+        "kills": 6,
+        "farm": 62,
+        "items": 6,
+        "gold": 216,
+        "wood": 77,
+        "tactic": "farm",
+        "tomes": {
+          "hp": 450,
+          "agi": 16
+        },
+        "x": 15,
+        "y": -4055
+      },
+      {
+        "code": "H003",
+        "level": 10,
+        "kills": 0,
+        "farm": 33,
+        "items": 4,
+        "gold": 943,
+        "wood": 39,
+        "tactic": "duel",
+        "tomes": {},
+        "x": -3908,
+        "y": -2300
+      },
+      {
+        "code": "U000",
+        "level": 27,
+        "kills": 28,
+        "farm": 191,
+        "items": 6,
+        "gold": 30594,
+        "wood": 286,
+        "tactic": "siege",
+        "tomes": {
+          "int": 40,
+          "hp": 100,
+          "str": 20,
+          "agi": 20
+        },
+        "x": -3536,
+        "y": -1969
+      },
+      {
+        "code": "Otcc",
+        "level": 18,
+        "kills": 1,
+        "farm": 146,
+        "items": 6,
+        "gold": 1805,
+        "wood": 49,
+        "tactic": "retreat",
+        "tomes": {
+          "hp": 150,
+          "str": 22,
+          "agi": 10,
+          "int": 10
+        },
+        "x": -1848,
+        "y": -83
+      },
+      {
+        "code": "N025",
+        "level": 19,
+        "kills": 8,
+        "farm": 134,
+        "items": 5,
+        "gold": 3328,
+        "wood": 102,
+        "tactic": "restock",
+        "tomes": {
+          "int": 32,
+          "str": 18,
+          "agi": 18,
+          "hp": 50
+        },
+        "x": 17,
+        "y": 561
+      },
+      {
+        "code": "Oshd",
+        "level": 18,
+        "kills": 0,
+        "farm": 24,
+        "items": 3,
+        "gold": 933,
+        "wood": 19,
+        "tactic": "siege",
+        "tomes": {
+          "str": 2,
+          "agi": 2,
+          "int": 2
+        },
+        "x": -3527,
+        "y": -1877
+      },
+      {
+        "code": "N022",
+        "level": 15,
+        "kills": 1,
+        "farm": 80,
+        "items": 6,
+        "gold": 253,
+        "wood": 57,
+        "tactic": "split",
+        "tomes": {
+          "str": 18,
+          "hp": 50,
+          "agi": 2,
+          "int": 2
+        },
+        "x": -3,
+        "y": 554
+      }
+    ]
+  }
+]

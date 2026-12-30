@@ -1,0 +1,32 @@
+/* Classic tabs share the existing store grid and equipment rack. */
+#store19 .cs-proximity{font-size:.9em;white-space:nowrap;color:#a6dcae}
+#store19 .cs-away{color:#ffbb91}
+#store19 .eq-toolbar:has(.cs-proximity) .eq-search{flex:1;min-width:0;max-width:380px}
+#store19 .cs-caption{grid-column:1/-1;color:var(--gold);border-bottom:1px solid #96784a66;padding:2px 0 7px}
+#store19 .eq-stock:has([data-offer]){grid-auto-rows:auto}
+#store19 [data-offer] strong{padding-right:10px}
+#store19 [data-offer] small{top:auto;bottom:3px;right:5px;font-size:.82em}
+#store19 .cs-share>svg{width:43px;height:43px;flex:none;padding:7px;border-radius:3px;border:1px solid #547779;background:#15363b;color:#aae5ce}
+#store19 .cs-share span span,#store19 .cs-totals{color:#a8e2d3}
+#store19 .cs-transfer,#store19 .cs-funds{display:grid;gap:9px}
+#store19 .cs-transfer select{width:100%;display:block;background-color:#142433}
+#store19 .cs-transfer select,#store19 .cs-funds input{min-height:34px;margin-top:4px}
+#store19 .cs-transfer button{white-space:normal}
+#store19 .cs-funds{grid-template-columns:repeat(2,minmax(0,1fr))}
+#store19 .cs-funds label{display:block}
+#store19 .cs-transfer>label{min-width:0;color:var(--gold)}
+#store19 .cs-description{line-height:1.4}
+@media(max-width:760px),(max-height:570px){
+  #store19 .cs-share>svg{width:34px;height:34px}
+  #store19 [data-offer]{min-height:52px}
+  #store19 .cs-transfer{gap:6px}
+  #store19 .cs-transfer input,#store19 .cs-transfer select{padding:3px 5px}
+}
+@media(max-width:490px){
+  #store19 [data-offer]{min-height:108px;padding-bottom:13px}
+  #store19 .cs-share>svg{width:42px;height:42px}
+  #store19 [data-offer] strong{padding-right:0}
+  #store19 .eq-toolbar:has(.cs-proximity){gap:4px}
+  #store19 .cs-proximity{max-width:66px;text-align:center;white-space:normal}
+  #store19 .cs-caption{font-size:.95em}
+}

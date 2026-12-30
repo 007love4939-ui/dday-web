@@ -1,0 +1,13 @@
+verified 20 186
+verified 21 191
+verified 22 202
+verified 23 210
+verified 24 219
+| [1v1](qa/results/pace24-1v1-189.json) | 189 | 50:08 | 8–0 | Ánh Sáng |
+| [2v2](qa/results/pace24-2v2-205.json) | 205 | 80:49 | 19–15 | Bóng Tối |
+| [3v3](qa/results/pace24-3v3-103.json) | 103 | 44:20 | 35–4 | Ánh Sáng |
+| [5v5](qa/results/pace24-5v5-124.json) | 124 | 46:33 | 17–47 | Bóng Tối |
+CHOI_V24.cmd extracted HTTP OK
+CHOI_LAN_V24.cmd extracted HTTP OK
+extracted tests pass
+D:\DDay Judgement\Judgement-V24.zip 172879027 3132 b734b19de1438db47b49464ae5e83cb87f7c166f116e32ae156a9c28ee9dd418

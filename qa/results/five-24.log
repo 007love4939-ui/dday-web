@@ -1,0 +1,12 @@
+0 0–0 15000/15000 15000/15000 59 59 flags 0/0 orders 0 0 1/800/ 1/800/ 1/800/ 1/800/ 1/800/ 1/800/ 1/800/ 1/800/ 1/800/ 1/800/
+300 1–0 15000/15000 15000/15000 59 54 flags 0/0 orders 0 0 3/1482/kite 5/475/farm 2/877/farm 2/131/farm 2/98/farm 3/1192/duel 4/693/duel 3/406/retreat 3/24/duel 2/806/farm
+600 1–2 15000/15000 15000/15000 58 53 flags 0/0 orders 0 3 5/790/duel 6/444/duel 3/480/retreat 4/366/split 4/695/duel 4/668/lane 7/952/lane 5/1247/siege 4/91/duel 5/664/duel
+900 2–5 15000/15000 15000/15000 55 53 flags 0/0 orders 2 5 6/971/kite 7/862/farm 4/20/duel 5/711/farm 5/1207/farm 5/730/farm 8/1784/disengage 7/801/farm 5/752/farm 6/1227/siege
+1200 5–10 15000/15000 15000/15000 47 48 flags 0/0 orders 18 11 10/531/farm 8/27/siege 6/408/siege 7/8/farm 7/133/farm 8/340/lane 11/290/rotate 11/506/farm 7/189/retreat 8/264/retreat
+1500 9–17 15000/15000 15000/15000 47 46 flags 0/0 orders 44 11 11/1182/retreat 9/347/retreat 6/212/duel 9/232/duel 8/283/duel 11/1088/retreat 13/482/kite 13/15/protect 9/266/siege 9/556/retreat
+1800 10–21 19500/19500 19500/19500 39 46 flags 1/1 orders 73 11 12/827/duel 9/476/farm 7/212/lane 11/588/duel 9/772/duel 15/654/gank 15/2134/disengage 14/1091/siege 10/505/split 10/159/lane
+2100 12–30 37500/37500 37500/37500 29 46 flags 4/4 orders 97 12 13/329/duel 11/55/retreat 7/751/farm 13/772/retreat 9/772/farm 21/1319/lane 17/892/siege 16/2538/siege 12/655/retreat 13/175/split
+2400 15–35 37500/37500 37500/37500 24 45 flags 4/4 orders 105 12 14/629/judge 11/321/retreat 8/875/judge 14/216/judge 9/943/retreat 22/5474/judge 17/1831/lane 18/593/lane 14/655/judge 14/175/judge
+2700 16–44 11819/37500 35360/37500 17 32 flags 4/4 orders 118 12 15/82/duel 13/30/retreat 9/216/lane 15/216/farm 10/943/lane 26/28116/lane 18/1805/hold 19/1345/lane 17/759/escort 14/653/split
+2793.6 17–47 0/37500 33982/37500 9 14 flags 4/4 orders 121 12 15/82/retreat 13/30/duel 9/216/retreat 15/216/farm 10/943/duel 27/30594/siege 18/1805/retreat 19/3328/restock 18/933/siege 15/253/split
+winner 1 at 2793.6

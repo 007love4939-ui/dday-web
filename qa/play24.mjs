@@ -1,0 +1,77 @@
+import {chromium,withServer,watch,shot,save} from './fixture.mjs'
+import assert from 'node:assert/strict'
+process.env.JUDGEMENT_MDNS='0'
+const browser=await chromium()
+async function play(url,touch){
+ const viewport=touch?{width:844,height:390}:{width:1366,height:768}
+ const page=await browser.newPage({viewport,hasTouch:touch,isMobile:touch})
+ const issues=await watch(page),images=[],prefix=touch?'phone24-':'play24-'
+ page.setDefaultTimeout(50000)
+ const click=async sel=>{const b=page.locator(sel).filter({visible:true});await (touch?b.tap():b.click())}
+ const snap=async name=>images.push(await shot(page,prefix+name))
+ const ready=()=>page.waitForFunction(()=>document.querySelector('#loading').hidden&&document.querySelector('#timer')?.textContent!=='00:00',null,{timeout:110000})
+ try{
+  await page.goto(url)
+  await page.locator('#start').waitFor()
+  await page.evaluate(()=>document.fonts.ready)
+  await snap('home')
+  await click('#profile24')
+  await page.locator('#career24 input').fill('Kiếm khách')
+  await click('#career24 button[type=submit]')
+  await snap('profile')
+  await click('#career24 [data-close]')
+  await click('[data-rules=classic]')
+  await click('[data-size="1"]')
+  assert(await page.locator('#fog22').isChecked())
+  await click('#start')
+  await ready()
+  await click('#scores')
+  await page.getByText(/Ngoài tầm nhìn/).first().waitFor({timeout:7000})
+  await click('#close')
+  await click('#shop')
+  await click('[data-pin21]')
+  await click('#close')
+  await page.locator('#quick21').waitFor({timeout:7000})
+  await click('#auto')
+  await snap('battle')
+  await click('#menu')
+  await click('#save')
+  await page.waitForFunction(()=>!!localStorage.getItem('dday24:recordings'),null,{timeout:10000})
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('dday24:solo')))
+  assert(stored.state.fog&&stored.journal.ticks>0)
+  assert(stored.journal.orders.some(([,a])=>a.type==='auto'))
+  assert.equal(stored.state.units.find(u=>u.slot===stored.slot).name,'Kiếm khách')
+  await click('#quit');await click('#exit')
+  await click('#replays24');await click('#games24 button')
+  await page.locator('#playback24').waitFor()
+  await page.waitForFunction(()=>document.querySelector('#loading').hidden,null,{timeout:100000})
+  await page.selectOption('#watch19','5')
+  const range=page.locator('#playback24 input')
+  await range.focus()
+  await page.keyboard.press('End')
+  await page.waitForFunction(()=>document.querySelector('#toggle24').textContent==='Từ đầu')
+  await page.locator('#event19').waitFor({state:'hidden'})
+  await page.waitForFunction(()=>document.querySelector('#watch19').getBoundingClientRect().top>document.querySelector('#playback24').getBoundingClientRect().bottom)
+  await page.waitForTimeout(1500)
+  await snap('replay')
+  await click('#toggle24')
+  await page.waitForFunction(()=>document.querySelector('#toggle24').textContent==='Dừng')
+  await click('#leave24')
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('dday24:career'))?.history?.length||0),0)
+  await click('#resume')
+  await ready()
+  await click('#menu');await click('#save')
+  const next=await page.evaluate(()=>JSON.parse(localStorage.getItem('dday24:solo')))
+  assert.equal(next.journal.id,stored.journal.id)
+  assert(next.journal.ticks>=stored.journal.ticks)
+  assert.deepEqual(issues,[])
+  await save(prefix+'check',{viewport,issues,images,ticks:next.journal.ticks})
+  console.log(prefix+'pass',next.journal.ticks)
+ }catch(e){
+   console.error(issues,page.url(),(await page.locator('body').innerText()).slice(-800))
+   await page.screenshot({path:'qa/results/'+prefix+'failure.png'}).catch(()=>{})
+   throw e
+ }finally{await page.close()}
+}
+try{await withServer(async({url})=>{for(const t of [false,true])await play(url,t)})}
+finally{await browser.close()}

@@ -1,0 +1,117 @@
+// Fixed 50 ms simulation ticks with accepted player orders. No replay ever sends commands over a socket.
+import {step,command} from './sim.js'
+import {clock,esc} from './ui.js'
+
+const clone=value=>JSON.parse(JSON.stringify(value))
+const key='dday24:recordings',dbName='judgement-solo-24'
+const num=n=>Number.isFinite(n)?n:0
+export function recorder(state,slot,saved){
+ const id=saved?.id||Date.now().toString(36)+'-'+state.seed+'-'+slot
+ const data=saved||{id,slot,initial:clone(state),orders:[],ticks:0}
+ const checkpoints=[]
+ return {
+  data,
+  accepted(action){data.orders.push([data.ticks,clone(action)])},
+  tick(){
+   data.ticks++
+   if(data.ticks%1800===0){
+     checkpoints.push({tick:data.ticks,index:data.orders.length,state:clone(state)})
+     if(checkpoints.length>90)checkpoints.shift()
+   }
+  },
+  capture(){
+   const h=state.units.find(u=>u.kind==='hero'&&u.slot===slot)
+   return {...clone(data),checkpoints:[...checkpoints],date:Date.now(),name:h?.name||'Solo',hero:h?.code,
+    time:state.time,winner:state.winner,score:state.score.slice(),size:state.size,rules:state.rules}
+  }
+ }
+}
+
+export function player(data){
+ let tick=0,index=0,s=clone(data.initial)
+ function orders(){
+   while(index<data.orders.length&&data.orders[index][0]===tick)command(s,data.slot,data.orders[index++][1])
+ }
+ function seek(target){
+  const end=Math.max(0,Math.min(data.ticks,Math.round(num(target))))
+  let base=null
+  for(const c of data.checkpoints||[])if(c.tick<=end&&(!base||c.tick>base.tick))base=c
+  if(tick>end||(base&&base.tick>tick)){
+    s=clone(base?.state||data.initial)
+    tick=base?.tick||0
+    index=base?.index||0
+  }
+  orders()
+  while(tick<end){step(s,.05);tick++;orders()}
+  return s
+ }
+ seek(0)
+ return {data,seek,get state(){return s},get tick(){return tick},get done(){return tick>=data.ticks}}
+}
+
+export function recordings(){
+ try{const a=JSON.parse(localStorage.getItem(key));return Array.isArray(a)?a.filter(r=>r&&typeof r.id==='string'):[]}catch{return []}
+}
+export const hasReplay=id=>recordings().some(r=>r.id===id)
+function transaction(mode,action){
+ return new Promise((resolve,reject)=>{
+   const open=indexedDB.open(dbName,1)
+   open.onupgradeneeded=()=>open.result.createObjectStore('games')
+   open.onerror=()=>reject(open.error)
+   open.onblocked=()=>reject(Error('Đang chờ bộ nhớ'))
+   open.onsuccess=()=>{
+    const db=open.result
+    try{
+     const tx=db.transaction('games',mode)
+     const req=action(tx.objectStore('games'))
+     tx.oncomplete=()=>resolve(req?.result)
+     tx.onabort=()=>reject(tx.error)
+    }catch(e){reject(e)}finally{db.close()}
+   }
+ })
+}
+export async function archive(game){
+ const {orders,initial,checkpoints,...summary}=game
+ const rows=[summary,...recordings().filter(r=>r.id!==game.id)]
+ await transaction('readwrite',store=>{
+   for(const r of rows.slice(5))store.delete(r.id)
+   store.put(game,game.id)
+ })
+ localStorage.setItem(key,JSON.stringify(rows.slice(0,5)))
+}
+export async function readReplay(id){
+ const data=await transaction('readonly',store=>store.get(id))
+ if(!data?.initial?.units||!Array.isArray(data.orders)||!Number.isInteger(data.ticks))throw Error('Không tìm thấy bản ghi.')
+ return player(data)
+}
+
+export function library(modal,play,hero){
+ const rows=recordings()
+ const stamp=new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short'})
+ const list=rows.map((r,i)=>'<button data-record="'+i+'"><b>'+esc(hero(r.hero)?.name||r.name)+'</b><span>'+esc(r.size)+'v'+esc(r.size)+' · '+esc(r.score?.join(' – '))+' · '+clock(r.time)+'</span><small>'+stamp.format(r.date)+(r.winner==null?' · Đang chơi':'')+'</small></button>').join('')
+ modal('library24','Xem lại trận Solo','<p>Tự lưu 5 bản ghi gần nhất trên trình duyệt này khi lưu trận hoặc kết thúc trận Solo.</p><div id="games24">'+(list||'<p>Chưa có bản ghi.</p>')+'</div>')
+ document.querySelectorAll('#games24 [data-record]').forEach(b=>b.onclick=()=>play(rows[b.dataset.record].id))
+}
+export function replayBar(replay,seek,leave){
+ const el=document.createElement('div')
+ el.id='playback24'
+ el.innerHTML='<button id="toggle24">Dừng</button><input type="range" aria-label="Tua trận" min="0" max="'+replay.data.ticks+'" value="0"><output></output><button id="leave24">Về sảnh</button>'
+ const [toggle,range,out,exit]=el.children
+ let dragging=false
+ range.oninput=()=>{dragging=true;out.textContent=clock(replay.data.initial.time+Number(range.value)*.05*replay.data.initial.settings.speed)}
+ range.onchange=()=>{dragging=false;seek(Number(range.value))}
+ range.onpointercancel=()=>{dragging=false}
+ toggle.onclick=()=>{
+   if(replay.done){seek(0);replay.paused=false}
+   else replay.paused=!replay.paused
+ }
+ exit.onclick=leave
+ document.getElementById('hud').append(el)
+ return ()=>{
+   toggle.textContent=replay.done?'Từ đầu':replay.paused?'Tiếp':'Dừng'
+   if(!dragging){
+     range.value=replay.tick
+     out.textContent=clock(replay.state.time)+' / '+clock(replay.data.time)
+   }
+ }
+}

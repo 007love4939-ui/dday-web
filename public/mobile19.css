@@ -1,0 +1,235 @@
+/* Applied only to the active match HUD when the mobile layout is selected. */
+#hud.m19 {
+  --m19-size:1;
+  --m19-right:1vw;
+  --m19-rise:1vh;
+  --m19-opacity:1;
+  /* Leave room for the outside upgrade button when the skill size or inset grows. */
+  --m19-space:calc(100vw - var(--player-end) - var(--right) - 7px);
+  --m19-key:min(clamp(36px,calc(min(13.6vh,6.7vw,76px)*var(--m19-size)),min(7.8vw,15vh,88px)),var(--m19-space)/4.72);
+  --m19-sword:calc(var(--m19-key)*1.64);
+  --m19-disc:clamp(74px,calc(min(28vh,15.5vw,163px)*var(--m19-stickSize,1)),min(18vw,31vh,190px));
+  --m19-r:calc(var(--right) + clamp(0px,var(--m19-right),var(--m19-space) - var(--m19-key)*4.23 - var(--learnSize)*.68));
+  --m19-b:calc(var(--safeB) + var(--m19-rise));
+  --m19-map:min(17vw,30vh,185px);
+  --m19-width:calc(var(--m19-key)*4.65);
+  --m19-height:calc(var(--m19-key)*4.65);
+  --m19-aux:clamp(30px,calc(var(--m19-key)*.69),48px);
+}
+#hud.m19 .mapBox {
+  left:var(--left);
+  width:var(--m19-map);
+  top:calc(var(--safeTop) + var(--btn) + 7px);
+  bottom:auto;
+  overflow:hidden;
+}
+#hud.m19 .cameraControls {
+  left:calc(var(--left) + var(--m19-map) + 4px);
+  top:calc(var(--safeTop) + var(--btn) + 7px);
+  flex-direction:column;
+  bottom:auto;
+}
+#hud.m19 .cameraControls button {width:var(--m19-aux);height:var(--m19-aux);min-height:0}
+#hud.m19 #feed {
+  top:calc(var(--safeTop) + var(--btn) + 27px);
+  left:calc(var(--left) + var(--m19-map) + var(--m19-aux) + 11px);
+  font-size:.81em;
+  max-width:26vw;
+}
+/* Same origin and scale for both layers. Empty spaces pass taps to the map. */
+#hud.m19 .actions,#hud.m19 #m19Cluster{
+  position:absolute;right:var(--m19-r);bottom:var(--m19-b);
+  width:var(--m19-width);height:var(--m19-height);pointer-events:none;opacity:var(--m19-opacity);
+}
+#hud.m19 .skillbar{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud.m19 .skill{
+  position:absolute;width:var(--m19-key);height:var(--m19-key);
+  right:calc(var(--x)*var(--m19-key));bottom:calc(var(--y)*var(--m19-key));
+}
+#hud.m19 .skill:nth-child(1){--x:2.91;--y:.10}
+#hud.m19 .skill:nth-child(2){--x:3.23;--y:1.40}
+#hud.m19 .skill:nth-child(3){--x:2.66;--y:2.61}
+#hud.m19 .skill:nth-child(4){--x:1.40;--y:3.16}
+#hud.m19 .skill button[data-skill]{
+  width:100%;height:100%;min-height:0;min-width:0;border-radius:50%;
+  border:2px solid #e3c381;touch-action:none;
+  box-shadow:0 0 0 2px #0b1727,0 0 0 3px #b9995b8f,0 3px 9px #0009;
+}
+#hud.m19 .skill button[data-skill]::after{
+  position:absolute;inset:0;content:"";border-radius:50%;
+  box-shadow:inset 0 0 0 1px #091820,inset 0 0 9px 1px #051022aa,inset 0 3px 5px #fff4;
+}
+#hud.m19 .skill:nth-child(4) [data-skill]{
+  border-color:#ffe398;box-shadow:0 0 0 2px #302019,0 0 0 3px #e1aa52,0 2px 11px #130904cc;
+}
+#hud.m19 .skill button[data-skill].m19Casting{
+  border-color:#fff9d4;box-shadow:0 0 0 2px #6ce2ff,0 0 15px #85d6fff0;
+}
+#hud.m19 .skill kbd{display:none}
+#hud.m19 .skill [data-upgrade]{
+  left:calc(var(--learnSize)*-.68);right:auto;top:calc(50% - var(--learnSize)*.5);
+}
+#hud.m19 .skill:nth-child(2) [data-upgrade]{top:calc(var(--learnSize)*-.13)}
+#hud.m19 .skill:nth-child(3) [data-upgrade]{top:calc(var(--learnSize)*-.43);left:calc(var(--learnSize)*-.46)}
+#hud.m19 .skill:nth-child(4) [data-upgrade]{top:calc(var(--learnSize)*-.63);left:calc(var(--learnSize)*-.1)}
+#m19Pad{position:absolute;inset:0;pointer-events:none}
+#hud.m19 #m19MoveZone {
+  position:absolute;inset:0 50% 0 0;
+  pointer-events:auto;touch-action:none;user-select:none;-webkit-touch-callout:none;
+}
+#hud.m19 #m19Stick {
+  position:absolute;transform:translate(-50%,-50%);pointer-events:none;
+  display:grid;place-items:center;border-radius:50%;
+  width:var(--m19-disc);
+  height:var(--m19-disc);
+  opacity:var(--m19-stickOpacity,1);
+  min-height:0;
+  background:radial-gradient(circle,#86bdf339 5%,#071a2f5c 64%,#031021aa 65%,#0b1c3299);
+  border:1px solid #d6e2ef8c;
+  box-shadow:inset 0 0 0 4px #26374672, 0 2px 8px #0007;
+}
+#hud.m19 #m19Stick[hidden]{display:none}
+#m19Stick svg {position:absolute;width:100%;height:100%;fill:none;stroke:#f3eacaac;stroke-width:2}
+#m19Stick i {
+  position:absolute;
+  width:40%;aspect-ratio:1;
+  border-radius:50%;
+  border:1.5px solid #f7d699c4;
+  background:radial-gradient(ellipse at 40% 25%,#607b91e6,#2c425be8 60%,#101825ed);
+  box-shadow:0 1px 6px #0009,inset 0 0 0 2px #0b142591;
+}
+#m19Stick.active i {border-color:#ecfaff;box-shadow:0 0 12px #88d5ffb5,inset 0 0 11px #9cdbffae}
+#hud.m19 [data-strike]{
+  --metal:#dfb766;--inner:#946329;--outer:#372215;
+  position:absolute;min-height:0;touch-action:none;
+  width:calc(var(--m19-key)*.94);height:calc(var(--m19-key)*.94);
+  right:0;padding:0;border-radius:50%;border:2px solid var(--metal);
+  background:radial-gradient(ellipse at 44% 15%,var(--inner),var(--outer) 81%);
+  box-shadow:inset 0 0 0 2px #0c1726d1,inset 0 0 8px 1px #ffe5a540,0 0 0 2px #07121df0,0 2px 9px #000b;
+}
+#hud.m19 [data-strike] svg{pointer-events:none;width:72%;height:72%;filter:drop-shadow(0 2px 2px #070a14df)}
+#hud.m19 #m19Tower{bottom:calc(var(--m19-key)*1.89);--inner:#784136;--outer:#291722;--metal:#ffb278}
+#hud.m19 #m19Creep{bottom:0;--inner:#305577;--outer:#091d37;--metal:#98d9ff}
+#hud.m19 #m19Attack{
+  right:calc(var(--m19-key)*.86);bottom:calc(var(--m19-key)*.59);
+  width:var(--m19-sword);height:var(--m19-sword);border-color:#ffe3a3;
+  background:radial-gradient(ellipse at 40% 30%,#53627b,#162c45 48%,#091125 75%);
+  box-shadow:0 0 0 2px #1b1720,0 0 0 3px #b68447,0 4px 13px #0a070bdd,
+    inset 0 0 0 3px #604429,inset 0 0 0 4px #ffdda477,inset 0 0 13px #ffb95f78;
+}
+#hud.m19 #m19Attack::before{
+  content:"";position:absolute;inset:-5%;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from -20deg,#fff2ae 0deg,#e79f47 38deg,transparent 39deg 90deg);
+  mask:radial-gradient(closest-side,transparent 93%,#000 95%);
+}
+#hud.m19 #m19Attack svg{transform:translate(var(--aimX,0px),var(--aimY,0px))}
+#hud.m19 [data-strike].empty{filter:saturate(.62) brightness(.86)}
+#hud.m19 [data-strike].engaged,#hud.m19 #m19Attack[aria-pressed="true"]{border-color:#ffa391;box-shadow:0 0 0 2px #872d25,0 0 12px #ff6142cf,inset 0 0 10px #fa653698}
+#hud.m19 #m19Creep.finish{border-color:#ccffb8;box-shadow:0 0 0 2px #2d884d,0 0 12px #62ff80,inset 0 0 13px #00df938f}
+#hud.m19 [data-strike].active{filter:brightness(1.45);transform:scale(.96)}
+#m19Cancel,#m19Hint{
+  display:flex;position:absolute;align-items:center;justify-content:center;
+  border-radius:9px;text-align:center;font-weight:600;line-height:1.15;font-size:.93em;pointer-events:none;
+}
+#m19Cancel{
+  right:var(--m19-r);bottom:calc(var(--m19-b) + var(--m19-key)*3.21);
+  width:calc(var(--m19-key)*1.2);height:var(--m19-key);
+  background:#48171de8;color:#ffcec6;border:1px solid #ed827a;padding:2px;
+}
+#m19Cancel.active{background:#b22820;color:white;box-shadow:0 0 12px #ff321f}
+#m19Hint{
+  right:var(--m19-r);bottom:calc(var(--m19-b) + var(--m19-height) + 6px);
+  background:#0a1725ee;color:#fff2cc;border:1px solid #cab079;padding:5px 9px;max-width:min(63vw,310px);
+}
+#modal.m19Settings {width:min(100%,530px)}
+#m19Settings {display:grid;gap:10px;overflow-y:auto;min-height:0;padding:3px}
+#m19Help {font-size:.95em;color:#dedfe3;line-height:1.45}
+#m19Layout label {display:grid;grid-template-columns:1fr minmax(100px,36%) 42px;align-items:center;gap:8px}
+#m19Layout input {min-height:34px;padding:0;margin:0;border:0;accent-color:#e6b463;box-shadow:none;background:none}
+#m19Layout output {text-align:right;color:var(--gold)}
+#hud.m19 #m19Pad * {user-select:none;-webkit-touch-callout:none}
+@media(orientation:portrait){
+  #hud.m19{
+    --m19-key:clamp(35px,calc(min(12.3vw,11vh,76px)*var(--m19-size)),min(13.25vw,12.6vh,88px));
+    --m19-disc:clamp(77px,calc(26vw*var(--m19-stickSize,1)),min(28vw,165px));
+    --m19-map:min(31vw,185px);
+    --m19-floor:calc(var(--player-bottom) + var(--player-height) + var(--effect-height) + 10px);
+    --m19-b:calc(var(--m19-floor) + var(--m19-rise));
+    --m19-r:calc(var(--right) + min(var(--m19-right),4vw));
+  }
+  #hud.m19 #feed{left:50%;max-width:47vw;top:calc(var(--safeTop) + var(--btn) + 51px)}
+}
+@media (max-height:430px) {
+  #m19Settings {gap:6px}
+  #m19Layout input {min-height:28px}
+  #m19Help {font-size:12px}
+  #m19Settings .cta {min-height:var(--btn);font-size:1em}
+  #m19Settings .pair {gap:6px}
+}
+
+/* Keep a stable order while enemies cross. Leave the chat row free on LAN. */
+#m22Portraits{
+  --face:clamp(30px,calc(min(5.6vw,10.5vh,54px)*var(--m19-faceSize,1)),60px);
+  --space:clamp(5px,1vw,10px);
+  position:absolute;display:flex;gap:var(--space);right:var(--m19-r);
+  bottom:min(calc(var(--m19-b) + var(--m19-height) + 12px),
+    calc(100vh - var(--safeTop) - var(--btn) - 9px - var(--face)));
+  opacity:var(--m19-faceOpacity,1);
+}
+#hud.m19:has(#battle19) #m22Portraits{right:max(var(--m19-r),calc(var(--right) + 117px))}
+#hud.m19:has(#battle19 .chat19:not([hidden]),#battle19 .call19:not([hidden])) #m22Portraits,
+#m19Pad.m22Aiming #m22Portraits{display:none}
+#hud.m19 #m22Portraits button{
+  position:relative;width:var(--face);height:var(--face);padding:2px;min-height:0;
+  touch-action:none;border:2px solid #ae796a;border-radius:50%;color:#ffb7a5;
+  background:#170e17;box-shadow:0 0 0 2px #151320,0 2px 6px #000c;
+}
+#m22Portraits img{width:100%;height:100%;border-radius:50%;pointer-events:none}
+#hud.m19 #m22Portraits button.reachable{border-color:#ffb786}
+#hud.m19 #m22Portraits button[aria-pressed="true"]{
+  border-color:#fff5c8;box-shadow:0 0 0 2px #e94128,0 0 10px 3px #eb513abe;
+}
+#m22Portraits i{
+  position:absolute;bottom:-4px;left:4%;width:92%;height:6px;pointer-events:none;
+  border-radius:3px;border:1px solid #160b0f;background:linear-gradient(90deg,#ff8b70 var(--hp),#351c2b var(--hp));
+}
+#m22Portraits .weak i{background:linear-gradient(90deg,#ff463a var(--hp),#351c2b var(--hp));border-color:#ffb299}
+#m22Portraits [aria-pressed="true"] b{
+  position:absolute;left:50%;top:-5px;transform:translateX(-50%) rotate(45deg);
+  width:9px;height:9px;background:#fff6d8;border:1px solid #a9321d;pointer-events:none;
+}
+@media(orientation:portrait){
+  #hud.m19 #m22Portraits,#hud.m19:has(#battle19) #m22Portraits{
+    --face:clamp(30px,calc(min(11vw,55px)*var(--m19-faceSize,1)),60px);
+    right:var(--m19-r);
+  }
+}
+/* A local thumb reference also works if the cast destination is off screen. */
+#m22Guide{
+  --tint:#99ecff;
+  width:calc(var(--m19-key)*1.8);height:calc(var(--m19-key)*1.8);
+  position:absolute;pointer-events:none;border:1px solid var(--tint);border-radius:50%;
+  box-shadow:inset 0 0 8px #0006,0 0 5px #071119;
+  transform:translate(-50%,-50%) rotate(var(--direction));
+}
+#m22Guide i,#m22Guide b{
+  position:absolute;top:50%;left:50%;transform-origin:left;background:var(--tint);
+  box-shadow:0 0 3px #112248;transform:translateY(-50%);border-radius:5px;
+}
+#m22Guide i{height:3px;width:var(--reach)}
+#m22Guide b{width:13%;height:13%;border-radius:50%;left:calc(50% + var(--reach));transform:translate(-50%,-50%);border:1px solid white}
+#m22Guide.invalid{--tint:#ff8c78}
+#m19Hint.invalid{background:#45141dee;color:#fff1db;border-color:#ff8c78}
+#m19Layout .m22Select{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:9px}
+#m19Layout .m22Select label{display:flex;flex-direction:column;align-items:stretch;justify-content:end;gap:4px;color:var(--gold)}
+#m19Layout .m22Select select{width:100%;color:#ecf1f9;font-size:.95em;padding:4px}
+#m19Layout .m22Presets{margin:10px 0;border-block:1px solid #cba66355;padding-block:8px}
+#m19Settings>.pair:last-child{position:sticky;bottom:-3px;padding-block:6px;background:#0a151ff5}
+@media(max-width:470px){#m19Layout .m22Select{grid-template-columns:1fr}}
+@media(max-height:480px) and (orientation:landscape){
+  #modal.m19Settings{width:min(100%,840px)}
+  #m19Layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 15px}
+  #m19Layout .m22Select,#m19Layout .m22Presets{grid-column:1/-1}
+  #m19Layout>label{grid-template-columns:1fr minmax(68px,33%) 34px;gap:6px;font-size:12px}
+  #m19Layout .m22Presets{margin:4px 0;padding:5px 0}
+}

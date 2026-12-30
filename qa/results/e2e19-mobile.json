@@ -1,0 +1,57 @@
+{
+  "test": "mobile",
+  "screens": [
+    {
+      "name": "e2e19-mobile-menu",
+      "width": 915,
+      "height": 412,
+      "colors": 1743
+    },
+    {
+      "name": "e2e19-mobile-training",
+      "width": 915,
+      "height": 412,
+      "colors": 1825
+    },
+    {
+      "name": "e2e19-mobile-casting",
+      "width": 915,
+      "height": 412,
+      "colors": 1778
+    },
+    {
+      "name": "e2e19-mobile-store",
+      "width": 915,
+      "height": 412,
+      "colors": 1060
+    }
+  ],
+  "issues": [],
+  "checks": [
+    {
+      "what": "Training targets",
+      "value": 2
+    },
+    {
+      "what": "Joystick movement",
+      "value": [
+        125.20800000000014,
+        983.6656000000011
+      ]
+    },
+    {
+      "what": "Target lock, aimed skill and basic attack",
+      "value": 532
+    },
+    {
+      "what": "Training boosts and purchase",
+      "value": [
+        6,
+        true,
+        "pclr"
+      ]
+    }
+  ],
+  "pass": true,
+  "durationMs": 129119
+}

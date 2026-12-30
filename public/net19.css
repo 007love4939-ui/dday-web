@@ -1,0 +1,30 @@
+#modal.net19{width:min(630px,100%);color:#f4e9d2}
+#modal.net19 .scroll{padding:clamp(10px,2vw,18px);overflow-y:auto;min-height:0}
+#modal.net19 h3{margin:4px 0 8px;color:#ffdd94;font-size:16px}
+#modal.net19 p{margin:5px 0 8px;color:#c5cfe0;line-height:1.45;font-size:14px}
+#modal.net19 section:not(:empty){margin:8px 0 0;padding-top:12px;border-top:1px solid #ac8d5160}
+#modal.net19 label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#cdd6e5}
+#modal.net19 input,#modal.net19 select{min-width:0;width:100%;font-size:15px}
+#modal.net19 button{min-height:36px;padding:6px 12px}
+#modal.net19 .net19-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+#modal.net19 .net19-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:5px 0}
+#modal.net19 .net19-row span,#modal.net19 .net19-row h3,#modal.net19 .net19-row input{flex:1 1 130px;overflow-wrap:anywhere}
+#modal.net19 .net19-server{font:14px monospace;line-height:1.3;color:#a3d4f7}
+#modal.net19 .net19-row button[data-n19="login"],#modal.net19 .net19-row button[data-n19="accept"],#modal.net19 .net19-row button[data-n19="invite"]{background:linear-gradient(#326087,#16344d);border-color:#6d98bd}
+#modal.net19 .net19-active,#net19-status{color:#a8e7ad}
+#net19-status{font-size:14px;line-height:1.45;padding:3px 0}
+#modal.net19 .net19-notice{padding:5px 9px;border-radius:6px;background:#79562050}
+#net19-qr{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:16px}
+#net19-qr>div{min-width:0}
+#net19-link{margin:10px 0 5px;font:14px monospace}
+#net19-canvas{width:100%;max-width:258px;image-rendering:pixelated;justify-self:center}
+@media(max-width:540px){
+  #net19-qr,#modal.net19 .net19-form{grid-template-columns:1fr}
+  #modal.net19 label{min-width:0}
+}
+@media(max-height:440px){
+  #modal.net19 p{font-size:12px}
+  #modal.net19 button{font-size:13px;min-height:32px}
+  #modal.net19 .scroll{padding:8px}
+  #net19-canvas{max-width:55dvh}
+}

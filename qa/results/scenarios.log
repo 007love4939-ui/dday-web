@@ -1,0 +1,12 @@
+✔ Replay restores orders in the same tick, rewinds and resumes saved records without changing live game (1765.5986ms)
+✔ Shared sight filters hidden enemies, messages, movement plans and direct targeting (13.2779ms)
+✔ Terrain occludes ground units. Flight, nearby vision and full-view modes work (2.2874ms)
+✔ Bot commands and fog are deterministic after restoring a saved match (531.1973ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1976.9366

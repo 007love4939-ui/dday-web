@@ -1,0 +1,191 @@
+{
+  "media": [
+    {
+      "name": "War3XMainScreen",
+      "duration": 80.152786
+    },
+    {
+      "name": "HumanX1",
+      "duration": 284.638188
+    },
+    {
+      "name": "NightElfX1",
+      "duration": 293.754938
+    },
+    {
+      "name": "OrcX1",
+      "duration": 324.945125
+    },
+    {
+      "name": "UndeadX1",
+      "duration": 270.662688
+    },
+    {
+      "name": "PursuitTheme",
+      "duration": 82.528813
+    },
+    {
+      "name": "IllidansTheme",
+      "duration": 107.998188
+    },
+    {
+      "name": "PH1",
+      "duration": 281.581875
+    }
+  ],
+  "playback": [
+    {
+      "name": "War3XMainScreen.mp3",
+      "position": 0.493424,
+      "loop": true,
+      "gain": 0.3499999940395355,
+      "fx": 1
+    },
+    {
+      "name": "War3XMainScreen.mp3",
+      "position": 0.783673,
+      "loop": true,
+      "gain": 0.4188263714313507,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "War3XMainScreen.mp3",
+      "position": 2.892153,
+      "loop": true,
+      "gain": 0.41999998688697815,
+      "fx": 0
+    },
+    {
+      "name": "War3XMainScreen.mp3",
+      "position": 3.964807,
+      "loop": true,
+      "gain": 0.419963538646698,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "War3XMainScreen.mp3",
+      "position": 0.411545,
+      "loop": true,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "HumanX1.mp3",
+      "position": 2.60244,
+      "loop": false,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "HumanX1.mp3",
+      "position": 4.870385,
+      "loop": false,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "NightElfX1.mp3",
+      "position": 0.591809,
+      "loop": false,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "OrcX1.mp3",
+      "position": 0.889719,
+      "loop": false,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "UndeadX1.mp3",
+      "position": 0.627062,
+      "loop": false,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "HumanX1.mp3",
+      "position": 0.632744,
+      "loop": false,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "War3XMainScreen.mp3",
+      "position": 0.632744,
+      "loop": true,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "PursuitTheme.mp3",
+      "position": 0.481814,
+      "loop": false,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "War3XMainScreen.mp3",
+      "position": 0.532363,
+      "loop": true,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "IllidansTheme.mp3",
+      "position": 0.641451,
+      "loop": false,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "War3XMainScreen.mp3",
+      "position": 0.539864,
+      "loop": true,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "PH1.mp3",
+      "position": 0.751746,
+      "loop": false,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    },
+    {
+      "name": "War3XMainScreen.mp3",
+      "position": 0.542766,
+      "loop": true,
+      "gain": 0.41999998688697815,
+      "fx": 0.6700000166893005
+    }
+  ],
+  "screens": [
+    {
+      "name": "music24-home",
+      "width": 1280,
+      "height": 740,
+      "colors": 3356
+    },
+    {
+      "name": "music24-mix",
+      "width": 404,
+      "height": 340,
+      "colors": 151
+    },
+    {
+      "name": "music24-mobile",
+      "width": 844,
+      "height": 390,
+      "colors": 251
+    },
+    {
+      "name": "music24-pause",
+      "width": 404,
+      "height": 242,
+      "colors": 140
+    }
+  ],
+  "errors": []
+}

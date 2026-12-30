@@ -1,0 +1,11 @@
+[
+  { type: 'attack', target: 2 },
+  { type: 'move', x: -3845.159218337134, y: -1899.0530727790447 },
+  { type: 'move', x: -3781.394495412844, y: -1877.7981651376147 },
+  { type: 'move', x: -3768.3538185269645, y: -1873.4512728423215 },
+  { type: 'move', x: -3768.3538185269645, y: -1873.4512728423215 },
+  { type: 'stop' },
+  { type: 'cast', index: 1, x: -3750, y: -1920, target: 3 },
+  { type: 'delegate', i: 2 }
+] [ 2 ] []
+Console issues [] layouts 52

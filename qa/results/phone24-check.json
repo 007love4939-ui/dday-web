@@ -1,0 +1,34 @@
+{
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "issues": [],
+  "images": [
+    {
+      "name": "phone24-home",
+      "width": 844,
+      "height": 390,
+      "colors": 1471
+    },
+    {
+      "name": "phone24-profile",
+      "width": 844,
+      "height": 390,
+      "colors": 282
+    },
+    {
+      "name": "phone24-battle",
+      "width": 844,
+      "height": 390,
+      "colors": 2125
+    },
+    {
+      "name": "phone24-replay",
+      "width": 844,
+      "height": 390,
+      "colors": 1464
+    }
+  ],
+  "ticks": 167
+}

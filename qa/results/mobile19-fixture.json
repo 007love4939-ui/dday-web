@@ -1,0 +1,317 @@
+{
+  "issues": [],
+  "results": [
+    {
+      "width": 844,
+      "height": 390,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 960,
+      "height": 540,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 932,
+      "height": 430,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "mode": "default",
+      "issues": []
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 960,
+      "height": 540,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 932,
+      "height": 430,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "mode": "max",
+      "issues": []
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 960,
+      "height": 540,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 932,
+      "height": 430,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "mode": "min",
+      "issues": []
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "mode": "rts",
+      "issues": []
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "mode": "rts",
+      "issues": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "mode": "rts",
+      "issues": []
+    },
+    {
+      "width": 960,
+      "height": 540,
+      "mode": "rts",
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "mode": "rts",
+      "issues": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mode": "rts",
+      "issues": []
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "mode": "rts",
+      "issues": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "mode": "rts",
+      "issues": []
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "mode": "rts",
+      "issues": []
+    },
+    {
+      "width": 932,
+      "height": 430,
+      "mode": "rts",
+      "issues": []
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "mode": "rts",
+      "issues": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "mode": "rts",
+      "issues": []
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "mode": "rts",
+      "issues": []
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+/android/.private/
+/android/.cache/
+/build/
+/node_modules/
+/windows/check/
+/windows/runtime/
+/tools/models_tmp/
+**/__pycache__/

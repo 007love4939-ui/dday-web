@@ -1,0 +1,14 @@
+{
+  "name": "judgement-199b",
+  "private": true,
+  "type": "module",
+  "version": "0.24.0",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.161.0",
+    "ws": "8.23.1"
+  }
+}

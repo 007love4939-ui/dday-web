@@ -1,0 +1,119 @@
+#banner19,#event19,#fps19,#watch19{position:absolute;pointer-events:none;color:#ffdf91;text-shadow:0 2px 5px #000,0 1px 2px black;font-weight:600;z-index:4}
+#watch19{pointer-events:auto;top:calc(66px + env(safe-area-inset-top,0px));left:1%;max-width:30vw;font-size:clamp(10px,1vw,14px)}
+#banner19,#event19{left:50%;transform:translateX(-50%);text-align:center}
+#banner19{top:19%;font:700 clamp(17px,2vw,28px) Georgia,serif;color:#ffdd89;background:linear-gradient(90deg,transparent,#160e08e0,transparent);padding:.7em 2em}
+#event19{top:10.8%;font-size:clamp(10px,.94vw,14px);white-space:nowrap}
+#fps19{top:14%;right:1.4%;font:12px monospace;color:#cdffbd}
+.watch19 #shop,.watch19 #orders,.watch19 .extras,.watch19 [data-upgrade]{display:none}
+.watch19 #scores{grid-column:2}
+.watch19 .skillbar,.watch19 #items{pointer-events:none}
+#modal.training .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#modal.training{width:min(460px,94vw)}
+@media(max-height:560px){#event19{top:16.5%}#banner19{top:23%}#fps19{top:20%}}
+
+/* The player panel and the clock share a center, including asymmetric safe areas. */
+#hud{
+  --player-mid:calc(50vw + (var(--left) - var(--right))*.5);
+  --player-width:clamp(158px,27vw,350px);
+  --player-height:clamp(72px,calc(var(--player-width)*.296 + 22px),124px);
+  --player-bottom:max(8px,env(safe-area-inset-bottom));
+  --player-start:calc(var(--player-mid) - var(--player-width)*.5);
+  --player-end:calc(var(--player-mid) + var(--player-width)*.5);
+  --player-gap:clamp(7px,1.3vw,18px);
+  --player-aux:clamp(29px,4.35vw,48px);
+  --player-button-gap:clamp(4px,.65vw,7px);
+  --player-helpers:calc(2*var(--player-aux) + var(--player-button-gap));
+}
+#hud .character{
+  left:var(--player-start);bottom:var(--player-bottom);width:var(--player-width);height:var(--player-height);
+  gap:calc(var(--player-width)*.036);padding:clamp(4px,calc(var(--player-width)*.023),8px);
+  background:linear-gradient(125deg,#162a40cb,#061523c2 48%,#0b192dc2);
+  border:1px solid #c29f63;border-radius:8px;
+  box-shadow:0 0 0 2px #08121bd9,0 4px 10px #0009,inset 0 0 0 2px #08121b,inset 0 2px 6px #ffe39e59;
+  font-variant-numeric:tabular-nums;
+}
+#hud .character .heroFace{width:25%;flex-shrink:0}
+#hud .character #portrait{
+  width:100%;min-height:0;aspect-ratio:1;flex-shrink:0;align-self:center;
+  padding:2px;border:1px solid #f3d58c;border-radius:50%;background:#141b28;
+  box-shadow:0 0 0 1px #352514,0 0 0 2px #b5935666;
+}
+#hud .character #portrait img{width:100%;height:100%;border-radius:50%}
+#hud .character #lv{
+  bottom:-2px;right:-2px;min-width:1.8em;width:auto;padding-inline:3px;height:1.8em;
+  font-size:clamp(10px,calc(var(--player-width)*.05),15px);font-weight:700;
+  color:#fff2bd;background:linear-gradient(#20334a,#07111c);box-shadow:0 1px 3px #000c;
+}
+#hud .character .stats{
+  flex:1;min-width:0;width:auto;gap:clamp(2px,calc(var(--player-width)*.008),3px);
+}
+#hud .character .stats strong{
+  font-size:clamp(10px,calc(var(--player-width)*.055),16px);
+  color:#ffe5ac;line-height:1.12;text-shadow:0 1px 2px #000;
+}
+#hud .character .bar,#hud .character #xp{
+  border-radius:3px;border:0;box-shadow:0 0 0 1px #020811,inset 0 1px 1px #fff3;
+  background:linear-gradient(#ffffff25,transparent 45%,#0003),
+    linear-gradient(90deg,var(--color) var(--fill),#06101b var(--fill));
+}
+#hud .character .bar{
+  flex:1 1 0;display:grid;place-items:center;min-height:0;
+  font-size:clamp(9px,calc(var(--player-width)*.047),13px);line-height:1;
+  text-shadow:0 1px 2px #000,0 0 3px #000b;color:white;white-space:nowrap;
+}
+#hud .character #life{--color:#2da35e;flex-grow:1.15}
+#hud #mana{--color:#236ed1}
+#hud #xp{
+  --color:#b272ff;height:clamp(4px,calc(var(--player-width)*.019),6px);flex:none;
+}
+#hud #items{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(2px,.33vw,4px)}
+#hud #items button{
+  width:100%;border-radius:3px;border-color:#907651;
+  background:linear-gradient(155deg,#233448,#0b1625 74%);box-shadow:inset 0 1px 3px #020916b0;
+}
+#hud #items button:has(img){border-color:#cfa767}
+#hud #items button[data-active]{border-color:#7bd9f5}
+#playerEffects{
+  position:absolute;bottom:calc(100% + 6px);left:0;width:100%;height:var(--effect-height,21px);
+  display:flex;justify-content:center;gap:3px;pointer-events:none;
+  font-size:clamp(10px,1.3vw,13px);font-weight:600;text-shadow:0 1px 2px black;
+}
+#playerEffects span{
+  min-width:0;display:flex;align-items:center;gap:4px;padding:0 4px;white-space:nowrap;
+  border-radius:4px;border:1px solid #baa270;background:#06111cf5;color:#fff2d0;box-shadow:0 1px 4px #0009;
+}
+#playerEffects b{overflow:hidden;text-overflow:ellipsis}
+#playerEffects .boost{color:#b4ffda;border-color:#58b897;background:#082a26f2}
+#playerEffects .harm{color:#ffd0bc;border-color:#e6886e;background:#401722f2}
+/* Keep the four actions grouped next to the portrait in either input mode. */
+#hud:not(.watch19) .extras{
+  position:fixed;left:calc(var(--player-start) - var(--player-helpers) - var(--player-gap));
+  bottom:calc(var(--player-bottom) + (var(--player-height) - var(--player-helpers))*.5);
+  display:grid;grid-template-columns:repeat(2,var(--player-aux));gap:var(--player-button-gap);margin:0;
+}
+#hud .extras button,#hud .extras #learnOpen{
+  width:var(--player-aux);height:var(--player-aux);min-height:0;margin:0;padding:0;
+  border-radius:8px;color:#f1dca8;
+  background:linear-gradient(#24374bf2,#081625f5);box-shadow:0 1px 4px #0009,inset 0 0 0 2px #08132185;
+}
+#hud .extras span{display:none}
+#hud .extras #auto{font-size:0}
+#hud .extras svg{width:60%;height:60%}
+#hud .extras button.on{color:#a8ffed;border-color:#87fce1;background:#0c434b;box-shadow:0 0 9px #4bffdc95}
+#hud #aim{bottom:calc(var(--player-bottom) + var(--player-height) + 33px)}
+@media(orientation:portrait){
+  #hud{
+    --player-width:min(56vw,320px);--player-gap:clamp(5px,1.7vw,13px);
+    --player-aux:clamp(26px,8.4vw,48px);--player-button-gap:clamp(3px,1vw,6px);
+    --effect-height:19px;
+  }
+}
+@media(orientation:portrait),(max-width:550px){
+  #hud:not(.m19) .actions{bottom:calc(var(--player-bottom) + var(--player-height) + 29px)}
+  #hud:not(.m19) .mapBox{bottom:auto;top:calc(var(--safeTop) + var(--btn) + 9px)}
+  #hud:not(.m19) .cameraControls{
+    top:calc(var(--safeTop) + var(--btn) + 9px);left:calc(var(--left) + var(--map) + 5px);bottom:auto;
+  }
+  #hud:not(.m19) #aim{bottom:calc(var(--player-bottom) + var(--player-height) + var(--skill) + 66px)}
+}
+

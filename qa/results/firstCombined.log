@@ -1,0 +1,23 @@
+✔ A Pandaren opens with Haze and follows with Breath to extend its burn (36.6605ms)
+✔ A second disabler respects a friendly bolt in flight and its target life (8.7414ms)
+✔ A finisher budgets two learned ranks, current mana, shields and immunity (3.2088ms)
+✔ Line, cone and radial skill aiming agree with the combat shapes (0.5077ms)
+✔ A healer closes the remaining gap to a wounded ally, then saves them (6.563ms)
+✔ An optional visibility view hides enemies from the picker and team plan (4.2367ms)
+✔ A solo hero bypasses a durable fountain defender to reach a vulnerable keep (6.2343ms)
+✔ An isolated wave can call a healthy solo pusher and a castle threat supersedes it (6.6218ms)
+✔ Tactical plans and decisions reproduce after a plain JSON restore (64.1515ms)
+✔ The default solo pairing learns a farm and control spell before an aura (38.6691ms)
+✔ Sustained solo siege damages the keep through actual combat without a time trigger (32.6968ms)
+{ total: 312, activeSkills: 272 }
+✔ Every slot and side, both rule sets, manual and AI handoff (1009.9597ms)
+✔ All 78 hero entries instantiate and all active skills cast with an eligible target (5952.5928ms)
+✔ Classic gear changes stats except the portal scroll and selling restores base stats (384.8049ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10531.3308

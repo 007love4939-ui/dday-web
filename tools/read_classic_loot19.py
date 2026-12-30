@@ -1,0 +1,123 @@
+"""Build the numeric Classic rewards table from JDay199b and TFT Custom_V1.
+
+Usage (Windows): python tools/read_classic_loot19.py <War3x.mpq> <StormLib.dll>
+The map and Judgement/source are both read-only inputs. Only the generated
+public/classicLoot19.js is written. Uses the same dataset as read_hero_parents.py.
+"""
+from pathlib import Path
+from contextlib import contextmanager
+import ctypes as c
+import json
+import re
+import sys
+
+root = Path(__file__).resolve().parents[1]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(root.parent / 'Judgement/tools'))
+from data_objects import units, jass, source
+
+
+@contextmanager
+def archive(path):
+    h = c.c_void_p()
+    if not lib.SFileOpenArchive(c.c_wchar_p(str(path.resolve())), 0, 0x100 | 0x10000, c.byref(h)):
+        raise OSError(c.get_last_error(), str(path))
+    try:
+        yield h
+    finally:
+        lib.SFileCloseArchive(h)
+
+
+def read(h, name):
+    f = c.c_void_p()
+    if not lib.SFileOpenFileEx(h, name.encode(), 0, c.byref(f)):
+        return b''
+    try:
+        n = lib.SFileGetFileSize(f, None)
+        if n == 0:
+            return b''
+        if not 0 < n < 20_000_000:
+            raise ValueError(name)
+        buf, count = c.create_string_buffer(n), c.c_uint()
+        if not lib.SFileReadFile(f, buf, n, c.byref(count), None) or count.value != n:
+            raise OSError(c.get_last_error(), name)
+        return buf.raw
+    finally:
+        lib.SFileCloseFile(f)
+
+
+def slk(raw):
+    x = y = 1
+    table = {}
+    for line in raw.decode('latin1').splitlines():
+        if not line.startswith('C;'):
+            continue
+        for token in line.split(';')[1:]:
+            if token.startswith('X'):
+                x = int(token[1:])
+            elif token.startswith('Y'):
+                y = int(token[1:])
+            elif token.startswith('K'):
+                table.setdefault(y, {})[x] = token[1:].strip('"')
+    return {r[1]: {table[1][k]: v for k, v in r.items() if k in table[1]}
+            for i, r in table.items() if i != 1 and 1 in r}
+
+
+def build(war, game):
+    for name in ('war3map.w3u', 'war3map.w3a', 'war3map.w3i', 'war3mapMisc.txt'):
+        assert read(game, name) == (source / name).read_bytes(), name
+    assert read(game, r'scripts\war3map.j').decode('latin1').replace('\r', '\n') == jass
+    def load(name):
+        records = {}
+        for h, prefix in [(war, 'Units\\'), (war, 'Custom_V1\\Units\\'), (game, 'Units\\')]:
+            for code, fields in slk(read(h, prefix + name + '.slk')).items():
+                records.setdefault(code, {}).update(fields)
+        return records
+    tables = {name: load(name) for name in ('UnitBalance', 'UnitData')}
+    meta = load('UnitMetaData')
+    def stats(code):
+        u = units.get(code, {'base': code})
+        def field(tag):
+            if tag in u:
+                return u[tag]
+            key = meta[tag]
+            value = tables[key['slk']][u['base']][key['field']].strip()
+            return 0 if value == '-' else int(value)
+        assert not any(field(k) for k in ('ulba', 'ulbd', 'ulbs')), code
+        return [field(k) for k in ('ubba', 'ubdi', 'ubsi', 'upoi', 'ulev')]
+
+    misc = read(game, r'Units\MiscGame.txt').decode('latin1')
+    fields = dict(re.findall(r'^(\w+)=([^\r\n]+)', misc, re.M))
+    assert fields['GlobalExperience'] == fields['MaxLevelHeroesDrainExp'] == fields['BuildingKillsGiveExp'] == '0'
+    xp = {}
+    for name in ('GrantNormalXP', 'GrantHeroXP'):
+        values = list(map(int, fields[name].split(',')))
+        a, b, c_ = [int(fields[name + 'Formula' + k]) for k in 'ABC']
+        limit = int(fields['MaxUnitLevel' if name == 'GrantNormalXP' else 'MaxHeroLevel'])
+        for level in range(len(values) + 1, limit + 1):
+            values.append(a * values[-1] + b * level + c_)
+        xp[name] = [0, *values]
+    xp['HeroExpRange'] = int(fields['HeroExpRange'])
+    xp['HeroFactorXP'] = list(map(int, fields['HeroFactorXP'].split(',')))
+    xp['SummonedKillFactor'] = float(fields['SummonedKillFactor'])
+    ids = set(re.findall(r"'([a-zA-Z0-9]{4})'", jass))
+    ids.update(re.findall(r"'([a-zA-Z0-9]{4})'", (root / 'public/events19.js').read_text('utf8')))
+    ids.update(re.findall(r'"code":"(\w{4})"', (root / 'public/world.js').read_text('utf8')))
+    ids.update(h['id'] for h in json.loads((root / 'public/data.js').read_text('utf8').split('HEROES = ')[1].split('];')[0] + ']'))
+    loot = {k: stats(k) for k in sorted(ids) if k in units or k in tables['UnitBalance']}
+    print('Unit entries', len(loot), 'Hero XP radius', xp['HeroExpRange'])
+    return xp, loot
+
+
+if __name__ == '__main__':
+    lib = c.WinDLL(str(Path(sys.argv[2]).resolve()), use_last_error=True)
+    lib.SFileOpenFileEx.restype = c.c_bool
+    lib.SFileOpenArchive.restype = c.c_bool
+    lib.SFileReadFile.restype = c.c_bool
+    with archive(Path(sys.argv[1])) as war, archive(root.parent/'JDay199b.w3x') as game:
+        xp, loot = build(war, game)
+    js = '// Generated by tools/read_classic_loot19.py from JDay199b.w3x and TFT Custom_V1.\n'
+    js += 'export const classicXp = ' + json.dumps(xp, separators=(',', ':')) + '\n'
+    js += '// Unit ID -> [gold base, count, sides, point value, level]\nexport const classicLoot = {\n'
+    js += ''.join(f'  "{code}":{json.dumps(row, separators=(",", ":"))},\n' for code, row in loot.items())
+    (root/'public/classicLoot19.js').write_text(js + '}\n', encoding='utf8')
