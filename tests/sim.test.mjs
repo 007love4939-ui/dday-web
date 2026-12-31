@@ -167,7 +167,7 @@ test('Incoming damage interrupts a paid scroll, deaths pay bounty and respawn co
   step(s,b.respawn)
   assert.equal(b.respawn,0)
   assert.equal(b.hp,b.maxHp)
-  assert.ok(near(b,BASES[1],650))
+  assert.deepEqual([b.x,b.y],[6128,-2176])
 })
 
 test('Inventory cap, cooldowns, mana, level requirements and actions while stunned',()=>{

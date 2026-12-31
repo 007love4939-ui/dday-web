@@ -4,6 +4,8 @@ import {elevations,groves,decor} from './terrainData.js';
 import {addVegetation} from './vegetation.js';
 
 import {scenery,seaAndStreams,crossingHeight} from './envScenery.js';
+import {sites30} from './marketData30.js';
+import {addShopModels} from './shopModels30.js';
 
 const minX=-8192,minY=-6144,cols=256,rows=144,spacing=64;
 const clamp=(n,hi)=>Math.min(hi,Math.max(0,n));
@@ -109,10 +111,14 @@ export function createTerrain(scene){
     group.add(land.bank);
     const water=seaAndStreams(group,elevations);
     const props=scenery(group,decor,ground);
+    const stores=addShopModels(group,sites30,ground);
+    let shopsLoaded=false;
+    stores.ready.then(loaded=>{shopsLoaded=loaded!==false});
     const plants=addVegetation(group,groves.map(([x,y,size],i)=>({x,y:ground(x,y)-6,z:-y,size,seed:i*719+13})));
     scene.add(group);
     return {
-        height,ready,
+        height,ready:Promise.all([ready,stores.ready]),
+        get shopsLoaded(){return shopsLoaded},
         quality(q){
             land.quality(q);
             props.quality(q);
@@ -122,11 +128,13 @@ export function createTerrain(scene){
                 p.visible=q!=='low'||p.name!=='Briar';
             }
         },
-        update(seconds){
+        update(seconds,dt,state){
             water.update(seconds);
             props.update(seconds);
+            stores.update(state??{rules:'classic',time:seconds});
         },
         dispose(){
+            stores.dispose();
             const disposed=new Set();
             function release(asset){
                 if(!asset||disposed.has(asset))return;

@@ -1,7 +1,10 @@
 // Classic spell effects share the world depth buffer with the Three.js view.
 // This module owns visual state only. Nothing here changes simulation damage or RNG.
 import * as T from './vendor/three.js'
-import {art,specs,beams} from './spellArt.js'
+import {art,specs as spellSpecs,beams} from './spellArt.js'
+import {fountainArt} from './fountainArt28.js'
+import {fountainsFor,atFountain} from './fountains28.js'
+const specs={...spellSpecs,...fountainArt}
 import war from './vendor/war3-fx.js'
 import { corridor22 } from './spellCues22.js'
 
@@ -385,6 +388,39 @@ export function createSpellLayer(renderer,{preview=false}={}){
       free(job);return false
     })
   }
+  // The structure and the two attached regeneration effects share the same
+  // depth buffer and asset cache as spells. Their lifespan follows visibility.
+  function syncFountains(s,visible,at,project,w,h,low,me){
+    const live=new Set()
+    function keep(key,name,f,owner,size,z){
+      live.add(key)
+      if(failed.has(name)||jobs.some(j=>j.fountain===key))return
+      const wait=load(name).promise
+      pending.add(wait)
+      wait.finally(()=>pending.delete(wait))
+      const job={name,x:f.x,y:f.y,angle:owner?0:f.angle,team:f.team,owner,z,size,
+        fountain:key,life:Infinity,serial:++serial,start:at,event:{kind:'fountain'}}
+      if(owner)jobs.push(job)
+      else jobs.unshift(job)
+    }
+    for(const f of fountainsFor(s)){
+      const p=project(f.x,f.y)
+      if(p.x>=-250&&p.x<=w+250&&p.y>=-250&&p.y<=h+250)keep(f.code,f.code,f,0,1,0)
+    }
+    let count=low?2:6
+    const allies=visible.filter(a=>atFountain(s,a.u)&&(a.u.hp<a.u.maxHp||a.u.mp<a.u.maxMp))
+    allies.sort((a,b)=>Number(b.u===me)-Number(a.u===me)||Number(b.u.kind==='hero')-Number(a.u.kind==='hero'))
+    for(const {u} of allies){
+      if(count--<=0)break
+      const scale=u.kind==='hero'?1.55:1
+      if(u.hp<u.maxHp)keep('hp'+u.id,'anrm28',u,u.id,scale,20)
+      if(u.mp<u.maxMp)keep('mp'+u.id,'anrl28',u,u.id,scale,20)
+    }
+    jobs=jobs.filter(j=>{
+      if(!j.fountain||live.has(j.fountain))return true
+      free(j);return false
+    })
+  }
   function cast(e,units,at,aura){
     const d=art[e.skillId]
     const level=e.kind==='levelup'
@@ -415,7 +451,7 @@ export function createSpellLayer(renderer,{preview=false}={}){
     // Under heavy fire keep learned auras alive. Evicting them causes a new
     // effect to be scheduled on every frame for the same owner.
     while(jobs.length>100){
-      const i=jobs.findIndex(j=>!j.aura&&j.event.kind!=='levelup')
+      const i=jobs.findIndex(j=>!j.aura&&!j.fountain&&j.event.kind!=='levelup')
       free(jobs.splice(Math.max(i,0),1)[0])
     }
     return plan.some(m=>!failed.has(m.name))
@@ -443,14 +479,14 @@ export function createSpellLayer(renderer,{preview=false}={}){
           job.event.classic=false;free(job);continue
         }
         if((data&&!data.model)||(job.beam&&!bolts.has(job.beam))){
-          if(age<2)active.push(job)
+          if(age<2||job.fountain)active.push(job)
           else job.event.classic=false
           job.loading=true
           continue
         }
         if(job.loading){job.loading=false;job.start=now;age=0}
         if(age>=job.life){free(job);continue}
-        const a=hero||byId(job.owner)||job,b=byId(job.follow)||job.end
+        const a=hero||(job.fountain&&actors?.get(job.owner))||byId(job.owner)||job,b=byId(job.follow)||job.end
         if(job.beam){
           arc(ctx,job,project(a.x,a.y,elev(a.x,a.y)+job.z),project(b.x,b.y,elev(b.x,b.y)+job.z),age,scale)
           active.push(job);draws++;continue
@@ -465,7 +501,7 @@ export function createSpellLayer(renderer,{preview=false}={}){
           if(job.end||job.aura)active.push(job)
           continue
         }
-        if(budget<=0||(job.aura&&ambient<=0)){
+        if((!job.fountain&&budget<=0)||(job.aura&&ambient<=0)){
           free(job);active.push(job);continue
         }
         if(!started){
@@ -503,7 +539,7 @@ export function createSpellLayer(renderer,{preview=false}={}){
             delta-=step
           }while(delta>.01)
           actor.render(view.elements,camera.projectionMatrix.elements,{})
-          draws++;budget--
+          draws++;if(!job.fountain)budget--
           if(job.aura)ambient--
           active.push(job)
         }catch(err){
@@ -517,7 +553,8 @@ export function createSpellLayer(renderer,{preview=false}={}){
     jobs=active
     while(pool.length>(preview?5:low?9:25))pool.shift().release()
   }
-  return {cast,frame,clear,syncAuras,ready:()=>Promise.all([...pending]),stats:()=>({
+  const canShow=name=>!failed.has(name)&&!!cache.get(name)?.model
+  return {cast,frame,clear,syncAuras,syncFountains,canShow,ready:()=>Promise.all([...pending]),stats:()=>({
     active:jobs.length,draws,reused,slots:pool.length,failed:[...failed],models:[...new Set(jobs.map(v=>v.name||v.beam))]
   }),dispose(){disposed=true;clear();for(const x of pool)x.release();pool.length=0}}
 }

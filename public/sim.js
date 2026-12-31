@@ -4,6 +4,8 @@ import { auraOnAttack25,auraPulse25 } from './classicAura25.js'
 // No client clocks, DOM, network, or per-frame renderer state are used here.
 import { HEROES, ITEMS } from './data.js'
 import { BASES, LANES, TOWERS, BOUNDS, walkable } from './world.js'
+import { recoverAtFountain, fountainFootprint } from './fountains28.js'
+import { heroSpawn } from './heroSpawn27.js'
 import { think, learnBotSkills } from './aiStrategy.js'
 import { learning, pointBudget, migrateSkills } from './learningRules.js'
 import { rules as heroRules } from './heroData19.js'
@@ -13,11 +15,13 @@ import { steerClassic } from './classicMove19.js'
 import { workerTurn } from './classicRepair19.js'
 
 import { prepareHeroes,initStats,levelStats,afterSpell,abilityTick,proc,passiveHit,defendHit,incoming,clearAbilities,tickClassicMines,tickClassicBolts } from './abilities.js'
-import { prepareItems,transact,gearTick,gearHit,ruleItem } from './equipment.js'
+import { prepareItems,transact,gearTick,gearHit,ruleItem,useAnkh30 } from './equipment.js'
+import { recordCorpse30, pulse30 } from './marketGear30.js'
 import { initEvents,eventTick,eventDeath,classicDamageFactor } from './events19.js'
 import { classicKill, CLASSIC_START } from './classicEconomy19.js'
 import { classicSkill } from './classicSkill19.js'
 import { classicShop, classicAtShop } from './classicShop19.js'
+import { market30 } from './trade30.js'
 import { classicAttack, classicProjectiles, classicReach, cancelAttack, turnClassic } from './classicAttack19.js'
 
 import { seenBy, botView } from './vision22.js'
@@ -60,10 +64,6 @@ function snap(x, y, radius = 320) {
   }
   return null
 }
-function home(h) {
-  const p = base[h.team]
-  return snap(p.x + (h.team ? -1 : 1) * 380, p.y + [0, 194, -194, 380, -380][h.slot % 5], 800) || paths[1][h.team][0]
-}
 function emit(s, kind, u, text = '', from = null, extra = {}) {
   const e = { id: ++s.eventId, t: s.time, kind, x: u.x, y: u.y, team: u.team, text, ...extra }
   if (from?.weapon) e.weapon = from.weapon
@@ -89,7 +89,7 @@ function spawnHero(s, slot, index) {
     data = pool[(s.seed + index) % pool.length]
   }
   const lane = s.lanes.length === 3 ? [1, 0, 2, 1, 2][index] : s.lanes[index % s.lanes.length]
-  const h = make(s, 'hero', team, data.id, home({team, slot: slot.id}), lane,
+  const h = make(s, 'hero', team, data.id, heroSpawn(s,team,index), lane,
     data.hp, data.damage, data.range, data.speed, data.armor)
   Object.assign(h, {
     slot: slot.id, name: String(slot.name || data.name).slice(0, 30),
@@ -131,7 +131,7 @@ export function createGame(config = {}) {
     score: [0, 0], lanes, units: [], events: [], uid: 0, eventId: 0, orders: [null, null],
     // Count60 starts the classic 20 s spawner at t=55, first regular tick at t=60.
     wave: 0, nextWave: fast ? 4 : 15, nextRegular: fast ? 12 : 60,
-    nextIncome: 1, special: 0, phase: 0, bounty: 1
+    fountainMap28:true, nextIncome: 1, special: 0, phase: 0, bounty: 1
   }
   const scale = (fast ? 0.72 : 1) * (1 + (size - 1) * 0.12)
   for (const t of [0, 1]) {
@@ -182,6 +182,15 @@ function apiFor(s){
   let api=bindings.get(s)
   if(api)return api
   api={
+    advance,
+    blink:(h,p)=>{resetAim(h);Object.assign(h,p)},
+    retrain:h=>{
+      delete h.reincarnate
+      delete h.aiUpgradeLevel
+      levelStats(h,heroes.get(h.code))
+      h.hp=Math.max(1,h.hp)
+      h.mp=Math.max(0,h.mp)
+    },
     reward:(h,amount)=>reward(s,h,amount),
     portal:(h,point)=>{
       resetAim(h,'portal')
@@ -253,6 +262,7 @@ function issue(s, h, a, ai) {
   switch (a.type) {
     case 'training': return practice(s,h,a)
     case 'classicShop': return classicShop(s,h,a,apiFor(s))
+    case 'market30': return market30(s,h,a,apiFor(s))
     case 'buy': case 'sell': case 'craft':
       if(s.rules==='classic'&&!classicAtShop(h))return 'Hãy về căn cứ để mua bán hoặc ghép đồ'
       return transact(s,h,a,apiFor(s))
@@ -301,6 +311,15 @@ function issue(s, h, a, ai) {
 // Run the same fixed-size slices for a local match, autosave replay or server tick.
 export function step(s, dt) {
   if (!Number.isFinite(dt) || dt <= 0 || s.winner !== null) return
+  // Recover pre-V28 saves and replay checkpoints whose routes cross a new footprint.
+  if(!s.fountainMap28){
+    for(const u of s.units)if(u.kind==='hero'||u.kind==='creep'){
+      if(fountainFootprint(u.x,u.y))Object.assign(u,snap(u.x,u.y))
+      if(u.goal&&fountainFootprint(u.goal.x,u.goal.y))u.goal=snap(u.goal.x,u.goal.y)||u.goal
+      delete u.route
+    }
+    s.fountainMap28=true
+  }
   dt*=s.settings.speed
   while (dt > 1e-7 && s.winner === null) {
     const slice = Math.min(dt, 0.05)
@@ -332,6 +351,7 @@ function reward(s, h, amount) {
 }
 function die(s, u, killer) {
   u.hp = 0
+  recordCorpse30(s,u)
   if(u.windup)cancelAttack(u)
   if(u.root)u.root=0
   if(u.portalAt)resetAim(u)
@@ -343,8 +363,16 @@ function die(s, u, killer) {
   }
   const isHero = u.kind === 'hero', tower = u.kind === 'tower'
   const owner = killer.kind === 'hero' ? killer : killer.owner ? byId(s, killer.owner) : null
-  if(isHero)clearAbilities(u)
+  if(isHero){clearAbilities(u);delete u.lightning30}
   else clear25(u)
+  if(isHero&&!(u.reincarnate>s.time)&&useAnkh30(s,u)){
+    u.rebirthHere=true
+    u.shield=u.aura=u.buff=u.stun=u.slow=0
+    u.respawn=3
+    resetAim(u)
+    emit(s,'skill',u,'Hồi sinh tại chỗ',u,{source:u.id,itemId:'ankh',element:'holy'})
+    return
+  }
   if (isHero && u.reincarnate > s.time) {
     const index=heroes.get(u.code).skills.findIndex(d=>d.id==='AOre')
     if(index>=0)u.cd[index]=s.rules==='classic'?classicSkill(s,heroes.get(u.code).skills[index],u.skillLevels[index]).cd:75
@@ -410,6 +438,11 @@ function hurt(s, from, u, amount, magic = false) {
   if(classic)amount*=classicDamageFactor(from,u,magic)
   if(classic&&magic&&u.gear?.resist)amount*=1-u.gear.resist/100
   if(!(amount>0))return
+  if(magic&&u.items?.includes('spsh')&&!(u.block30>s.time)&&!(u.magicUntil>s.time||u.immuneUntil>s.time)){
+    u.block30=s.time+20
+    emit(s,'skill',u,'Chặn phép',u,{itemId:'spsh',element:'holy'})
+    return
+  }
   amount=incoming(s,from,u,amount,magic)
   if(!(amount>0&&Number.isFinite(amount)))return
   if (u.portalAt) {
@@ -464,7 +497,7 @@ function applyLoss(s,from,u,dmg,magic){
 function face(u,target) {
   if (u.x !== target.x || u.y !== target.y) u.facing = Math.atan2(target.y - u.y,target.x - u.x)
 }
-function hidden(s,u){return s.rules==='classic' && u.cloakUntil>s.time}
+function hidden(s,u){return u.cloakUntil>s.time}
 function cast(s,h,a) {
   const i = a.index
   if (!Number.isInteger(i) || i < 0 || i > 3) return 'Kỹ năng không hợp lệ'
@@ -610,6 +643,7 @@ function acquire(s,u) {
   return focus
 }
 function attackRoll(s,u,v) {
+  if(u.hide30>s.time&&u.cloakUntil===u.hide30)delete u.cloakUntil
   u.swings=(u.swings||0)+1
   return u.kind==='hero'?rollDamage(s,u,heroes.get(u.code)):u.dice?rollDamage(s,u,u):u.damage
 }
@@ -623,13 +657,14 @@ function attack(s,u,v,dt) {
   face(u,v)
   if (u.attackAt > s.time || u.castAt > s.time) return
   const amount=attackRoll(s,u,v)
-  u.attackAt=s.time+delay
+  u.attackAt=s.time+delay/(1+(u.fx25?.rate||0))
   u.anim='attack'
   u.animUntil=s.time+0.41
   if (u.range>300) emit(s,'shot',v,'',u,{team:u.team,source:u.id,target:v.id})
   impact(s,u,v,amount)
 }
 function impact(s,u,v,amount) {
+  if(s.rules!=='classic'&&u.fx25?.power)amount*=1+u.fx25.power
   if(s.rules==='classic'){
     if(v.hp<=0||v.invulnerable||v.immuneUntil>s.time||v.liftUntil>s.time||v.spawnUntil>s.time)return
     if(u.hazeUntil>s.time&&proc(s,u,u.missChance??32))return
@@ -674,7 +709,20 @@ function act(s,u,dt,units) {
     if(u.mode==='move'&&walk(s,u,u.goal,dt))resetAim(u)
     return
   }
-  if (u.worker && s.rules==='classic')return workerTurn(s,u,dt,units,walk)
+  if (u.worker)return workerTurn(s,u,dt,units,walk)
+  if (u.scout30)return push(s,u,dt)
+  if (u.sapper30){
+    const victims=s.units.filter(v=>v.team!==u.team&&v.hp>0&&!v.invulnerable&&!v.flying&&dist2(u,v)<=240**2)
+    if(victims.some(v=>dist2(u,v)<=(structure(v)?190:90)**2)){
+      emit(s,'skill',u,'Phát nổ',u,{element:'fire',radius:240})
+      for(const v of victims)hurt(s,u,v,structure(v)?750:250,true)
+      u.hp=0
+      u.removeAt=s.time+.3
+      u.anim='death'
+      return
+    }
+    return push(s,u,dt)
+  }
   if (u.mode==='move') {
     if (walk(s,u,u.goal,dt)) resetAim(u)
     return
@@ -713,9 +761,13 @@ function cool(u,key,dt) {
 function restore(s,h) {
   if(s.rules==='training'){practiceReset(s,h);return}
   if(h.rebirthHere)delete h.rebirthHere
-  else Object.assign(h,home(h))
-  h.hp=h.maxHp
-  h.mp=h.maxMp
+  else {
+    const index=s.units.filter(u=>u.kind==='hero' && u.team===h.team).indexOf(h)
+    Object.assign(h,heroSpawn(s,h.team,index))
+  }
+  h.hp=h.ankh30?Math.min(h.maxHp,3000):h.maxHp
+  h.mp=h.ankh30?Math.min(h.maxMp,1500):h.maxMp
+  delete h.ankh30
   h.anim='stand'
   h.thinkAt=s.time
   h.spawnUntil=s.time+1.5
@@ -739,9 +791,10 @@ function updateHero(s,h,dt,income) {
   gearTick(s,h,dt,apiFor(s))
   if (h.shieldUntil<=s.time) h.shield=0
   if (income) {
-    const atBase=dist2(h,base[h.team])<=735**2
-    h.hp=Math.min(h.maxHp,round(h.hp+(atBase?Math.ceil(h.maxHp*0.16):h.hpRegen)))
-    h.mp=Math.min(h.maxMp,round(h.mp+(atBase?Math.ceil(h.maxMp*0.2):h.mpRegen)))
+    if(!recoverAtFountain(s,h)){
+      h.hp=Math.min(h.maxHp,round(h.hp+h.hpRegen))
+      h.mp=Math.min(h.maxMp,round(h.mp+h.mpRegen))
+    }
     if(s.rules!=='classic')reward(s,h,s.rules==='fast'?7:3)
   }
   if(h.portalAt){
@@ -769,8 +822,11 @@ function tick(s,dt) {
     const u=s.units[first && i<countAtStart ? countAtStart-i-1 : i]
     units.set(u.id,u)
     const controlled=!!u.control25
-    if(s.rules==='classic')tick25(s,u)
+    if(s.rules==='classic'||u.mod25)tick25(s,u)
+    if(income&&u.hp>0&&(u.kind==='hero'||u.healingWard30))pulse30(s,u,apiFor(s))
+    if(income&&s.rules!=='classic'&&u.hp>0&&u.fx25?.unholy)u.hp=Math.min(u.maxHp,u.hp+u.fx25.unholy)
     if (u.kind==='hero') updateHero(s,u,dt,income)
+    else if(income && u.kind==='creep')recoverAtFountain(s,u)
     if (!structure(u)||s.rules==='classic') {
       cool(u,'root',dt)
       if(!controlled&&!u.control25){cool(u,'stun',dt);cool(u,'slow',dt)}

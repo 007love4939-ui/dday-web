@@ -1,3 +1,4 @@
+import {initPick29} from './pick29.js'
 import {careerName,openCareer,recordResult} from './career24.js'
 import {recorder,readReplay,hasReplay,archive,library,replayBar} from './replay24.js'
 let recording=null,replay=null,updateReplay=null,openingReplay=false
@@ -36,6 +37,7 @@ function seekReplay(tick){
 }
 import {watchTransport,retryDelay} from './transport23.js'
 let retries=0
+import {markFountains} from './fountainUI28.js'
 import {teamView,drawFog} from './vision22.js'
 import { classicSkill } from './classicSkill19.js'
 import { initSkillHud, upgradeButton } from './skillHud.js'
@@ -47,7 +49,8 @@ import { initNetwork } from './net19.js'
 import { lanBrowser } from './lan19.js'
 import { lobby19,initChat,receiveLobby } from './lobby19.js'
 import { openStore,updateStore } from './store19.js'
-import { ruleItem } from './equipment.js'
+import { openMarket30, refreshMarket30 } from './market30.js'
+import { ruleItem, inventoryItem30 as item } from './equipment.js'
 import { openPicker,openResults,disposeShowcase } from './showcase.js'
 import { initMobile } from './mobile19.js'
 import { updatePlayerEffects } from './playerHud.js'
@@ -62,7 +65,6 @@ import { $,esc,role,levels,teams,clock,keys,icon,pic,iconBtn,choices,options,cos
 
 const lookup=(list,id)=>list.find(d=>d.id===id)
 const hero=id=>lookup(HEROES,id)
-const item=id=>lookup(ITEMS,id)
 const pool=t=>HEROES.filter(d=>d.team===t)
 const random=a=>a[Math.floor(Math.random()*a.length)]
 const saved=(key,fallback=null)=>{try{return JSON.parse(localStorage.getItem('dday24:'+key))??fallback}catch{return fallback}}
@@ -149,6 +151,7 @@ function close(){
  $('modal').replaceChildren()
 }
 function roster(){
+ if(room)return
  const team=mySlot()?.team??opts.team
  const pick=mySlot()?.hero??chosen(team).id
  const taken=new Set(room?.slots.filter(s=>s.id!==slot).map(s=>s.hero))
@@ -165,7 +168,7 @@ function chooseHero(id){
  else home()
 }
 function home(){
- if(state)return
+ if(state||selection)return
  if(mode!=='solo'&&['training','survival'].includes(opts.rules))setting('rules','classic')
  if(opts.rules==='survival'&&opts.team!==0)setting('team',0)
  $('utility').innerHTML=toolbar(opts.muted)
@@ -182,6 +185,28 @@ function list(){
  $('address').textContent=mode==='lan'&&connected?addresses.join(' · '):''
  if(mode==='lan')return lanMenu.render({connected,connecting,addresses,endpoint})
  network.renderOnline(connected)
+}
+let selection=null,prepared=false
+function finishSelection(){
+ if(!selection)return
+ selection.dispose()
+ selection=null
+ if(state){
+   $('hud').inert=false
+   sound('start')
+   if(prepared){
+     last=performance.now()
+     frame=requestAnimationFrame(run)
+   }
+ }
+}
+function showSelection(){
+ if(selection)return selection.update(room)
+ close()
+ visible('home',false)
+ $('utility').replaceChildren()
+ $('panel').replaceChildren()
+ selection=initPick29({room,slot,send,toast,onExit:()=>exit()})
 }
 function lobby(){
  lobby19({room,slot,send,addresses,toast,modal,close,leave:exit,roster,endpoint})
@@ -238,13 +263,22 @@ function connect(request=listRequest()){
     if(mode==='lan')lanMenu.receive(m,endpoint)
     network.receive(m);list();break
    case 'net19':network.receive(m);break
-   case 'chat':case 'pingMap':case 'pong':if(chat)chat.receive(m);else receiveLobby(m);break
+   case 'chat':case 'pingMap':case 'pong':if(selection)selection.receive(m);else if(chat)chat.receive(m);else receiveLobby(m);break
    case 'session':slot=m.slot;session={mode,token:m.token,endpoint,code:m.code||room?.code||code,graceMs:m.graceMs};save('session',session);break
    case 'room':
     resuming=false;retries=0;room=m.room;slot=m.slot??slot
     if(session){session.code=room.code;save('session',session)}
-    if(!state){if(dialog==='picker')close();home()}break
+    if(['ban','pick','reveal','loading','countdown'].includes(room.phase))showSelection()
+    else if(room.phase==='playing')finishSelection()
+    else if(!state){if(dialog==='picker')close();home()}
+    break
+   case 'prepare':
+    // The server simulates no ticks until clients finish preparing or time out.
+    if(!state)begin(m.state,true)
+    else if(prepared&&selection&&room.phase==='loading')send({type:'loaded'})
+    break
    case 'state':
+    finishSelection()
     if(!state)begin(m.state,true)
     else {previousState=state;receivedAt=performance.now();state=m.state}
     break
@@ -258,6 +292,7 @@ function connect(request=listRequest()){
  ws.onclose=e=>{
   clearTimeout(timeout)
   if(ws!==socket)return
+  selection?.offline()
   socket=null;connected=connecting=false;rooms=[];addresses=[]
   lanMenu.reset(code)
   network.receive({type:'offline'});list()
@@ -280,7 +315,7 @@ function join(create,password=pass){
  if(!create&&!code.trim())return toast('Điền mã hoặc chọn phòng.')
  if(!opts.name.trim())return toast('Nhập tên người chơi.')
  const {name,size,rules,team,autoFill,level}=opts
- const user={name:name.trim(),team,hero:chosen().id,password}
+ const user={name:name.trim(),team,password}
  if(!create&&mode==='lan'){
    // Omit the side so the server can balance teams and select the last free seat.
    return connect({type:'join',mode,name:user.name,password,code:code.trim().toUpperCase()})
@@ -338,6 +373,8 @@ let elapsed=0,tickClock=0,frame=0,last=0,ended=false,inventory='',directions=new
 const mini=new Image()
 mini.src='assets/minimap.jpg'
 function begin(s,net,journal){
+ prepared=false
+ $('hud').inert=!!selection
  recording=!net&&!replay&&!['training','botbattle'].includes(s.rules)?recorder(s,slot,journal):null
  visible('loading',true)
  visible('home',false)
@@ -381,7 +418,7 @@ function begin(s,net,journal){
   setupMap()
   if(!spectator()){
    const access={getState:visibleState,getHero:myHero,issue,toast}
-   const blocked=()=>!!dialog||ended||!state||state.winner!=null
+   const blocked=()=>!!selection||!!dialog||ended||!state||state.winner!=null
    skillHud=initSkillHud({...access,hero:d,blocked,cancelCast:()=>{mobile?.cancelCast();aim(null)}})
    mobile=initMobile({...access,view,skill,aim,modal,close,paused:blocked})
   }
@@ -393,11 +430,16 @@ function begin(s,net,journal){
   updateHud()
   elapsed=0;tickClock=0;last=performance.now()
 
-  sound('start')
+  if(!selection)sound('start')
   const initialView=view
   view.render(visibleState(),displaySlot(),.016)
   view.ready().then(()=>{
     if(view!==initialView||!state)return
+    prepared=true
+    if(selection){
+      if(connected&&room?.phase==='loading')send({type:'loaded'})
+      return
+    }
     last=performance.now()
     frame=requestAnimationFrame(run)
   })
@@ -448,6 +490,10 @@ function run(t){
  frame=requestAnimationFrame(run)
 }
 function exit(notify=true){
+ selection?.dispose()
+ selection=null
+ prepared=false
+ $('hud').inert=false
  music.update(null)
  if(online||room||session){save('session',null);if(notify&&connected)send({type:'leave'})}
  if(notify)disconnect()
@@ -520,6 +566,7 @@ function updateHud(){
   xp.setAttribute('aria-valuetext',progress)
   $('portrait').title=stats+' · '+progress
  updateStore(h)
+ if(dialog==='market30')refreshMarket30()
  mobile?.update()
  chat?.update()
  if(dialog==='board')$('board').innerHTML=scoreboard()
@@ -552,6 +599,7 @@ function drawMap(){
  const team=myHero()?.team
  const snap=visibleState()
  drawFog(ctx,snap,(a,b)=>({x:x(a),y:y(b)}),c.width,c.height,sx,true)
+ markFountains(ctx,snap,x,y)
  const units=snap.units.filter(u=>u.hp>0&&
   (state.rules!=='classic'||u.team===team||!(u.cloakUntil>state.time)))
  for(const u of units.sort((a,b)=>(a.kind==='hero')-(b.kind==='hero'))){
@@ -580,11 +628,11 @@ function setupMap(){
  m.onpointermove=e=>{if(m.hasPointerCapture(e.pointerId))focus(e)}
 }
 function issue(action){
- if(!state||ended||spectator())return
+ if(selection||!state||ended||spectator())return
  const err=online?send({type:'action',action}):command(state,slot,action)
  if(err)return toast(err)
  recording?.accepted(action)
- const cue={classicShop:'buy',buy:'buy',sell:'buy',upgrade:'upgrade',order:'order',auto:'order'}[action.type]
+ const cue={market30:'buy',classicShop:'buy',buy:'buy',sell:'buy',upgrade:'upgrade',order:'order',auto:'order'}[action.type]
  if(cue)sound(cue)
  if(action.type==='attack'||action.type==='move')voiceLine(myHero()?.code,action.type)
  if(!online){vision=null;updateHud()}
@@ -599,9 +647,13 @@ function aim(i){
   $('aim').textContent=`${s.name} · ${castCost(h,s)} MP · ${hint}   ×`
  }
 }
-function pick({x,y,target}){
+function pick({x,y,target,site}){
  if(!state||dialog||spectator())return
  if(pending!=null){issue({type:'cast',index:pending,x,y,target});aim(null);return}
+ if(site!=null){
+   if(!ended&&!selection)openMarket30({site,getState:()=>state,getHero:myHero,modal,issue,close,displayStore,toast})
+   return
+ }
  const u=state.units.find(e=>e.id===target)
  mobile?.clearLock()
  issue(u&&u.team!==myHero().team?{type:'attack',target}:{type:'move',x,y})
@@ -730,7 +782,7 @@ document.addEventListener('click',e=>{
  }
  if(d.team!=null){
   const team=+d.team
-  if(room){if(team!==mySlot()?.team)send({type:'change',team,hero:chosen(team).id,ready:false})}
+  if(room){if(team!==mySlot()?.team)send({type:'change',team,ready:false})}
   else {setting('team',team);home()}
   return
  }
@@ -836,10 +888,11 @@ document.addEventListener('input',e=>{
  if(id==='code')code=value
 })
 document.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey)return
+ if(selection||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.code==='Escape'){e.preventDefault();if(!e.repeat)dismiss();return}
  if(e.target.matches('input,select,textarea')||!state||ended)return
  if(e.code==='Tab'){e.preventDefault();if(!e.repeat&&!dialog)scores();return}
+ if(e.code==='KeyB'&&dialog==='market30'){if(!e.repeat)displayStore();return}
  if(e.code==='KeyB'&&dialog==='store'){close();return}
  if(dialog)return
  if(e.code.startsWith('Arrow')){e.preventDefault();directions.add(e.code);return}

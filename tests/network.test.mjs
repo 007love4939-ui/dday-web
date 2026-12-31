@@ -6,7 +6,7 @@ import { createServer } from '../server.mjs'
 import { HEROES, ITEMS } from '../public/data.js'
 
 async function server(t, options = {}) {
-  const app = createServer({port:0,host:'127.0.0.1',...options})
+  const app = createServer({port:0,host:'127.0.0.1',countdownMs:30,...options})
   const {port} = await app.listen()
   const url = 'http://127.0.0.1:' + port
   t.after(() => app.close())
@@ -37,6 +37,7 @@ test('serves public files only, HTTP caching and health check',async t => {
   const health = await (await fetch(url + '/health')).json()
   assert.equal(health.ok,true)
   assert.equal(health.game,'Judgement')
+  assert.equal(health.version,'0.30.0')
   const js = await fetch(url + '/sim.js')
   assert.equal(js.status,200)
   assert.match(js.headers.get('content-type'),/javascript/)
@@ -84,7 +85,7 @@ test('LAN password, seats, team change, rejoin, host transfer, bot controls, pri
   a.send('change',{team:1})
   assert.equal((await a.wait('session')).slot,6)
   const swapped = await b.wait('room',m => m.room.host === 6)
-  assert.ok(swapped.room.slots.every(s => s.team===1 && HEROES.some(h=>h.id===s.hero && h.team===1)))
+  assert.ok(swapped.room.slots.every(s => s.team===1 && s.hero===null && !s.locked))
   b.send('change',{team:0,ready:true})
   assert.equal((await b.wait('session')).slot,0)
   await a.wait('room',m => m.room.slots.some(s=>s.id===0 && s.ready))
@@ -122,6 +123,12 @@ test('authoritative 3v3 Online, fixed ticks, Bot takeover and session handback',
   b.send('change',{ready:true})
   await a.wait('room',m=>m.room.slots.some(s=>s.name==='Guest' && s.ready))
   a.send('start')
+  await Promise.all([a,b].map(async (player,i)=>{
+    await player.wait('room',m=>m.room.phase==='pick')
+    player.send('pick',{hero:HEROES.find(h=>h.team===1-i).id,lock:true})
+    await player.wait('prepare')
+    player.send('loaded')
+  }))
   const first = await a.wait('state')
   const hero = (m,id) => m.state.units.find(u=>u.kind==='hero' && u.slot===id)
   assert.deepEqual(first,await b.wait('state'))
@@ -171,6 +178,10 @@ test('one human vs bot, one socket cannot claim two seats, disconnect expiry',as
   a.send('create',{size:2})
   await a.wait('error')
   a.send('start')
+  await a.wait('room',m=>m.room.phase==='pick')
+  a.send('pick',{hero:'Uear',lock:true})
+  await a.wait('prepare')
+  a.send('loaded')
   const {state} = await a.wait('state')
   const h = state.units.filter(u=>u.kind==='hero')
   assert.equal(h.length,2)

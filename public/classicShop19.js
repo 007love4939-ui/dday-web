@@ -2,6 +2,7 @@
 // Unchanged item fields and AIxm, AInm, AIgm, AItm, AIe2, AImh use TFT Custom_V1.
 import { HEROES } from './data.js'
 import { hireWorker } from './classicRepair19.js'
+import { inHeroHome } from './heroSpawn27.js'
 import { BASES, LANES } from './world.js'
 import { MAX_HERO_LEVEL, levelStats } from './heroStats19.js'
 import { applyClassicUnit, applyClassicHandicap } from './events19.js'
@@ -62,7 +63,7 @@ export const classicAvailable=(s,h,d)=>(d.team==null||h.team===d.team)&&
   (d.late==null||d.late===(s.time>=dragonTime))
 export function classicAtShop(h) {
   const [x,y]=BASES[h.team]
-  return h.hp<=0||(h.x-x)**2+(h.y-y)**2<=1250**2
+  return h.hp<=0||(h.x-x)**2+(h.y-y)**2<=1250**2||inHeroHome(h)
 }
 
 export const classicFlagCount=(s,team)=>(s.flagCount?.[team]||0)+(s.tithe?1:0)
@@ -71,7 +72,7 @@ export const deadHeroes=s=>s.units.filter(u=>u.kind==='hero'&&u.hp<=0&&u.respawn
 // A single queue for each side and rawcode. Reading a preview never changes the state.
 export function classicStock(s,team,d) {
   if(s.time<d.start)return {count:0,wait:Math.ceil(d.start-s.time)}
-  const rec=s.classicStock?.[team]?.[d.id]
+  const rec=s.classicStock?.[team]?.[d.stockKey||d.id]
   if(!rec)return {count:d.stock,wait:0}
   const refilled=Math.floor((s.time-rec.since)/d.regen)
   const count=Math.min(d.stock,rec.left+refilled)
@@ -79,10 +80,19 @@ export function classicStock(s,team,d) {
   return {count,since,wait:count===d.stock?0:Math.ceil(since+d.regen-s.time)}
 }
 
-export function classicBuyError(s,h,d) {
-  if(s.rules!=='classic'||!d||!classicAvailable(s,h,d))return 'Mặt hàng đã thay đổi'
+export function takeStock30(s,team,d){
+  const {count,since=s.time}=classicStock(s,team,d)
+  s.classicStock??=[{},{}]
+  s.classicStock[team][d.stockKey||d.id]={left:count-1,since}
+}
+
+// atCounter is only passed by the trusted market dispatcher after the
+// owning side, distance and the active building's inventory were checked.
+export function classicBuyError(s,h,d,atCounter=false) {
+  if(!d||(!atCounter&&(s.rules!=='classic'||!classicAvailable(s,h,d)))||
+      (d.team!=null&&d.team!==h.team))return 'Mặt hàng đã thay đổi'
   if(d.worker && s.noRepair)return 'Trận này cấm sửa nhà'
-  if(!classicAtShop(h))return 'Về gần nhà chính để mua'
+  if(!atCounter&&!classicAtShop(h))return 'Về gần nhà chính để mua'
   if(d.stats&&h.hp<=0)return 'Hồi sinh để đọc sách'
   if(d.id==='tgxp'&&h.level>=MAX_HERO_LEVEL)return 'Đã đạt cấp tối đa'
   if(d.flag&&classicFlagCount(s,h.team)>=5)return 'Đã đủ cờ'
@@ -115,7 +125,7 @@ function deploy(s,h,d,api) {
     else u.owner=h.id
     Object.assign(u,{mode:'lane',formation,waypoint:d.neutral?5:1,hired:true})
     if(d.cannon)u.siege=true
-    applyClassicUnit(s,u,d.unit)
+    applyClassicUnit(s.rules==='classic'?s:{rules:'classic',time:s.time},u,d.unit)
   }
 }
 
@@ -157,12 +167,13 @@ export function classicShop(s,h,a,api) {
     h.pauseRepairs=!h.pauseRepairs
     return
   }
-  const d=catalog.get(a.item)
-  const error=classicBuyError(s,h,d)
+  return buyClassicArticle(s,h,catalog.get(a.item),api)
+}
+
+export function buyClassicArticle(s,h,d,api,atCounter=false){
+  const error=classicBuyError(s,h,d,atCounter)
   if(error)return error
-  const {count,since=s.time}=classicStock(s,h.team,d)
-  s.classicStock??=[{},{}]
-  s.classicStock[h.team][d.id]={left:count-1,since}
+  takeStock30(s,h.team,d)
   h.gold-=d.gold
   h.wood-=d.wood
   if(d.worker)hireWorker(s,h,d,api)

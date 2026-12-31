@@ -22,7 +22,7 @@ export function lanRows(packet,allowPeers=false,invite=''){
     const observer=r.rules==='botbattle'
     const capacity=r.capacity??(observer?16:r.size*2)
     const full=r.players>=capacity
-    const playing=r.playing&&!observer
+    const playing=!observer&&(!!r.playing||!!r.phase&&r.phase!=='lobby')
     const invited=!!invite&&!r.endpoint&&r.code===invite
     return {...r,capacity,observer,invited,disabled:full||playing,
       action:playing?'Đang đấu':full?'Đã đầy':'Tham gia'}
@@ -64,7 +64,7 @@ export function lanBrowser({modal,close,enter,toast}){
     let hint=''
     if(!endpoint)hint='Quét mã QR của chủ phòng bằng camera hoặc nhập máy chủ trong Kết nối nâng cao.'
     else if(!connected)hint=connecting?'Đang tìm phòng…':'Chưa kết nối được. Bấm Làm mới hoặc quét lại mã QR của chủ phòng.'
-    else if(isolated)hint='Để chơi cùng máy khác, mở CHOI_LAN_V25.cmd trên PC đã kết nối Wi-Fi.'
+    else if(isolated)hint='Để chơi cùng máy khác, mở CHOI_LAN_V30.cmd trên PC đã kết nối Wi-Fi.'
     else if(!rows.length)hint=loaded?'Chưa có phòng. Bạn có thể tạo phòng hoặc quét mã QR của chủ phòng.':'Đang tìm phòng…'
     const expired=connected&&loaded&&invite&&!rows.some(r=>r.invited)
     const html=(expired?'<p class="lanNotice">Phòng được mời đã đóng hoặc không còn chờ người chơi.</p>':'')+

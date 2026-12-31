@@ -1,3 +1,4 @@
+import {inventoryItem30} from './equipment.js'
 import { ITEMS } from './data.js'
 import { recommended, missingParts, ruleItem, counterGear, purchasePlan, sellPrice } from './equipment.js'
 import { classicConflict, gearFamily } from './classicGear21.js'
@@ -80,7 +81,7 @@ export function updateStore(hero){
 
 export function openStore({h,modal,issue,getState=()=>({}),toast}){
   const classic=getState?.()?.rules==='classic'
-  const article=id=>ruleItem(classic?'classic':null,item.get(id))
+  const article=id=>ruleItem(classic?'classic':null,item.get(id)||inventoryItem30(id))
   const goods=ITEMS.map(d=>article(d.id)).sort(byPrice)
   const words=new Map(goods.map(d=>[d.id,normalize([d.name,d.desc,d.active?.desc,d.id,d.recipe?.token].join(' '))]))
   const host=document.getElementById('shop')

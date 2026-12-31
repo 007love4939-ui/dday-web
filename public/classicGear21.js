@@ -68,9 +68,9 @@ Object.assign(fixed,revised)
 export const revisedGear25=id=>Object.hasOwn(revised,id)
 export function classicArticle(d,labels){
   const {id,source}=d
-  // sror only overrides stock, not price. Retain the accelerated fallback
-  // for that one article until its inherited item row has been verified.
   const row={...d,gold:source.gold??d.gold,wood:source.wood??0}
+  if(id==='sror')row.gold=400 // Inherited Custom_V1 price from ItemData.
+  if(id==='shas')row.active={...row.active,desc:'Giải làm chậm và tăng 90 tốc chạy trong 15 giây.'}
   if(fixed[id]){
     for(const key in labels)delete row[key]
     Object.assign(row,{hp:0,mp:0,speed:0,armor:0,damage:0},fixed[id])

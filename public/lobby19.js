@@ -1,9 +1,9 @@
 import {HEROES} from './data.js'
 import {BOUNDS} from './world.js'
-import {$,esc,teams,pic,icon,iconBtn,options,teamTabs} from './ui.js'
+import {$,esc,pic,icon,iconBtn,options,teamTabs} from './ui.js'
 export {lobby19,initChat,receiveLobby}
 const labels={classic:'Cổ điển',fast:'Đấu nhanh',random:'Ngẫu nhiên',mid:'Một đường',custom:'Tùy chỉnh',botbattle:'Bot đấu Bot'}
-const pickNames={free:'Chọn tự do',random:'Bốc thăm khi bắt đầu',draft:'Cấm chọn'}
+const pickNames={free:'Chọn tự do · 60 giây',random:'Bốc thăm tướng',draft:'Cấm 20 giây · Chọn 60 giây'}
 const ranks=['Dễ','Thường','Khó','Chuyên gia','Huyền thoại']
 const heroes=new Map(HEROES.map(h=>[h.id,h]))
 const bubble=`<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M3 4H21V17H11L6 21V17H3Z"/><path d="M7 9H17M7 12H14"/></svg>`
@@ -75,7 +75,6 @@ function lobby19({room:r,slot,send,modal,close}){
  const typed=same?oldMessage.value:'', channel=same?$('channel19')?.value:null
  const focus=same&&document.activeElement===oldMessage
  if(!same){code=r.code;log=[];latency=null}
- const draft=r.pickMode==='draft',roll=r.pickMode==='random'
  const count=t=>r.size-r.lockedSeats.filter(n=>Math.floor(n/5)===t).length
  const balanced=count(0)===count(1)&&[1,2,3,5].includes(count(0))
  const missing=r.slots.filter(p=>!p.bot&&p.id!==r.host&&!p.ready)
@@ -85,46 +84,47 @@ function lobby19({room:r,slot,send,modal,close}){
   const lock=host&&!p?`<button class="square" data-lock19="${id}" title="${locked?'Mở ô':'Khóa ô'}" aria-label="${locked?'Mở':'Khóa'} ô ${id+1}">${locked?icon('plus'):icon('lock')}</button>`:''
   const sit=!p&&!locked&&!observer?`<button data-move19="${id}">Vào ô</button>`:''
   const swap=p&&p.id!==slot&&p.connected&&!observer&&(!p.bot||host)&&!r.swap?`<button class="swap19" data-swap19="${id}" title="Đổi chỗ với ${esc(p.name)}" aria-label="Đổi chỗ với ${esc(p.name)}">⇄</button>`:''
-  const d=heroes.get(p?.hero)
-  const portrait=roll?`<i class="dice19">${icon('dice')}</i>`:pic(d)
-  const chooseBot=p?.bot&&host&&!roll
-  const info=p?`<b>${esc(p.name)}${id===slot?' · Bạn':''}</b><small title="${esc(d?.name)}">${roll?'Bốc thăm':esc(d?.name)}</small>`:''
+  const d=observer?heroes.get(p?.hero):null
+  const portrait=observer?pic(d):'<i class="waiting29" aria-hidden="true">?</i>'
+  const chooseBot=observer&&p?.bot&&host
+  const detail=observer?d?.name:p?.bot?(host?'Tự chọn tướng':ranks[p.level]):!p?.connected?'Mất kết nối':id===r.host?'Chủ phòng':p.ready?'Sẵn sàng':'Chưa sẵn sàng'
+  const info=p?`<b title="${esc(p.name)}">${esc(p.name)}${id===slot?' · Bạn':''}</b><small class="${!observer&&!p.bot&&p.connected?(p.id===r.host?'owner29':p.ready?'ready29':''):''}">${esc(detail)}</small>`:''
   const title=chooseBot?`<button class="pick19" data-bot19="${id}" title="Chọn tướng cho ${esc(p.name)}">${portrait}<span>${info}</span></button>`:
    p?`${portrait}<span>${info}</span>`:`<span class="open19">${locked?icon('lock')+' Đã khóa':'Trống'}</span>`
-  const state=!p?'':p.bot?(host?'':`<small>${ranks[p.level]}</small>`):!p.connected?'…':p.id===r.host?icon('medal'):p.ready?icon('check'):'○'
+  const state=!p?'':p.bot?(observer&&!host?`<small>${ranks[p.level]}</small>`:''):!p.connected?'…':p.id===r.host?icon('medal'):p.ready?icon('check'):'○'
   return `<div class="seat ${id===slot?'mine':''} ${locked?'locked19':''}"><small class="num19">${id%5+1}</small>${title}${state}${swap}${sit}${lvl}${lock}</div>`
- }
- const ban=t=>{
-  const d=heroes.get(r.bans.find(h=>heroes.get(h)?.team===t))
-  return d?`<span class="barred19">${pic(d)} Đã cấm ${esc(d.name)}</span>`:`<button data-ban19="${t}" ${r.captains[1-t]===slot?'':'disabled'}>${r.captains[1-t]===slot?'Cấm tướng':'Đợi đối thủ cấm'}</button>`
  }
  const from=r.slots.find(p=>p.id===r.swap?.from)
  const swap=r.swap?.to===slot?`<span class="trade19">${esc(from?.name)} muốn đổi chỗ <button data-accept19="1">Đồng ý</button><button data-accept19="0">Từ chối</button></span>`:r.swap?.from===slot?`<button data-accept19="0">Hủy đề nghị đổi chỗ</button>`:''
- const hint=!balanced?'Hai bên cần mở cùng số ô (1, 2, 3 hoặc 5).':draft&&r.bans.length!==2?'Đội trưởng mỗi phe cấm một tướng đối thủ.':observer?`${r.observers.length}/16 khán giả · Bot tự chiến đấu`:host&&missing.length?`Chờ ${missing.length} người sẵn sàng`:r.autoFill?'Bot tự điền vào ô còn trống.':'Hãy điền đủ hai đội.'
- const action=host?`<button class="cta" id="start" ${!balanced||draft&&r.bans.length<2?'disabled':''}>${icon('play')} Bắt đầu</button>`:observer?'<span class="spectator19">Đang chờ chủ phòng</span>':`<button class="cta" id="ready">${icon('check')}${me?.ready?'Hủy sẵn sàng':'Sẵn sàng'}</button>`
+ const vacant=count(0)+count(1)-r.slots.length
+ const hint=!balanced?'Hai bên cần mở cùng số ô (1, 2, 3 hoặc 5).':observer?`${r.observers.length}/16 khán giả · Bot tự chiến đấu`:host&&missing.length?`Chờ ${missing.length} người sẵn sàng`:!host&&!me?.ready?'Chọn phe và bấm Sẵn sàng.':vacant>0?(r.autoFill?`Tự thêm ${vacant} Bot khi bắt đầu.`:`Còn ${vacant} ô trống. Hãy điền đủ hai đội.`):host?'Hai đội đã sẵn sàng.':'Đang chờ chủ phòng bắt đầu.'
+ const action=host?`<button class="cta" id="start" ${!balanced?'disabled':''}>${icon('play')} Bắt đầu</button>`:observer?'<span class="spectator19">Đang chờ chủ phòng</span>':`<button class="cta" id="ready">${icon('check')}${me?.ready?'Hủy sẵn sàng':'Sẵn sàng'}</button>`
  const custom=r.settings||{}
  panel.innerHTML=`<div class="room19">
   <div class="modalHead">${iconBtn('leave','back','Rời phòng')}
   <h2>${r.mode==='lan'?'LAN':'Online'} · ${esc(r.code)} ${r.locked?icon('lock'):''}</h2>
   <span id="latency19">${status()}</span>
   <button id="network19">Bạn bè</button><button id="invite19">Mời · QR</button></div>
-  <div class="match19"><b>${count(0)}v${count(1)}</b> ${labels[r.rules]} ${r.fog&&r.rules!=='botbattle'?' · Sương mù':''} <span>·</span> ${pickNames[r.pickMode]} ${r.rules==='custom'?`<small>${custom.gold} vàng · Cấp ${custom.level} · Hồi chiêu ×${custom.cooldown} · ${custom.waveInterval}s/đợt · Tốc độ ×${custom.speed}</small>`:''}</div>
+  <div class="match19"><b>${count(0)}v${count(1)}</b> ${labels[r.rules]} ${r.fog&&!observer?' · Sương mù':''}
+   ${observer?'':`<span class="after29">Sau khi bắt đầu ${icon('next')} ${pickNames[r.pickMode]}</span>`}
+   ${r.rules==='custom'?`<small>${custom.gold} vàng · Cấp ${custom.level} · Hồi chiêu ×${custom.cooldown} · ${custom.waveInterval}s/đợt · Tốc độ ×${custom.speed}</small>`:''}</div>
   <div class="line19">
    <div class="roster19">${observer?`<div class="pair observer19"><b>${icon('sun')} Ánh Sáng</b><b>${icon('moon')} Bóng Tối</b></div>`:teamTabs(me?.team)}
-    <div class="pair seats">${[0,1].map(t=>`<section>${Array.from({length:r.size},(_,i)=>row(t*5+i)).join('')}${draft?ban(t):''}</section>`).join('')}</div>
+    <div class="pair seats">${[0,1].map(t=>`<section>${Array.from({length:r.size},(_,i)=>row(t*5+i)).join('')}</section>`).join('')}</div>
     ${observer?`<div class="watchers19">${esc(r.observers.map(x=>x.name).join(' · '))}</div>`:''}
    </div>
    <div class="chat19">${chatWidget(observer)}</div>
   </div>
   <div class="foot19"><div>${swap||`<span class="${balanced?'':'faction1'}">${hint}</span>`}
    ${r.mode==='lan'&&host?'<small>Chọn Mời · QR để bạn bè quét mã vào phòng.</small>':''}</div>
-   ${!observer&&!roll?`<button id="roster">${icon('roster')}Đổi tướng</button>`:''}${action}</div>
+   ${action}</div>
  </div>`
- const picker=(t,id)=>{
+ const picker=id=>{
   const bot=r.slots.find(x=>x.id===id)
-  const disabled=h=>r.bans.includes(h.id)||bot&&r.slots.some(p=>p.hero===h.id&&p.id!==id)
-  const pool=HEROES.filter(h=>h.team===t)
-  modal('select19',bot?`Chọn tướng cho ${esc(bot.name)}`:`Cấm tướng phe ${teams[t]}`,`<input type="search" id="find19" placeholder="Tìm tên tướng…" aria-label="Tìm tên tướng">
+  if(!observer||!host||!bot?.bot)return
+  const disabled=h=>r.slots.some(p=>p.hero===h.id&&p.id!==id)
+  const pool=HEROES.filter(h=>h.team===Math.floor(id/5))
+  modal('select19',`Chọn tướng cho ${esc(bot.name)}`,`<input type="search" id="find19" placeholder="Tìm tên tướng…" aria-label="Tìm tên tướng">
    <div id="pickList19">${pool.map(h=>`<button class="${bot?.hero===h.id?'on':''}" data-select19="${esc(h.id)}" ${disabled(h)?'disabled':''}>${pic(h)}<small>${esc(h.name)}</small></button>`).join('')}</div>`)
   const normalize=a=>a.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('đ','d')
   $('find19').oninput=()=>{
@@ -134,7 +134,7 @@ function lobby19({room:r,slot,send,modal,close}){
   $('pickList19').onclick=e=>{
    const hero=e.target.closest('button')?.dataset.select19
    if(!hero)return
-   send(bot?{type:'bot',slot:id,level:bot.level,hero}:{type:'ban',hero})
+   send({type:'bot',slot:id,level:bot.level,hero})
    close()
   }
  }
@@ -145,8 +145,7 @@ function lobby19({room:r,slot,send,modal,close}){
   if('lock19' in d)send({type:'lock',slot:+d.lock19,locked:!r.lockedSeats.includes(+d.lock19)})
   if('swap19' in d)send({type:'swap',slot:+d.swap19})
   if('accept19' in d)send({type:'swapReply',accept:d.accept19==='1'})
-  if('bot19' in d)picker(Math.floor(+d.bot19/5),+d.bot19)
-  if('ban19' in d)picker(+d.ban19)
+  if('bot19' in d)picker(+d.bot19)
  }
  attachChat(send)
  $('message19').value=typed
@@ -187,7 +186,7 @@ function initChat({getRoom,send,toast,view}){
  button.onclick=()=>open(box.hidden)
  if(mark)mark.onclick=()=>{open(false);pinMode(!marking)}
  document.addEventListener('keydown',e=>{
-  if(e.repeat||!$('veil').hidden||e.isComposing)return
+  if(e.repeat||!$('veil').hidden||e.isComposing||$('pick29'))return
   if(e.code==='Escape'&&(!box.hidden||marking)){
    e.preventDefault();e.stopImmediatePropagation();open(false);pinMode(false)
   }else if(e.key==='Enter'&&box.hidden&&!e.target.matches('input,select,button,textarea')){
@@ -249,4 +248,3 @@ function initChat({getRoom,send,toast,view}){
   log=[];code=null;latency=null
  }}
 }
-

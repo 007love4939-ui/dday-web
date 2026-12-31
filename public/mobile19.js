@@ -157,7 +157,7 @@ export function skillPoint(s,h,d,dx,dy,strength,lock){
   const range=skillRange(s,d)
   const area=d.kind==='aoe'||['AHtc','AOws','A03R','A01X'].includes(d.id)
   const radius=s.rules==='classic'&&d.radius>0?d.radius:area?335:d.kind==='dash'?245:75
-  if(d.selfCast&&!d.allyTarget)return {x:h.x,y:h.y,range,radius}
+  if(d.selfCast&&!d.allyTarget)return {x:h.x,y:h.y,range:0,radius}
   const vector=Math.hypot(dx,dy)
   const r=Math.max(0,range-1)*clamp(strength,0,1)/(vector||1)
   const [l,b,right,top]=BOUNDS
@@ -337,6 +337,11 @@ export function initMobile({getState,getHero,view,issue,skill,aim,toast,modal,cl
   }
   function steer(e){
     if(e.pointerId!==joy?.id)return
+    if(joy.tap){
+      if(Math.hypot(e.clientX-joy.x,e.clientY-joy.y)<9)return
+      joy.tap=null
+      view.follow?.()
+    }
     const x=(e.clientX-joy.x)/joy.r,y=(joy.y-e.clientY)/joy.r
     const len=Math.max(1,Math.hypot(x,y))
     joy.dx=x/len;joy.dy=y/len
@@ -352,17 +357,24 @@ export function initMobile({getState,getHero,view,issue,skill,aim,toast,modal,cl
     stick.style.left=(e.clientX-b.left)+'px'
     stick.style.top=(e.clientY-b.top)+'px'
     stick.hidden=false
-    joy={id:e.pointerId,x:e.clientX,y:e.clientY,r:stick.offsetWidth*.32,dx:0,dy:0}
+    const tap=!drag&&!held&&view.shopTap?.(e)
+    joy={id:e.pointerId,x:e.clientX,y:e.clientY,r:stick.offsetWidth*.32,dx:0,dy:0,tap}
     stick.classList.add('active')
     if(!drag)aim(null)
-    view.follow?.()
+    if(!tap)view.follow?.()
     lastMove=-Infinity
     steer(e)
   })
   on(zone,'contextmenu',e=>e.preventDefault())
   on(zone,'pointermove',steer)
   for(const event of ['pointerup','pointercancel','lostpointercapture']){
-    on(zone,event,e=>{if(e.pointerId===joy?.id)resetStick()})
+    on(zone,event,e=>{
+      if(e.pointerId!==joy?.id)return
+      const tap=event==='pointerup'&&joy.tap&&!drag&&!held&&!blocked()&&
+        Math.hypot(e.clientX-joy.x,e.clientY-joy.y)<9&&joy.tap
+      resetStick()
+      if(tap)tap()
+    })
   }
   const strikeType=button=>button===attack?null:button.dataset.strike
   function strike(button,now,press=false,chosen){

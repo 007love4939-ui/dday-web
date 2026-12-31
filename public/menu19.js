@@ -56,8 +56,10 @@ function matchSetup(opts,chosen,net) {
   const squad = size===1?'Bạn':`Bạn + ${size-1} Bot`
   const lanes=rules==='mid'?1:rules==='fast'?Math.min(size,3):3
   const lineup=bots?`${size} Bot <span>VS</span> ${size} Bot`:training?'Bạn và hình nhân':survival?`${squad} <span>VS</span> Quái vật`:`${squad} <span>VS</span> ${size} Bot · ${lanes} đường`
-  const hero = random||bots ? `<div class="m19-special">${icon(random?'dice':'medal')}<strong>${random?'Tướng ngẫu nhiên':'Chế độ khán giả'}</strong></div>` : heroCard(chosen(team),opts)
-  const pick=net&&rules!=='random'&&!bots?row('Chọn tướng',`<select id="pickMode" aria-label="Hình thức chọn tướng">${options([['free','Tự do'],['draft','Cấm chọn'],['random','Ngẫu nhiên']],opts.pickMode)}</select>`):''
+  const hero = net&&!bots
+    ? `<div class="m19-pending"><span class="m19-question" aria-hidden="true">${random?icon('dice'):'?'}</span><span><strong>${random?'Bốc thăm sau khi bắt đầu':'Chọn tướng sau khi bắt đầu'}</strong><small>${random?'Mỗi người nhận một tướng ngẫu nhiên của phe mình.':opts.pickMode==='draft'?'Đội trưởng cấm trước, rồi cả hai phe cùng chọn.':'Chọn phe trong phòng chờ. Hai phe cùng chọn tướng trong 60 giây.'}</small></span></div>`
+    : random||bots ? `<div class="m19-special">${icon(random?'dice':'medal')}<strong>${random?'Tướng ngẫu nhiên':'Chế độ khán giả'}</strong></div>` : heroCard(chosen(team),opts)
+  const pick=net&&rules!=='random'&&!bots?row('Chọn tướng',`<select id="pickMode" aria-label="Hình thức chọn tướng sau khi bắt đầu">${options([['free','Tự do'],['draft','Cấm chọn'],['random','Ngẫu nhiên']],opts.pickMode)}</select>`):''
   return `<section class="m19-match"><h3>${bots?'Khán giả':'Đội của bạn'}</h3>
     ${bots?'':survival?`<div class="m19-faction">${icon('sun')}Ánh Sáng</div>`:teamTabs(team)}
     ${hero}
@@ -85,7 +87,7 @@ function lanHome(ctx) {
           ${session?`<button id="rejoin">Vào lại ${esc(session.code)}</button>`:''}
         </div>
         <button id="lanOptions" aria-controls="lanSetup" aria-expanded="${!!setupOpen}">${icon('roster')}${rule} · ${opts.size}v${opts.size} ${pass?'<span data-lock>'+icon('lock')+'</span>':''}${icon('next')}</button>
-        <p class="lanHint">Mời bạn bè bằng mã QR trong phòng chờ.</p>
+        <p class="lanHint">Mời bạn bè bằng mã QR trong phòng chờ.${opts.rules==='botbattle'?'':opts.rules==='random'||opts.pickMode==='random'?' Tướng được bốc thăm sau khi bắt đầu.':' Chọn tướng sau khi bắt đầu.'}</p>
       </section>
       <section class="lanBrowse">
         <div class="lanHeading"><h2>Phòng LAN <small id="lanCount"></small></h2>

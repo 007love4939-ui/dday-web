@@ -131,7 +131,8 @@ group('AOwk A088 A089 A07O A00W A01W A03L A04Z A07K','cloak','buff','shadow','�
 group('AHhb','light','heal','holy','Hồi máu tức thì cho tướng đồng minh.')
 group('AOhw A092','chainHeal','heal','holy','Làn sóng hồi máu truyền từ đồng minh bị thương sang đồng đội bên cạnh.')
 group('AEtq','tranquil','heal','nature','Hồi máu định kỳ cho đồng đội và lính quanh tướng.')
-group('T00C A02O','renew','heal','nature','Hồi máu theo từng giây. RegenX hồi cả năng lượng cho bản thân.')
+group('T00C','renew','heal','nature','Hồi máu theo từng giây cho đồng minh được chọn.')
+group('A02O','renew','heal','nature','Hồi máu và năng lượng cho bản thân theo từng giây.')
 group('A03G','healingWard','heal','nature','Tạo vùng hồi máu cố định cho đồng minh ở gần.')
 group('T00G','consume','heal','nature','Hồi máu cho bản thân, tăng gấp đôi nếu ăn được xác lính ở gần.')
 group('A02D','rest','heal','shadow','Ẩn mình ngắn hạn, hồi máu và năng lượng cho bản thân.')
@@ -156,6 +157,9 @@ group('A08S','sagacity','passive','holy','Tăng hồi năng lượng. Có cơ h�
 group('A07Z','counter','passive','physical','Có xác suất phản đòn bằng gai nhọn làm choáng kẻ tấn công.')
 group('A07X','drag','passive','shadow','Đòn đánh có cơ hội kéo kẻ địch về gần tướng.')
 
+// These spells always resolve at the caster in every ruleset. Use IDs
+// because RegenX shares its effect type with targeted Rejuvenation.
+const oneTap = new Set(['A02O','T00G','A02D','AHtc','AOws','AEfk','A08Q','A06K','A08N'])
 const defs = new Map()
 export function prepareHeroes(heroes) {
   for (const hero of heroes) {
@@ -173,6 +177,7 @@ export function prepareHeroes(heroes) {
         d.cd=9;d.cost=55;d.power=145
       }
       d.range=['blink','dash'].includes(d.kind)?620:['summon','buff','shield','aura','passive'].includes(d.kind)?0:800
+      if(oneTap.has(d.id)){d.selfCast=true;d.range=0}
       d.radius=radius(d,1)
       if (d.type==='portal') d.cd=30
     }

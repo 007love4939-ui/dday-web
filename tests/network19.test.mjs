@@ -6,7 +6,7 @@ import {createServer} from '../server.mjs'
 import {HEROES} from '../public/data.js'
 
 async function arena(t) {
- const srv=createServer({host:'127.0.0.1',port:0,accountFile:false,discovery:false})
+ const srv=createServer({host:'127.0.0.1',port:0,accountFile:false,discovery:false,countdownMs:30,revealMs:50})
  const {port}=await srv.listen()
  t.after(()=>srv.close())
  return async()=>{
@@ -32,6 +32,17 @@ async function arena(t) {
  }
 }
 
+async function select(...players) {
+ await Promise.all(players.map(async ([peer,hero])=>{
+  if(hero){
+   await peer.room(r=>r.phase==='pick')
+   peer.send('pick',{hero,lock:true})
+  }
+  await peer.take('prepare')
+  peer.send('loaded')
+ }))
+}
+
 test('Rooms default to Legend and manual bot difficulty overrides auto-fill',async t=>{
  const peer=await arena(t),a=await peer()
  a.send('create',{size:2,team:0,mode:'lan'})
@@ -40,6 +51,7 @@ test('Rooms default to Legend and manual bot difficulty overrides auto-fill',asy
  a.send('bot',{slot:1,level:0})
  await a.room(r=>r.slots.some(p=>p.id===1&&p.bot&&p.level===0))
  a.send('start')
+ await select([a,'Hmkg'])
  const {state}=await a.take('state')
  const bots=state.units.filter(u=>u.kind==='hero'&&u.bot)
  assert.deepEqual(bots.map(h=>[h.slot,h.difficulty]).sort((a,b)=>a[0]-b[0]),[[1,0],[5,4],[6,4]])
@@ -54,6 +66,7 @@ test('Online clients receive the same level 100 hero stats from the server',asyn
  guest.send('change',{ready:true})
  await host.room(r=>r.slots.some(p=>p.id===5&&p.ready))
  host.send('start')
+ await select([host,'Hmkg'],[guest,'Uear'])
  for(const client of [host,guest]){
    const {state}=await client.take('state')
    const h=state.units.find(u=>u.kind==='hero'&&u.slot===0)
@@ -72,6 +85,7 @@ test('Two Classic clients agree on tome stats and resource transfers with server
  b.send('change',{ready:true})
  await a.room(r=>r.slots.some(p=>p.id===1&&p.ready))
  a.send('start')
+ await select([a,'Hmkg'],[b,'Hamg'])
  const hero=(m,slot)=>m.state.units.find(u=>u.kind==='hero'&&u.slot===slot)
  const first=await a.take('state')
  assert.deepEqual([0,1].map(id=>hero(first,id).gold),[800,800])
@@ -107,6 +121,7 @@ test('Two players see one confirmed rank per purchase and retain control over th
  b.send('change',{ready:true})
  await a.room(r=>r.slots.some(p=>p.id===5&&p.ready))
  a.send('start')
+ await select([a,'Hmkg'],[b,'Uear'])
  const hero=(m,slot=0)=>m.state.units.find(u=>u.kind==='hero'&&u.slot===slot)
  const before=await a.take('state')
  assert.equal(hero(before).points,6)
@@ -136,19 +151,12 @@ test('V15 draft, locked seats, bots, room chat and persistent team permissions',
  c.send('lock',{slot:2,locked:true});await c.take('error')
  a.send('lock',{slot:2,locked:true});await a.room(r=>r.lockedSeats.includes(2))
  a.send('bot',{slot:2,level:4});await a.take('error')
- const unpicked=HEROES.filter(h=>h.team===1).slice(1,4)
- const botHero=unpicked[0].id
- a.send('bot',{slot:6,level:4,hero:botHero})
- let r=await a.room(r=>r.slots.some(p=>p.id===6))
- if(r.slots.find(p=>p.id===5).hero===botHero)assert.fail('Bot and player duplicated')
- c.send('ban',{hero:botHero});await c.take('error')
- a.send('ban',{hero:botHero});r=await a.room(r=>r.bans.length===1)
- assert.ok(!r.slots.some(p=>p.hero===botHero))
- a.send('start');await a.take('error')
- const ally=r.slots.find(p=>p.id===1).hero
- b.send('ban',{hero:ally});r=await a.room(r=>r.bans.length===2)
- assert.ok(!r.slots.some(p=>p.hero===ally))
- c.send('change',{hero:ally});await c.take('error')
+ const botHero=HEROES.find(h=>h.team===1&&h.id!=='Uear').id
+ const ally=HEROES.find(h=>h.team===0&&!['Hmkg','Hamg'].includes(h.id)).id
+ a.send('bot',{slot:6,level:4,hero:botHero});await a.take('error')
+ a.send('bot',{slot:6,level:4})
+ assert.ok((await a.room(r=>r.slots.some(p=>p.id===6))).slots.every(p=>p.hero===null))
+ a.send('ban',{hero:botHero});await a.take('error')
  a.send('start');assert.match((await a.take('error')).message,/bằng nhau/)
  a.send('lock',{slot:7,locked:true});await a.room(r=>r.lockedSeats.length===2)
  c.send('change',{ready:true});await a.room(r=>r.slots.some(p=>p.id===1&&p.ready))
@@ -157,8 +165,20 @@ test('V15 draft, locked seats, bots, room chat and persistent team permissions',
  assert.equal(chat.team,0);assert.notEqual(chat.name,'fake');assert.equal(chat.text,'Ánh Sáng')
  a.send('chat',{text:'all'});assert.equal((await b.take('chat')).text,'all')
  a.send('start')
+ assert.deepEqual((await a.room(r=>r.phase==='ban')).captains,[0,5])
+ c.send('ban',{hero:botHero});await c.take('error')
+ a.send('ban',{hero:ally});await a.take('error')
+ a.send('ban',{hero:botHero});await a.room(r=>r.bans.length===1)
+ a.send('ban',{hero:'Uear'});await a.take('error')
+ b.send('ban',{hero:ally})
+ const r=await a.room(r=>r.bans.length===2)
+ assert.deepEqual(r.bans,[botHero,ally])
+ assert.equal(r.phase,'pick')
+ c.send('pick',{hero:ally,lock:true});await c.take('error')
+ await select([a,'Hmkg'],[b,'Uear'],[c,'Hamg'])
  const {state}=await a.take('state')
  const heroes=state.units.filter(u=>u.kind==='hero')
+ assert.ok(!heroes.some(h=>r.bans.includes(h.code)))
  assert.equal(heroes.length,4)
  assert.equal(state.size,2)
  assert.deepEqual(state.lanes,[1])
@@ -170,7 +190,7 @@ test('V15 draft, locked seats, bots, room chat and persistent team permissions',
  assert.equal((await b.take('pong')).at,100)
 })
 
-test('V15 human swaps require consent and preserve host, identity, hero team and tokens',async t=>{
+test('V15 human swaps require consent and preserve host, identity, empty picks and tokens',async t=>{
  const peer=await arena(t),a=await peer(),b=await peer()
  a.send('create',{size:2,team:0,name:'A'})
  const {token}=await a.take('session')
@@ -185,7 +205,7 @@ test('V15 human swaps require consent and preserve host, identity, hero team and
  assert.equal((await b.take('session')).slot,0)
  const r=await a.room(r=>r.host===6)
  assert.equal(r.slots.find(p=>p.id===0).name,'B')
- assert.ok(r.slots.every(p=>!p.ready&&HEROES.some(h=>h.id===p.hero&&h.team===p.team)))
+ assert.ok(r.slots.every(p=>!p.ready&&p.hero===null&&!p.locked))
  b.send('bot',{slot:1,level:4});await b.take('error')
  a.send('bot',{slot:1,level:4});await a.room(r=>r.slots.some(p=>p.id===1))
  a.send('swap',{slot:1});assert.equal((await a.take('session')).slot,1)
@@ -228,6 +248,7 @@ test('V18 custom server settings validated and applied, random picks cannot be o
  const next=HEROES.find(h=>h.team===0&&h.id!==r.slots[0].hero).id
  a.send('change',{hero:next});await a.take('error')
  a.send('start')
+ await select([a])
  const {state}=await a.take('state')
  assert.deepEqual(state.settings,settings)
  const h=state.units.find(p=>p.kind==='hero'&&p.slot===0)
@@ -237,7 +258,7 @@ test('V18 custom server settings validated and applied, random picks cannot be o
  a.send('create',{size:5,rules:'random',team:0})
  assert.equal((await a.room()).pickMode,'random')
  a.send('start')
+ await select([a])
  const ids=(await a.take('state')).state.units.filter(p=>p.kind==='hero').map(h=>h.code)
  assert.equal(new Set(ids).size,10)
 })
-

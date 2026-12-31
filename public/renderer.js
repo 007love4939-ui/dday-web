@@ -7,7 +7,11 @@ import { BOUNDS } from './world.js'
 import { HEROES } from './data.js'
 import { classicSkill } from './classicSkill19.js'
 import { allyTarget } from './ui.js'
-import { soundEvent, warmAudio, stopAudio } from './sfx.js'
+import { drawFountains } from './fountainUI28.js'
+import { fountainsFor } from './fountains28.js'
+import { shops30,canReach30 } from './trade30.js'
+import { drawShops30,shopHit30 } from './shopSigns30.js'
+import { soundEvent, warmAudio, stopAudio, fountainSound } from './sfx.js'
 import { art as spellArt } from './spellArt.js'
 import { createSpellLayer, warmSpells, warmLevelUp, levelDuration } from './classicSpells.js'
 import { drawEffects, drawBars, drawAura, drawLevelUp } from './effects.js'
@@ -106,7 +110,7 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     })
     return Promise.race([Promise.allSettled(pending),new Promise(r=>setTimeout(r,9000))])
   }
-  let visible=[],lastRender=0
+  let visible=[],lastRender=0,shopSpots=[],shopHud=[]
   const vector=new T.Vector3(), intersection=new T.Vector3(), ray=new T.Raycaster()
   function project(x,y,z=elev(x,y)){
     if(!renderer)return {x:hw+(x-cx)*w/worldW,y:hh-(y-cy)*h/worldH-z*h/worldH*.7}
@@ -149,6 +153,14 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     }
     p.x=clamp(Math.round(p.x),L,R)
     p.y=clamp(Math.round(p.y),B,U)
+    if(aim==null&&!selection&&me){
+      const a=shopHit30(shopSpots,x,y,touch)
+      // Keep hostile units targetable even in the middle of a marketplace.
+      if(a&&(p.target==null||visible.find(v=>v.u.id===p.target)?.u.team===me.team)){
+        p.site=a.site.id;p.x=a.site.x;p.y=a.site.y
+        delete p.target
+      }
+    }
     return p
   }
   function relative(e){
@@ -220,6 +232,14 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
       ctx.setTransform(ratio,0,0,ratio,0,0)
       camera.aspect=w/h
       camera.updateProjectionMatrix()
+    }
+    if(resized||frameIndex%60===0){
+      const rect=canvas.getBoundingClientRect()
+      shopHud=[]
+      for(const el of document.querySelectorAll('#hud .topbar>*,#hud .character,#hud .mapBox')){
+        const b=el.getBoundingClientRect()
+        if(b.width&&b.height)shopHud.push({x:b.left-rect.left+b.width/2,y:b.top-rect.top+b.height/2,w:b.width/2,h:b.height/2})
+      }
     }
     return true
   }
@@ -377,6 +397,7 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
   }
   function eventEffects(s){
     lastTime=s.time
+    spells?.syncFountains(s,visible,now,project,w,h,low,me)
     spells?.syncAuras(visible,metadata,now)
     for(const e of s.events){
       if(e.id<=lastSeen)continue
@@ -437,7 +458,7 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     for(const a of actors.values())cleanupActor(a)
     actors.clear()
     lastSeen=-1;lastTime=0;fx=[];ping=null;spells?.clear();stopAudio('battle')
-    focusSet=false;vx=vy=vz=0
+    focusSet=false;vx=vy=vz=0;shopSpots=[]
   }
   function render(s,slotId,dt=1/60){
     const timestamp=performance.now(),elapsed=(timestamp-lastRender)/1000
@@ -457,9 +478,13 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     process(s,dt)
     ctx.clearRect(0,0,w,h)
     if(renderer){
-      terrain.update?.(s.time,dt)
+      terrain.update?.(s.time,dt,s)
       renderer.render(scene,camera)
     } else tactical()
+    const near=fountainsFor(s).find(f=>Math.hypot(cx-f.x,cy-f.y)<2000)
+    const vol=near&&dt>0 ? .15*clamp((2000-Math.hypot(cx-near.x,cy-near.y))/1400,0,1):0
+    fountainSound(vol,near?clamp((near.x-cx)/worldW*2,-1,1):0)
+    drawFountains(ctx,s,me,project,elev,w/worldW,cursor,spells?.canShow)
     drawFog(ctx,s,project,w,h,w/worldW)
     if(selection)drawRange(selection)
     else if(aim!=null&&cursor&&me){
@@ -489,12 +514,23 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
       a.bar=top
       heads.push({x:a.x,top})
     }
+    const shops=shops30(s).filter(a=>!me||a.team===me.team)
+    shopSpots=drawShops30(ctx,shops,project,elev,w,h,visible,small,cursor,!renderer||!terrain?.shopsLoaded,site=>!!me&&canReach30(me,site),shopHud)
     for(const a of visible)drawBars(ctx,a,me,small,now)
     primed=true
     eventEffects(s)
   }
   return {
     render,zoom,pan,ready,resetTimeline,
+    // The MOBA movement zone covers the left side of the canvas. Capture
+    // a possible tap before following the hero changes the camera position.
+    shopTap(e){
+      if(!active||!current||!worldW||!shopSpots.length)return
+      const {x,y}=relative(e),p=select(x,y,true)
+      if(p.site)return ()=>{
+        if(active&&aim==null&&!selection&&shops30(current).some(a=>a.team===me?.team&&a.id===p.site))onPick?.(p)
+      }
+    },
     project(x,y){
       const rect=canvas.getBoundingClientRect(),p=project(x,y)
       return {x:p.x+rect.left,y:p.y+rect.top}

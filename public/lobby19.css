@@ -16,8 +16,14 @@
 .observer19{color:var(--gold);padding:8px 0;text-align:center}
 .watchers19{padding-top:10px;font-size:.9em;opacity:.8}
 .room19 .seat{padding:4px;gap:5px;font-size:14px;min-width:0;--btn:33px;height:clamp(46px,7vh,57px)}
-.room19 .seat img,.room19 .dice19{display:block;width:34px;height:34px;object-fit:cover;margin:0;flex:none;border:1px solid #a69b78}
-.room19 .dice19{display:grid;place-items:center}
+.room19 .seat img,.room19 .waiting29{display:block;width:34px;height:34px;object-fit:cover;margin:0;flex:none;border:1px solid #a69b78}
+.room19 .waiting29{display:grid;place-items:center;border-color:currentColor;border-radius:4px;background:linear-gradient(145deg,#293e58,#0a121d);font:bold 23px Georgia,serif;box-shadow:inset 0 0 0 2px #0005}
+.room19 .seats>section+section .waiting29{background:linear-gradient(145deg,#532e32,#180f17)}
+.room19 .seats>section+section .seat.mine{background:#f0806819}
+.room19 .seat .owner29{color:#edcb8c}
+.room19 .seat .ready29{color:#92dcaf}
+.room19 .after29{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border:1px solid #d4ae675c;background:#64491e30;border-radius:4px;font:600 13px "Segoe UI",Arial,sans-serif;color:#f3d698}
+.room19 .after29 svg{width:1em;height:1em}
 .room19 .seat .pick19{padding:0;background:#152335bb;border-color:#c2aa7044;box-shadow:none;flex:1;min-width:0;gap:6px;text-align:left;justify-content:flex-start}
 .room19 .pick19::after{content:'▾';font-size:11px;margin-left:auto;padding-right:4px;color:#ecd49d}
 .room19 .seat .pick19:hover{border-color:#e4b56a}
@@ -29,8 +35,6 @@
 .room19 .seat select{font-size:12px;width:94px;padding:2px 3px;color:#e3e9ee}
 .room19 .open19,.room19 .locked19{color:#98a2a9;font-size:13px}
 .room19 .locked19{background:#0004}
-.room19 .barred19,.room19 [data-ban19]{display:flex;align-items:center;gap:8px;margin-top:9px;width:100%;font-size:13px}
-.room19 .barred19 img{width:29px;height:29px;filter:grayscale(.7);border:1px solid #be6651}
 .room19 .chat19,#battle19 .chat19{display:flex;flex-direction:column;gap:5px;padding:7px;background:#050e18a6;border:1px solid #8496b044;color:#e5f2ff}
 #history19{overflow:auto;touch-action:pan-y;min-height:106px;max-height:300px;flex:1 0 0;user-select:text;padding:3px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
 #history19 p{margin-bottom:4px}
@@ -83,14 +87,18 @@
 @media(max-width:740px){
  .room19{padding-inline:3px}
  .room19 .seat .num19{display:none}
- .room19 .seat select{width:78px}
+ .room19 .seat select{width:94px}
  .room19 .seats,.room19 .team{gap:4px}
  .room19 .seat button{padding-inline:4px}
- .room19 .seat img{width:26px;height:26px}
+ .room19 .seat img,.room19 .waiting29{width:26px;height:26px;font-size:19px}
+ .room19 .after29{padding:3px 6px;font-size:12px}
 }
 @media(max-width:610px){
  .room19 .seat{display:flex;flex-wrap:wrap;min-height:44px;height:auto;gap:4px}
  .room19 .seat .pick19{flex-basis:calc(100% - 40px)}
+ .room19 .waiting29+span{min-width:min(60px,48%)}
+ .room19 .seat:has(.waiting29) select{max-width:none;flex-basis:100%}
+ .room19 .seat:has(.waiting29) .num19{display:none}
  .room19 .seat select{flex:1;min-width:75px}
  .room19 .chat19{display:flex;align-items:stretch}
  .room19 #history19{height:85px;flex:none}

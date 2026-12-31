@@ -8,6 +8,7 @@ import { classicArticle, classicConflict, gearFamily, rateFromGear, revisedGear2
 import { put25,slow25,stun25,cleanSlow25,armor25 } from './status25.js'
 import { classicAtShop } from './classicShop19.js'
 import { levelStats } from './heroStats19.js'
+import { extraGear30, updateCharges30, activate30 } from './marketGear30.js'
 
 const roles = new Map(HEROES.map(h => [h.id,h.role]))
 const items = new Map()
@@ -120,6 +121,11 @@ export function prepareItems(catalogue=ITEMS){
   return catalogue
 }
 prepareItems()
+for(const d of extraGear30){
+  items.set(d.id,d)
+  classicItems.set(d.id,d)
+}
+export const inventoryItem30=id=>items.get(id)
 
 const clamp=(x,min,max)=>Math.max(min,Math.min(x,max))
 const within=(a,b,r)=>(a.x-b.x)**2+(a.y-b.y)**2<=r*r
@@ -139,6 +145,7 @@ function priceError(h,d){
   if(h.wood<d.wood)return 'Thiếu '+(d.wood-h.wood)+' gỗ'
 }
 function replace(h,indices,article,rules){
+  updateCharges30(h,indices,article)
   const classic=rules==='classic'
   const alive=h.hp>0,beforeHp=h.hp,beforeMp=h.mp,oldMaxHp=h.maxHp,oldMaxMp=h.maxMp
   const legacy=classic&&!h.gearVersion
@@ -169,6 +176,7 @@ function replace(h,indices,article,rules){
   const bonuses={},attributes={str:0,agi:0,int:0}
   for(const id of h.items){
     const part=classic?classicItems.get(id):traits[id]
+    if(!classic&&id==='IC13')bonuses.hpRegen=Math.max(10,bonuses.hpRegen||0)
     if(classic){
       if(part.attributes)for(const key in attributes)attributes[key]+=part.attributes[key]
       for(const key in labels)if(!(key in delta)&&part[key])bonuses[key]=Math.max(bonuses[key]||0,part[key])
@@ -236,7 +244,12 @@ function trigger(s,h,d,index,api){
       break
     case 'prayer': if(!allies().some(u=>u.hp<u.maxHp))return 'Đồng minh đã đầy máu';break
   }
-  if(x.consume)replace(h,[index],null,s.rules)
+  if(d.marketOnly){
+    const err=activate30(s,h,d,api)
+    if(err)return err
+  }
+  if(x.consume||x.charges>1&&h.charges30?.[index]===1)replace(h,[index],null,s.rules)
+  else if(x.charges>1)h.charges30[index]--
   h.gearCD??={}
   h.gearCD[x.effect]=x.cd
   switch(x.effect){
@@ -263,7 +276,7 @@ function trigger(s,h,d,index,api){
       }
       break
     case 'prayer':for(const u of allies())if(u.hp<u.maxHp)heal(u,260);break
-    case 'haste':cleanSlow25(s,h);if(!h.gearHaste)h.speed+=90;h.gearHaste=5;break
+    case 'haste':cleanSlow25(s,h);if(!h.gearHaste)h.speed+=90;h.gearHaste=s.rules==='classic'?15:5;break
     case 'fury':
       if(s.rules==='classic')put25(s,h,'fanaticism',h,40,{rate:1,speed:.3,taken:.3})
       else{h.buff=Math.max(h.buff||0,7);h.bonus=Math.max(h.bonus||0,d.id==='I02E'?.35:.25)}
@@ -279,7 +292,14 @@ function trigger(s,h,d,index,api){
   }
   api.emit('skill',h,d.name,null,{itemId:d.id,element:x.effect==='nuke'?'fire':'holy'})
 }
-export function transact(s,h,a,api){
+export function useAnkh30(s,h){
+  const index=h.items.indexOf('ankh')
+  if(index<0)return false
+  replace(h,[index],null,s.rules)
+  h.ankh30=true
+  return true
+}
+export function transact(s,h,a,api,atCounter=false){
   if(a.type==='use'||a.type==='sell'){
     const i=a.index
     if(!Number.isInteger(i)||i<0||i>=h.items.length)return 'Ô trống'
@@ -292,6 +312,20 @@ export function transact(s,h,a,api){
     h.wood+=refund.wood
     return
   }
+  if(!atCounter&&items.get(a.item)?.marketOnly)return 'Mua tại công trình bán vật phẩm'
+  const plan=gearPlan30(s,h,a)
+  if(typeof plan==='string')return plan
+  const {d,bill,consume,craft}=plan
+  h.gold-=bill.gold
+  h.wood-=bill.wood
+  replace(h,consume,d,s.rules)
+  if(craft)api.emit('skill',h,'Ghép '+d.name,null,{element:'holy'})
+}
+export function gearError30(s,h,a){
+  const plan=gearPlan30(s,h,a)
+  if(typeof plan==='string')return plan
+}
+function gearPlan30(s,h,a){
   const d=ruleItem(s.rules,items.get(a.item))
   if(!d)return 'Vật phẩm không hợp lệ'
   const craft=a.type==='craft'
@@ -318,10 +352,7 @@ export function transact(s,h,a,api){
   }
   const err=priceError(h,bill)
   if(err)return err
-  h.gold-=bill.gold
-  h.wood-=bill.wood
-  replace(h,consume,d,s.rules)
-  if(craft)api.emit('skill',h,'Ghép '+d.name,null,{element:'holy'})
+  return {d,bill,consume,craft}
 }
 
 function protectedTarget(s,u){

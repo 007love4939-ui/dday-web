@@ -35,7 +35,7 @@ export function onlineRows(rooms) {
     const observer=r.rules==='botbattle'
     const capacity=r.capacity??(observer?16:r.size*2)
     const full=r.players>=capacity
-    const running=r.playing&&!observer
+    const running=!observer&&(r.playing||r.phase&&r.phase!=='lobby')
     const onlyTeam=!observer&&r.freeTeams?.length===1&&[0,1].includes(r.freeTeams[0])?r.freeTeams[0]:null
     return {...r,observer,capacity,disabled:!!(running||full),onlyTeam,
       action:running?'Đang đấu':full?'Đã đầy':observer?'Xem trận':'Tham gia'}
@@ -192,8 +192,12 @@ export function initNetwork({send,connect,toast,modal,close,getEndpoint,getRoom,
   function showServers(){
     const area=by('servers')
     if(!area||getRoom())return
-    area.innerHTML='<h3>Phòng đang chờ · '+rooms.length+'</h3>'+
-      rooms.slice(0,24).map(row=>'<div class="net19-row"><span>'+esc(row.hostName)+' · '+esc(row.players)+'/'+esc(row.size*2)+' · '+(row.mode==='lan'?'LAN':'Online')+(row.locked?' · Có khóa':'')+'</span>'+btn('choose',row.code,row.code)+'</div>').join('')+
+    const waiting=rooms.filter(r=>r.rules==='botbattle'||!r.playing&&(!r.phase||r.phase==='lobby'))
+    area.innerHTML='<h3>Phòng đang chờ · '+waiting.length+'</h3>'+
+      waiting.slice(0,24).map(row=>{
+        const capacity=row.capacity??(row.rules==='botbattle'?16:row.size*2)
+        return '<div class="net19-row"><span>'+esc(row.hostName)+' · '+esc(row.players)+'/'+esc(capacity)+' · '+(row.mode==='lan'?'LAN':'Online')+(row.locked?' · Có khóa':'')+'</span>'+btn('choose',row.code,row.code,row.players>=capacity)+'</div>'
+      }).join('')+
       '<h3>Máy chủ cùng mạng</h3>'+
       servers.map(url=>'<div class="net19-row"><span>'+esc(url)+'</span>'+btn('switch','Kết nối',url)+'</div>').join('')+
       '<p>'+(enabled?'Máy chủ tự tìm game trong mạng qua mDNS. Chỉ kết nối địa chỉ bạn tin cậy.':'Mở bản PC trên Wi-Fi để tìm máy chủ qua mDNS. Có thể nhập IP hoặc quét mã QR khi mạng chặn multicast.')+'</p>'

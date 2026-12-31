@@ -1,0 +1,45 @@
+#modal.market30{width:min(100%,864px);max-height:calc(100dvh - var(--safeTop) - var(--safeB) - 10px);--mk-rim:#8971507d;--mk-ink:#0c151f}
+.market30 .modalHead h2{margin:0;font:600 clamp(18px,2.4vw,24px) Georgia,serif;color:#ffe5ae;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.market30 .modalHead{display:flex;justify-content:space-between;align-items:center}
+.mk30{display:flex;flex-direction:column;min-height:0;gap:10px;padding:10px 12px 12px}
+.mk30-bar,.mk30-owner,.mk30-funds,.mk30-title,.mk30-list small{display:flex;gap:10px;align-items:center}
+.mk30-bar{justify-content:space-between;font-weight:600}
+.mk30-owner{color:#a5d6ff;font-size:14px;gap:6px}.mk30-funds{margin-left:auto;margin-right:6px}
+.mk30-bar svg,.mk30-main svg{width:1.15em;height:1.15em;vertical-align:middle}
+.mk30-all{font-size:13px;color:#d5e5ef}
+.mk30-main{min-height:0;display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:14px;height:clamp(222px,54dvh,390px)}
+.mk30-list{min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start;overflow:auto;scrollbar-width:thin;padding:2px 4px 2px 1px;overscroll-behavior:contain}
+.mk30-list button{position:relative;justify-content:flex-start;text-align:left;padding:7px;gap:9px;white-space:normal;min-height:64px;border-color:#415468;background:linear-gradient(112deg,#203341,#152231 70%);font-weight:500}
+.mk30-list button[aria-pressed=true]{border-color:#f3ca7e;background:linear-gradient(112deg,#483b22,#27251e);box-shadow:inset 0 0 12px #efba6426}
+.mk30-list button>span{min-width:0;display:grid;gap:4px}.mk30-list strong{font-size:14px;line-height:1.18;overflow-wrap:anywhere}
+.mk30-list small{font-size:12px;gap:8px}.mk30-list i{position:absolute;bottom:5px;left:5px;padding:1px 4px;border-radius:3px;color:#f9e8c8;background:#050b12d9;font:600 11px 'Segoe UI',sans-serif}
+.mk30-list i:empty{display:none}.mk30-list .locked:not([aria-pressed=true])>img{filter:saturate(.52) brightness(.77)}
+.mk30-list button>img,.mk30-title>img{flex:none;width:44px;height:44px;border:1px solid #957952;border-radius:4px;box-shadow:0 1px 5px #0007;object-fit:contain;background:#0c1015}
+.mk30-article{display:flex;flex-direction:column;min-height:0;min-width:0;justify-content:space-between;background:radial-gradient(ellipse at top left,#22303a,#0b1520 78%);border:1px solid var(--mk-rim);border-radius:4px}
+.mk30-info{padding:18px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.mk30-title{color:#f8d39a;font-size:15px;font-weight:600}.mk30-title strong{display:block;font:600 19px/1.2 Georgia,serif;margin-bottom:6px;overflow-wrap:anywhere}
+.mk30-title>img{width:58px;height:58px}.mk30-info p{font:15px/1.5 'Segoe UI',sans-serif;color:#cedae7;white-space:pre-line;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--mk-rim);overflow-wrap:anywhere}
+.mk30-pay{padding:10px 16px 16px;text-align:center}
+.mk30-status{font-size:14px;color:#b5ddaa;margin-bottom:9px}.mk30-status.warn{color:#ffb59b}
+.mk30-buy{width:100%;min-height:42px;background:linear-gradient(#8c5d27,#543616);border-color:#dbae66;color:#ffe6ab;font-size:16px}
+@media(max-width:760px),(max-height:540px){
+.market30 .modalHead{padding:4px 10px}.mk30{padding:4px 6px 6px;gap:5px}.mk30-list{gap:4px}.mk30-main{gap:6px;height:clamp(170px,calc(100dvh - 130px),360px)}
+.mk30-list button{min-height:50px;gap:5px;padding:4px}.mk30-list strong{font-size:12px}.mk30-list button>img,.mk30-title>img{width:36px;height:36px}
+.mk30-list i{bottom:2px;left:2px}.mk30-info{padding:10px}.mk30-info p{font-size:13px;line-height:1.35;margin-top:8px;padding-top:8px}
+.mk30-title strong{font-size:16px}.mk30-title,.mk30-funds,.mk30-status{font-size:13px}.mk30-pay{padding:5px 9px 9px}.mk30-status{margin-bottom:5px}.mk30-buy{min-height:34px;font-size:14px}
+.mk30-owner{font-size:12px}.mk30-all{padding:4px 7px;font-size:12px;min-height:30px}.mk30-bar{gap:4px}
+}
+@media(max-width:620px) and (orientation:landscape){.mk30-list{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px) and (orientation:portrait){
+.mk30-main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(130px,1fr) minmax(158px,.88fr);height:clamp(320px,calc(100dvh - 155px),620px)}
+.mk30-bar{flex-wrap:wrap}.mk30-owner{font-size:0;gap:0}.mk30-owner svg{width:20px;height:20px}.mk30-funds{margin-left:0}
+.mk30-pay{display:grid;gap:5px;grid-template-columns:minmax(0,1fr) minmax(100px,.9fr);align-items:center}.mk30-status{margin:0;text-align:left}
+}
+
+.market30>.scroll{display:flex;flex-direction:column;min-height:0;padding:0;overflow:auto}.market30 .modalHead{flex:none}
+
+.market30 .mk30-sub{font:500 14px 'Segoe UI',sans-serif;color:#c6c7c4;padding-left:14px;letter-spacing:0;vertical-align:middle}
+.mk30-list small img,.mk30-title span img,.mk30-funds img{height:1.1em;width:1.1em;vertical-align:middle}
+.mk30-list small .gold,.mk30-list small .wood{gap:2px}
+@media(max-width:480px){.market30 .mk30-sub{display:none}.mk30-list small{gap:4px;font-size:11px}.mk30-list small img{height:.95em;width:.95em}}
+@media(min-width:761px) and (min-height:600px){.mk30-main{height:min(61dvh,432px)}}

@@ -1,6 +1,8 @@
 // Bot decisions are part of the simulation. Persist only IDs, counters and timestamps.
 // All damage, movement and purchases pass through the human command validators.
 import { HEROES } from './data.js'
+import { inHeroHome } from './heroSpawn27.js'
+import { atFountain, recoveryPoint } from './fountains28.js'
 import { BASES, LANES, BOUNDS, walkable } from './world.js'
 import { shopBot } from './equipment.js'
 import { learning } from './learningRules.js'
@@ -548,7 +550,7 @@ function cast(s,h,def,issue,ctx,focus,retreat,plan) {
       if(foe?.judge && ['bolt','stun','slow','aoe'].includes(kind))continue
       if(a.toggle && h.mp<h.maxMp*.25)continue
       if(a.type==='portal'){
-        if(h.resting && !(h.root>0) && dist2(h,home)>1050**2)offer(186,i,h,false,'escape')
+        if(h.resting && !atFountain(s,h) && !(h.root>0) && dist2(h,home)>1050**2)offer(186,i,h,false,'escape')
         continue
       }
       if(a.type==='cloak' && !a.allyTarget){
@@ -603,7 +605,7 @@ function cast(s,h,def,issue,ctx,focus,retreat,plan) {
           if(v.kind!=='hero' || life(v)>.77 || dist2(h,v)>(classic && !a.selfCast?a.range:785)**2 || (v!==h && tier===0))continue
           if(ult && life(v)>.6)continue
           if(a.selfCast && dist2(h,v)>(a.radius||480)**2)continue
-          if(classic && v!==h && (a.type==='consume'||a.type==='rest'))continue
+          if(v!==h && a.selfCast && a.type!=='tranquil')continue
           const emergency=classic && tier>=3 && v!==h && life(v)<.35 && ctx.enemies.some(e=>e.target===v.id)
           offer((1-life(v))*162+(v===h?15:tier>=2?25:0)+(life(v)<.35?55:0)+(emergency?92:0),
             i,a.selfCast?h:v,!a.selfCast,v===h?'heal':'save')
@@ -734,7 +736,7 @@ export function think(s,h,issue,advance,view){
   const ctx=scan(s,h,job,order?directive.slot:-1)
   const {leader,melee,closest,dest}=ctx
   const lane=order?(leader && order!=='defend'?closestLane(s,leader):h.homeLane):job?.lane??h.homeLane
-  const homeDistance=dist(h,home), atHome=homeDistance<675
+  const homeDistance=dist(h,home), healing=atFountain(s,h), atHome=homeDistance<675 || inHeroHome(h)
   assessLane(s,h,ctx,lane,order,job)
   const classic=s.rules==='classic' && h.bot
   ctx.push=classic && !order && job?.type==='push'
@@ -757,15 +759,14 @@ export function think(s,h,issue,advance,view){
   if(h.resting){
     mark(s,h,'retreat')
     cast(s,h,def,issue,ctx,melee,true,plan)
-    if(!atHome && dist2(h,home)<675**2){stop(h,issue);return}
-    if(atHome){
+    if(healing || (s.rules==='training' && atHome)){
       if(melee && closest<h.range && order!=='back'){
         if(h.target!==melee.id || h.mode!=='attack')issue({type:'attack',target:melee.id})
       }else stop(h,issue)
     }
     else {
       if(homeDistance>1500 && !danger && closest>765 && useScroll(h,issue))return
-      move(h,home,issue)
+      move(h,s.rules==='training'?home:recoveryPoint(h.team),issue)
     }
     return
   }

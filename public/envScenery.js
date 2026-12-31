@@ -173,11 +173,7 @@ export function scenery(group,decor,ground){
     for(const [code,x,y,scale] of decor){
         const s=scale/100;
         switch(code){
-            case 'shop':
-                add('tavern',x,y,s,-1.25,-2);
-                add('flower',x-140,y-112,.68,1.57,-4);
-                add('flower',x+140,y-112,.68,1.57,-4);
-                break;
+            case 'shop':break; // Physical merchants are managed by shopModels30.
             case 'LOh1':add('house',x,y,s*.8,-1.18,-3);break;
             case 'WTst':add('rock',x,y,s*.45,rand()*6,-5);break;
             case 'flag':break;

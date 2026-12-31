@@ -18,20 +18,25 @@ const startURL=local?url:url+'?mode=lan'
 const stop=async()=>{await app.close();process.exit(0)}
 process.once('SIGINT',stop)
 process.once('SIGTERM',stop)
-console.log('DDay Judgement V25   '+startURL)
+console.log('DDay Judgement V30   '+startURL)
 if(!local)for(const list of Object.values(networkInterfaces()))for(const a of list){
   if(a.family==='IPv4'&&!a.internal&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a.address))console.log('LAN   http://'+a.address+':'+port+'/')
 }
 if(check){
   try{
     const health=await (await fetch(url+'health')).json()
-    assert.equal(health.version,'0.25.0')
-    for(const p of ['','main.js','menu19.js','sim.js','abilities.js','classicAura25.js','classicBuff25.js','classicControl25.js','status25.js','net19.js','lan19.js','renderer.js','showcase.js','lobby19.js']){
+    assert.equal(health.version,'0.30.0')
+    for(const p of ['','main.js','ui.js','mobile19.js','classicSkill19.js','menu19.js','sim.js','heroSpawn27.js','fountains28.js','fountainUI28.js','fountainArt28.js','abilities.js','classicAura25.js','classicBuff25.js','classicControl25.js','status25.js','net19.js','lan19.js','renderer.js','showcase.js','lobby19.js','pick29.js','pick29.css']){
       const res=await fetch(url+p)
       assert.equal(res.status,200,p)
       assert.ok((await res.text()).length>500,p)
     }
-    console.log('V25 HTTP OK')
+    for(const p of ['spells/nbfl.mdx','spells/ndfl.mdx','spells/anrl28.mdx','spells/anrm28.mdx','sfx/fountain28.wav']){
+      const response=await fetch(url+'assets/'+p)
+      assert.equal(response.status,200,p)
+      assert.ok((await response.arrayBuffer()).byteLength>1000,p)
+    }
+    console.log('V30 HTTP OK')
   }finally{await app.close()}
 }else{
   console.log('Giữ cửa sổ này mở khi chơi. Nhấn Ctrl+C để dừng máy chủ.')

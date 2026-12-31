@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createServer} from '../server.mjs'
 import {connect} from '../qa/fixture.mjs'
 test('Two human seats receive different fog views at startup, in play and on return',async t=>{
- const app=createServer({host:'127.0.0.1',port:0,accountFile:false,discovery:false})
+ const app=createServer({host:'127.0.0.1',port:0,accountFile:false,discovery:false,countdownMs:30})
  const {port}=await app.listen()
  const url='http://127.0.0.1:'+port
  const a=await connect(url),b=await connect(url)
@@ -17,6 +17,14 @@ test('Two human seats receive different fog views at startup, in play and on ret
  b.send('change',{ready:true})
  await a.take('room',m=>m.room.slots.find(h=>h.team===1)?.ready)
  a.send('start')
+ await Promise.all([a,b].map(async (player,team)=>{
+   await player.take('room',m=>m.room.phase==='pick')
+   player.send('pick',{hero:team?'Uear':'Hmkg',lock:true})
+   const {state}=await player.take('prepare')
+   assert.equal(state.viewTeam,team)
+   assert.deepEqual(state.units.filter(u=>u.kind==='hero').map(u=>u.team),[team])
+   player.send('loaded')
+ }))
  const check=async(p,team,min=-1)=>{
    const {state:s}=await p.take('state',m=>m.state.time>min)
    assert.equal(s.viewTeam,team)

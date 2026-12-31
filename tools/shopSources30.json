@@ -1,0 +1,112 @@
+{
+  "h01C": {
+    "model": "buildings/human/ArcaneSanctum/ArcaneSanctum.mdx",
+    "scale": 1.0,
+    "base": "hvlt"
+  },
+  "h01D": {
+    "model": "buildings/undead/TempleOfTheDamned/TempleOfTheDamned.mdx",
+    "scale": 1.0,
+    "base": "hvlt"
+  },
+  "npgf": {
+    "model": "buildings/other/PigFarm/PigFarm.mdx",
+    "scale": 1.0,
+    "base": "npgf"
+  },
+  "n02C": {
+    "model": "buildings/naga/CoralBed/CoralBed.mdx",
+    "scale": 1.0,
+    "base": "nfrt"
+  },
+  "n02D": {
+    "model": "buildings/undead/Slaughterhouse/Slaughterhouse.mdx",
+    "scale": 0.7,
+    "base": "nfrt"
+  },
+  "n02I": {
+    "model": "buildings/naga/ShrineOfAshjara/ShrineOfAshjara.mdx",
+    "scale": 0.75,
+    "base": "nnsa"
+  },
+  "n02J": {
+    "model": "buildings/naga/AltarOfDepths/AltarOfDepths.mdx",
+    "scale": 1.0,
+    "base": "nnad"
+  },
+  "ngme": {
+    "model": "buildings/other/Merchant/Merchant.mdx",
+    "scale": 1.0,
+    "base": "ngme"
+  },
+  "ngad": {
+    "model": "buildings/other/AmmoDump/AmmoDump.mdx",
+    "scale": 1.0,
+    "base": "ngad"
+  },
+  "nmer": {
+    "model": "buildings/other/Mercenary/Mercenary.mdx",
+    "scale": 0.8,
+    "base": "nmer"
+  },
+  "eden": {
+    "model": "buildings/nightelf/AncientOfWonder/AncientOfWonder.mdx",
+    "scale": 1.0,
+    "base": "eden"
+  },
+  "n005": {
+    "model": "buildings/other/MagicVault/MagicVault.mdx",
+    "scale": 0.8,
+    "base": "nmgv"
+  },
+  "nefm": {
+    "model": "buildings/other/ElvenFarm/ElvenFarm.mdx",
+    "scale": 1.0,
+    "base": "nefm"
+  },
+  "n01X": {
+    "model": "buildings/other/FruitStand/FruitStand.mdx",
+    "scale": 1.0,
+    "base": "nfrt"
+  },
+  "n00F": {
+    "model": "buildings/other/PowerGenerator/PowerGenerator.mdx",
+    "scale": 1.0,
+    "base": "npgr"
+  },
+  "h009": {
+    "model": "buildings/human/ArcaneVault/ArcaneVault.mdx",
+    "scale": 0.9,
+    "base": "hvlt"
+  },
+  "n01C": {
+    "model": "buildings/other/Mercenary/Mercenary.mdx",
+    "scale": 0.8,
+    "base": "nmer"
+  },
+  "utom": {
+    "model": "buildings/undead/TombOfRelics/TombOfRelics.mdx",
+    "scale": 0.9,
+    "base": "utom"
+  },
+  "n01W": {
+    "model": "buildings/other/MagicVault/MagicVault.mdx",
+    "scale": 0.8,
+    "base": "nmgv"
+  },
+  "usap": {
+    "model": "buildings/undead/SacrificialPit/SacrificialPit.mdx",
+    "scale": 1.0,
+    "base": "usap"
+  },
+  "o005": {
+    "model": "buildings/orc/TaurenTotem/TaurenTotem.mdx",
+    "scale": 0.9,
+    "base": "otto"
+  },
+  "u00D": {
+    "model": "buildings/undead/Graveyard/Graveyard.mdx",
+    "scale": 1.0,
+    "base": "ugrv"
+  }
+}

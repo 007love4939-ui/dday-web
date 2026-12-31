@@ -79,7 +79,7 @@ test('Slow spectator drops obsolete snapshots without slowing the host and recei
 })
 
 test('Dead socket heartbeat hands control to a temporary bot until the owner resumes',async t=>{
-  const {peer}=await arena(t,{heartbeatMs:100,staleMs:1200})
+  const {peer}=await arena(t,{heartbeatMs:100,staleMs:1200,countdownMs:30})
   const host=await peer(),guest=await peer(false)
   host.send('create',{mode:'online',size:1,team:0})
   const {room}=await host.take('room')
@@ -88,6 +88,12 @@ test('Dead socket heartbeat hands control to a temporary bot until the owner res
   guest.send('change',{ready:true})
   await host.take('room',m=>m.room.slots.some(p=>p.id===slot&&p.ready))
   host.send('start')
+  await Promise.all([host,guest].map(async (player,team)=>{
+    await player.take('room',m=>m.room.phase==='pick')
+    player.send('pick',{hero:team?'Uear':'Hmkg',lock:true})
+    await player.take('prepare')
+    player.send('loaded')
+  }))
   const hero=m=>m.state.units.find(u=>u.kind==='hero'&&u.slot===slot)
   const taken=await host.take('state',m=>hero(m)?.temporaryBot)
   assert(hero(taken).bot)

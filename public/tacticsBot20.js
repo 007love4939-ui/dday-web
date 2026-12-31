@@ -2,14 +2,13 @@ import { classicSkill } from './classicSkill19.js'
 import { classicDamageFactor } from './events19.js'
 import { physicalHit } from './heroStats19.js'
 import { classicHitDelay } from './classicAttack19.js'
-import { BASES } from './world.js'
+import { atFountain, fountainRate } from './fountains28.js'
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const life=u=>u.hp/Math.max(1,u.maxHp)
 const building=u=>u.kind==='tower'||u.kind==='base'
 const immune=(s,u)=>u.immuneUntil>s.time||u.liftUntil>s.time||u.spawnUntil>s.time
 const fixedReach=(h,t)=>h.range+(t.kind==='base'?165:65)
-const nearFountain=u=>u.team<2 && Math.hypot(u.x-BASES[u.team][0],u.y-BASES[u.team][1])<765
 const controls=new Set(['hammer','shard','stomp','impale','net','freeze','hex','sleep','cyclone','trap'])
 const lines=new Set(['wave','fork','impale','swarm','breath'])
 const cones=new Set(['fork','swarm','breath'])
@@ -44,7 +43,7 @@ export function burstDamage(s,h,u,a,rank){
 
 export function forecast(s,h,def,u,d){
   if(immune(s,u)||u.invulnerable)return false
-  const required=u.hp+(u.shield||0)+Math.max(0,u.hpRegen||0)+(nearFountain(u)?u.maxHp*.16:0)
+  const required=u.hp+(u.shield||0)+Math.max(0,u.hpRegen||0)+(atFountain(s,u)?u.maxHp*fountainRate:0)
   const hit=d<=h.range && classicHitDelay(s,h,u)<1.05 ? physicalHit(h,u)*classicDamageFactor(h,u) : 0
   let best=hit
   if(h.castAt<=s.time+.4 && !(h.silenceUntil>s.time)){

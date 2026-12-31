@@ -67,7 +67,7 @@ export const manual = `<div class="manual">
 <dt>MOBA</dt><dd>Kiếm ưu tiên tướng, sau đó đến lính và trụ. Giữ để đánh liên tục. Kéo kiếm về phía địch, thả khi thấy vòng đỏ để khóa. Nhấn Dừng để bỏ khóa. Nút mũ lính ưu tiên kết liễu. Nút tháp chỉ đánh công trình.</dd>
 <dt>Học nhanh</dt><dd>Chạm dấu ＋ vàng ở góc chiêu để dùng 1 điểm. Dấu ＋ cạnh chân dung tăng cả ba chỉ số. Chấm vàng là bậc đã học.</dd>
 <dt>Xem kỹ năng</dt><dd>Rê chuột, giữ 0,4 giây hoặc chạm chiêu chưa học để xem thông tin. Thả sau khi xem sẽ không tung chiêu. Nhấn K hoặc chạm hình quyển sách để xem mọi bậc và thử hiệu ứng. Shift + Q/W/E/R mở đúng chiêu trong sách.</dd>
-<dt>Q W E R</dt><dd>Chọn chiêu rồi chạm mục tiêu. Bấm chiêu lần hai để tự chọn mục tiêu. Chạm vào chiêu chưa học để xem thông tin.</dd>
+<dt>Q W E R</dt><dd>Chiêu dùng trên bản thân hoặc đánh quanh người có tầm “Bản thân”. Bấm một lần để tung chiêu. Với chiêu cần ngắm, chọn mục tiêu hoặc bấm lần hai để tự chọn. Chạm vào chiêu chưa học để xem thông tin.</dd>
 <dt>F · X</dt><dd>Tự đánh · Dừng. Di chuyển sẽ hủy tự đánh.</dd>
 <dt>Về căn cứ</dt><dd>Đi bộ, dùng Cuộn dịch chuyển trong túi hoặc dùng kỹ năng riêng của tướng. Ở chế độ Cổ điển, cuộn giá 400 vàng và cần 1 giây để niệm.</dd>
 <dt>B · Tab · Esc</dt><dd>Cửa hàng · Bảng điểm · Menu hoặc hủy chọn.</dd>
@@ -75,5 +75,5 @@ export const manual = `<div class="manual">
 <dt>Space</dt><dd>Bám theo tướng. Chạm chân dung để bật lại.</dd>
 </dl>
 <h3>Chơi chung</h3>
-<p>Trên PC cùng mạng, mở CHOI_LAN_V25.cmd và bấm Tạo phòng hoặc Tham gia. Trên điện thoại, quét mã trong Mời · QR rồi bấm Tham gia. Online dùng chung địa chỉ máy chủ công khai. Đổi phe hoặc tướng nếu muốn rồi bấm Sẵn sàng. Chủ phòng có thể thêm Bot vào ô trống.</p>
+<p>Trên PC cùng mạng, mở CHOI_LAN_V30.cmd và bấm Tạo phòng hoặc Tham gia. Trên điện thoại, quét mã trong Mời · QR rồi bấm Tham gia. Online dùng chung địa chỉ máy chủ công khai. Chọn phe rồi bấm Sẵn sàng. Chủ phòng thêm Bot nếu cần và bấm Bắt đầu. Bạn có 60 giây để chọn và khóa tướng. Khi hết giờ, máy chủ giữ tướng đang chọn nếu còn trống hoặc chọn ngẫu nhiên cho bạn. Mỗi đội được cấm một tướng đối thủ trong 20 giây nếu bật Cấm chọn.</p>
 <p class="muted">Bản đồ DDay Judgement 19.9b của Dh-Neo và DDay Team. Bản chuyển thể dùng luật và chỉ số đã điều chỉnh.</p></div>`

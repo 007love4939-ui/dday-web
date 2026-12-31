@@ -33,7 +33,7 @@ export function classicSkill(s,d,rank) {
   const field=(key,fallback)=>data[key]?.[r-1]??fallback
   const cost=field('amcs',d.cost)
   const cd=field('acdn',d.cd)
-  const selfCast=centered.has(d.type)
+  const selfCast=d.selfCast===true||centered.has(d.type)
   const range=selfCast?0:field('aran',d.range)
   const radius=field('aare',d.radius)
   const skill={...d,levelData:data,classicRank:r,cost,cd,range,radius,selfCast,

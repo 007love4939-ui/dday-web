@@ -31,6 +31,9 @@ export function preview(root,team,{silentSelection=false}={}){
  function playSpell(){
    if(!spell||!spells||!ready||shown)return
    const event={id:1,kind:'skill',skillId:spell.id,team,x:spell.passiveAura?0:Math.min(139,camera.right*.68),y:0,source:1,fromX:0,fromY:0}
+   // Thunder Clap's additive strips assume an opaque ground plane. On a transparent
+   // preview canvas the regular 2D shockwave keeps the background visible.
+   if(spell.id==='AHtc'&&root.id==='pick29')return
    shown=spells.cast(event,[],now)
    el.dataset.spell=shown?spell.id:''
  }
@@ -117,7 +120,7 @@ export function preview(root,team,{silentSelection=false}={}){
    playSpell()
    spells?.frame(camera,ctx,[],now,()=>0,project,w/(2*camera.right))
    if(spell&&!shown&&age<1.25&&drawEffects){
-     const self=spell.passiveAura||['buff','shield','heal','aura','summon','blink'].includes(spell.kind)
+     const self=spell.id==='AHtc'||spell.passiveAura||['buff','shield','heal','aura','summon','blink'].includes(spell.kind)
      const x=self?w*.5:w*.5+Math.min(w*.31,h*.51),y=self?h*.59:h*.64
      const event={id:1,t:cast,kind:spell.kind==='heal'?'heal':'skill',team,x,y,
        element:spell.element,skillId:spell.id,skill:spell.kind,fromX:w*.50,fromY:h*.45}
@@ -162,6 +165,7 @@ export function preview(root,team,{silentSelection=false}={}){
    },
    cast(s){
      spell=s;cast=now;shown=false
+     if(root.id==='pick29'){spells?.clear();el.dataset.spell=''}
      spellSound({skillId:s.id,kind:'skill'},0,true)
      if(auto)yaw=-.83
    },

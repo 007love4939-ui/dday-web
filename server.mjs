@@ -1,3 +1,4 @@
+import { deposit30 } from './public/trade30.js'
 import { teamView } from './public/vision22.js'
 import http from 'node:http'
 import { createReadStream, realpathSync } from 'node:fs'
@@ -35,7 +36,7 @@ async function serve(req, res) {
   if (url === '/health') {
     res.setHeader('Content-Type','application/json')
     res.setHeader('Cache-Control','no-store')
-    return finish(200, JSON.stringify({ok:true,game:'Judgement',version:'0.25.0'}))
+    return finish(200, JSON.stringify({ok:true,game:'Judgement',version:'0.30.0'}))
   }
   if (url === '/') url = '/index.html'
   if (!url.startsWith('/') || /[\\:\u0000-\u001f]/.test(url) ||
@@ -109,7 +110,8 @@ function send(ws, msg) {
 }
 function error(ws, message) { send(ws, {type:'error', message}) }
 function plain(s) {
-  return {id:s.id, team:s.team, hero:s.hero, name:s.name, level:s.level, bot:s.bot, ready:s.ready, connected:s.connected}
+  return {id:s.id, team:s.team, hero:s.hero, locked:!!s.locked, loaded:!!s.loaded,
+    name:s.name, level:s.level, bot:s.bot, ready:s.ready, connected:s.connected}
 }
 function parseAction(a) {
   if (!a || typeof a !== 'object') return
@@ -137,6 +139,10 @@ function parseAction(a) {
       if (Number.isInteger(index) && index>=0 && index<6 && (item===undefined || typeof item==='string' && item.length<=64))
         return {type,index,item}
       break
+    case 'market30':
+      if (typeof a.site==='string' && /^[a-zA-Z0-9_-]{4,16}$/.test(a.site) &&
+          typeof item==='string' && /^[a-zA-Z0-9_-]{3,24}$/.test(item)) return {type,site:a.site,item}
+      break
     case 'classicShop':
       if (a.op==='buy' && typeof item==='string' && item.length<=64) return {type,op:'buy',item}
       if (a.op==='transfer' && Number.isSafeInteger(target) && target>=0 && target<10 &&
@@ -154,6 +160,9 @@ export function createServer(options = {}) {
   const mode = options.mode || process.env.GAME_MODE || 'both'
   if (!['both','lan','online'].includes(mode)) throw Error('GAME_MODE must be both, lan or online')
   const grace = options.graceMs ?? 90000
+  const phaseMs = {ban:options.banMs ?? 20000, pick:options.pickMs ?? 60000,
+    reveal:options.revealMs ?? 5000, loading:options.loadingMs ?? 35000, countdown:options.countdownMs ?? 3000}
+  const botLeadMs = options.botLeadMs ?? Math.min(10000, phaseMs.pick/6)
   const heartbeatMs = options.heartbeatMs ?? 5000
   const staleMs = options.staleMs ?? 15000
   const server = http.createServer(serve)
@@ -192,11 +201,12 @@ export function createServer(options = {}) {
   }
   function fighters(r) { return [...r.slots.values()].filter(s=>!s.observer).sort((a,b)=>a.id-b.id) }
   function captain(r,team) {
-    return fighters(r).find(s=>s.team===team && !s.bot && s.connected)?.id ?? r.host
+    return fighters(r).find(s=>s.team===team && !s.bot && s.connected)?.id ??
+      (r.rules==='botbattle' ? r.host : null)
   }
   function communicate(s,m) {
     const r=s.r, ws=s.ws
-    const teamOnly=m.channel==='team' || m.type==='pingMap'
+    const teamOnly=m.channel==='team' || m.type==='pingMap' || !!r.deadline
     if (s.observer && teamOnly) return error(ws,'Khán giả chỉ có kênh chung.')
     const msg={type:m.type,from:s.id,name:s.name,team:s.team,channel:teamOnly?'team':'all'}
     const now=Date.now()
@@ -209,7 +219,7 @@ export function createServer(options = {}) {
       s.chatTimes.push(now)
     } else {
       const [l,b,right,top]=BOUNDS
-      if (!r.state || r.state.winner!=null || !Number.isFinite(m.x) || !Number.isFinite(m.y) ||
+      if (r.phase!=='playing' || r.state.winner!=null || !Number.isFinite(m.x) || !Number.isFinite(m.y) ||
           m.x<l || m.y<b || m.x>right || m.y>top) return error(ws,'Vị trí đánh dấu không hợp lệ.')
       if (s.pingAt>now) return
       s.pingAt=now+800
@@ -223,18 +233,18 @@ export function createServer(options = {}) {
     return {code:r.code, size:r.size, mode:r.mode, rules:r.rules, fog:r.fog, locked:!!r.lock,
       hostName:r.slots.get(r.host)?.name, players:users.length, capacity,
       freeTeams:r.rules==='botbattle'?[]:[0,1].filter(t=>free(r,t)!=null),
-      playing:!!r.state, pickMode:r.pickMode}
+      playing:r.phase==='playing', pickMode:r.pickMode}
   }
   function lanDirectory(){
     const result=[]
     for(const r of rooms.values()){
       if(r.mode!=='lan'||r.state?.winner!=null||!r.slots.get(r.host)?.connected)continue
-      result.push(summary(r))
+      result.push({...summary(r),playing:r.phase!=='lobby'})
     }
     return result
   }
   function list(ws) {
-    send(ws, {type:'list', rooms:[...rooms.values()].filter(r => (!r.state || r.rules==='botbattle' && r.state.winner==null) && r.slots.get(r.host)?.connected).map(summary),
+    send(ws, {type:'list', rooms:[...rooms.values()].filter(r => (r.phase==='lobby' || r.rules==='botbattle' && r.state.winner==null) && r.slots.get(r.host)?.connected).map(summary),
       addresses:ws.local ? lan : [],
       ...(ws.local&&ws.lanMenu?{lanRooms:lanDirectory(),...network.directory(ws)}:{})})
   }
@@ -251,11 +261,14 @@ export function createServer(options = {}) {
   }
   function roomUpdate(r) {
     const room = {...summary(r), slots:fighters(r).map(plain), host:r.host,
+      phase:r.phase, deadline:r.deadline, serverNow:Date.now(),
       observers:[...r.slots.values()].filter(s=>s.observer).map(plain), lockedSeats:[...r.lockedSeats],
       autoFill:r.autoFill, level:r.level, settings:r.settings, bans:r.bans, captains:[captain(r,0),captain(r,1)],
       swap:r.swap || null}
-    for (const s of r.slots.values()) send(s.ws, {type:'room',room,slot:s.id})
-    notifyLists()
+    const blind=r.phase==='pick'||r.phase==='ban'
+    const views=blind ? [0,1].map(team=>({...room,slots:room.slots.map(p=>p.team===team?p:{...p,hero:null})})) : [room,room]
+    for (const s of r.slots.values()) send(s.ws, {type:'room',room:s.observer?room:views[s.team],slot:s.id})
+    if (r.phase==='lobby'||r.phase==='playing') notifyLists()
   }
   function auth(s, ws) {
     if (s.ws && s.ws !== ws) {
@@ -283,7 +296,7 @@ export function createServer(options = {}) {
       hero.auto = false
       hero.temporaryBot = temporary
       hero.thinkAt = 0
-      if (!enabled && s.r.state.winner == null) sim.command(s.r.state,s.id,{type:'stop'})
+      if (!enabled && s.r.phase==='playing' && s.r.state.winner == null) sim.command(s.r.state,s.id,{type:'stop'})
     }
   }
   function dispose(r) {
@@ -300,16 +313,31 @@ export function createServer(options = {}) {
     r.swap = null
     s.connected = false
     s.ready = false
+    s.loaded = false
+    if (permanent && s.token && !s.observer && r.phase==='playing' && r.state?.rules==='classic' && r.state.winner==null) {
+      const hero=r.state.units.find(u=>u.kind==='hero' && u.slot===s.id)
+      if(hero)deposit30(r.state,hero)
+    }
     takeover(s, true, !permanent)
     if (permanent) {
       sessions.delete(s.token)
       s.token = null
       s.until = 0
-      if (!r.state || s.observer) r.slots.delete(s.id)
+      if (r.phase==='lobby' || s.observer) r.slots.delete(s.id)
+      else {
+        // A permanent departure after start leaves a full bot seat, even before the world exists.
+        s.bot=true
+        s.connected=true
+        s.ready=true
+        s.loaded=!!r.state
+      }
     } else s.until = Date.now() + grace
     const users = [...r.slots.values()].filter(p => p.token)
     if (!users.length) return dispose(r)
     if (r.host === s.id) r.host = (users.find(p => p.connected) || users[0]).id
+    if (permanent && r.phase==='ban') return checkBans(r)
+    if (permanent && r.phase==='pick') return checkPicks(r)
+    if (permanent && r.phase==='loading') return checkLoaded(r)
     roomUpdate(r)
   }
   function free(r, team) {
@@ -319,18 +347,21 @@ export function createServer(options = {}) {
     const team = id < 5 ? 0 : 1
     const old=r.slots.get(id)
     const keep=r.pickMode==='random' && old && !r.bans.includes(old.hero)
-    return {id,team,r,hero:keep ? old.hero : choose(r,team,hero,id),name:'Bot '+(id+1),level:lv,bot:true,ready:true,connected:true}
+    const pick=r.rules==='botbattle' ? (keep ? old.hero : choose(r,team,hero,id)) : null
+    return {id,team,r,hero:pick,name:'Bot '+(id+1),level:lv,bot:true,ready:true,connected:true}
   }
   function enter(ws,m) {
     if (ws.slot) return error(ws,'Bạn đã ở trong một phòng.')
     if (m.type === 'resume') {
       const s = sessions.get(m.token)
       if (!s || s.until && Date.now() > s.until) return error(ws,'Phiên đã hết hạn.')
+      if (s.r.phase==='loading') s.loaded=false
       auth(s,ws)
       if (!s.r.slots.get(s.r.host)?.connected) s.r.host = s.id
       takeover(s,false)
       roomUpdate(s.r)
-      if (s.r.state) snapshot(s.r,s)
+      if (s.r.phase==='playing') snapshot(s.r,s)
+      else if (s.r.state) sendPrepare(s.r,s)
       return
     }
     let r
@@ -351,11 +382,11 @@ export function createServer(options = {}) {
       if (!['random','draft','free'].includes(pickMode)) return error(ws,'Cách chọn tướng không hợp lệ.')
       r = {code, size:m.size, mode:region, rules, fog:m.fog===true, settings, pickMode, bans:[], lockedSeats:new Set(),
         autoFill:m.autoFill !== false, level:level(m.level) ? m.level : sim.DEFAULT_BOT_LEVEL, lock:password ? digest(password) : null,
-        slots:new Map(), state:null, host:null}
+        slots:new Map(), state:null, host:null, phase:'lobby', deadline:0}
     } else {
       if (ws.nextJoin > Date.now()) return error(ws,'Vui lòng chờ trước khi thử lại.')
       r = rooms.get(typeof m.code === 'string' ? m.code.trim().toUpperCase() : '')
-      if (!r || m.mode!=null&&m.mode!==r.mode || r.state && (r.rules!=='botbattle' || r.state.winner!=null) || !r.slots.get(r.host)?.connected)
+      if (!r || m.mode!=null&&m.mode!==r.mode || r.phase!=='lobby' && (r.rules!=='botbattle' || r.state.winner!=null) || !r.slots.get(r.host)?.connected)
         return error(ws,'Phòng không tồn tại hoặc đã bắt đầu.')
       if (r.lock && !timingSafeEqual(r.lock, digest(password))) {
         if (++ws.bad >= 4) ws.nextJoin = Date.now() + 5000
@@ -375,7 +406,7 @@ export function createServer(options = {}) {
       if (id>=26) return error(ws,'Đã đủ 16 khán giả.')
       if (m.type==='create') for (const t of [0,1]) for (let i=t*5; i<t*5+r.size; i++) r.slots.set(i,bot(r,i,r.level))
     } else if (id === undefined) return error(ws,'Phe này đã đầy. Hãy chọn phe khác hoặc nhờ chủ phòng bỏ Bot.')
-    const s = {r,id,team,observer,hero:observer?null:choose(r,team,m.hero),name:name(m.name),level:r.level,ready:observer}
+    const s = {r,id,team,observer,hero:null,name:name(m.name),level:r.level,ready:observer}
     r.slots.set(id,s)
     if (r.host == null) { r.host = id; rooms.set(r.code,r) }
     auth(s,ws)
@@ -398,6 +429,8 @@ export function createServer(options = {}) {
     roomUpdate(r)
   }
   function handle(ws,m) {
+    if (m.type==='net19' && m.op==='invite' && ws.slot && ws.slot.r.phase!=='lobby')
+      return send(ws,{type:'net19',op:'error',message:'Phòng đã bắt đầu.'})
     if (network.handle(ws,m)) return
     if (m.type==='ping') {
       if (Number.isSafeInteger(m.at)) send(ws,{type:'pong',at:m.at})
@@ -412,17 +445,39 @@ export function createServer(options = {}) {
     if (!s) return m.type === 'leave' ? send(ws,{type:'left'}) : error(ws,'Bạn chưa tham gia phòng.')
     const r = s.r
     if (m.type === 'leave') { release(s,true); return send(ws,{type:'left'}) }
+    // Enforce the deadline even for messages received between two server ticks.
+    if (r.deadline) advancePhase(r,Date.now())
     if (m.type==='chat' || m.type==='pingMap') return communicate(s,m)
     if (m.type === 'action') {
       if (s.observer) return error(ws,'Khán giả không thể điều khiển Bot.')
-      if (!r.state || r.state.winner != null) return error(ws,'Trận không hoạt động.')
+      if (r.phase!=='playing' || r.state.winner != null) return error(ws,'Trận không hoạt động.')
       const action = parseAction(m.action)
       if (!action) return error(ws,'Lệnh không hợp lệ.')
       const msg = sim.command(r.state,s.id,action)
       if (msg) error(ws,msg)
       return
     }
-    if (r.state) return error(ws,'Trận đã bắt đầu.')
+    if (r.phase==='ban' && m.type==='ban') {
+      if (captain(r,s.team)!==s.id || !heroes[1-s.team].includes(m.hero))
+        return error(ws,'Đội trưởng chỉ cấm tướng phe đối thủ.')
+      if (banned(r,1-s.team)) return error(ws,'Đã cấm một tướng của phe này.')
+      r.bans.push(m.hero)
+      return checkBans(r)
+    }
+    if (r.phase==='pick' && m.type==='pick') {
+      if (s.locked) return error(ws,'Bạn đã khóa tướng.')
+      if (!heroes[s.team].includes(m.hero) || r.bans.includes(m.hero))
+        return error(ws,'Tướng bị cấm hoặc không thuộc phe bạn.')
+      if (fighters(r).some(p=>p.locked && p.hero===m.hero)) return error(ws,'Đồng đội đã khóa tướng này.')
+      if (m.lock===true) lockHero(r,s,m.hero)
+      else s.hero=m.hero
+      return checkPicks(r)
+    }
+    if (m.type==='loaded' && ['loading','countdown','playing'].includes(r.phase)) {
+      if (r.phase==='loading' && !s.loaded) { s.loaded=true; checkLoaded(r) }
+      return
+    }
+    if (r.phase!=='lobby') return error(ws,'Trận đã bắt đầu.')
     if (m.type==='swap') {
       const p=r.slots.get(m.slot)
       if (s.observer || !p || p.observer || p===s || !p.connected) return error(ws,'Không thể đổi chỗ này.')
@@ -441,7 +496,7 @@ export function createServer(options = {}) {
     }
     if (m.type==='ban') {
       const team=heroes.findIndex(list=>list.includes(m.hero))
-      if (r.pickMode!=='draft' || team<0 || captain(r,1-team)!==s.id)
+      if (r.rules!=='botbattle' || r.pickMode!=='draft' || team<0 || captain(r,1-team)!==s.id)
         return error(ws,'Đội trưởng chỉ cấm tướng phe đối thủ.')
       if (r.bans.some(id=>heroes[team].includes(id))) return error(ws,'Đã cấm một tướng của phe này.')
       r.bans.push(m.hero)
@@ -453,6 +508,7 @@ export function createServer(options = {}) {
     }
     if (m.type === 'change') {
       if (s.observer) return error(ws,'Khán giả không có vị trí điều khiển.')
+      if (m.hero!=null) return error(ws,'Chọn tướng sau khi chủ phòng bắt đầu.')
       if (m.team != null && m.team !== s.team || m.slot!=null && s.id!==m.slot) {
         const nextTeam=m.team??(m.slot<5?0:1)
         if (!validTeam(nextTeam)) return error(ws,'Phe không hợp lệ.')
@@ -462,14 +518,9 @@ export function createServer(options = {}) {
         r.swap=null
         r.slots.delete(s.id)
         if (r.host === s.id) r.host = id
-        if (s.team!==nextTeam) s.hero=choose(r,nextTeam,m.hero)
         s.id = id; s.team = nextTeam; s.ready = false
         r.slots.set(id,s)
         send(ws,{type:'session',token:s.token,slot:id})
-      } else if (m.hero != null && m.hero !== s.hero) {
-        if (r.pickMode==='random' || !available(r,s.team,m.hero,s.id))
-          return error(ws,'Tướng bị cấm, đã được chọn hoặc không thuộc phe này.')
-        s.hero = m.hero; s.ready = false
       }
       if (typeof m.ready === 'boolean') s.ready = m.ready
       return roomUpdate(r)
@@ -486,7 +537,7 @@ export function createServer(options = {}) {
       const id = m.slot
       if (!validSeat(r,id) || r.lockedSeats.has(id) ||
         !(m.level === -1 || level(m.level))) return error(ws,'Ô hoặc độ khó Bot không hợp lệ.')
-      if (m.hero!=null && (r.pickMode==='random' || !available(r,id<5?0:1,m.hero,id)))
+      if (m.hero!=null && (r.rules!=='botbattle' || r.pickMode==='random' || !available(r,id<5?0:1,m.hero,id)))
         return error(ws,'Không thể chọn tướng này cho Bot.')
       const old = r.slots.get(id)
       if (old && !old.bot) return error(ws,'Ô này đã có người chơi.')
@@ -495,7 +546,7 @@ export function createServer(options = {}) {
       return roomUpdate(r)
     }
     if (m.type !== 'start') return error(ws,'Yêu cầu không hợp lệ.')
-    if (r.pickMode==='draft' && r.bans.length<2) return error(ws,'Hãy cấm một tướng của mỗi phe.')
+    if (r.rules==='botbattle' && r.pickMode==='draft' && r.bans.length<2) return error(ws,'Hãy cấm một tướng của mỗi phe.')
     const active=[0,1].map(t=>r.size-[...r.lockedSeats].filter(id=>Math.floor(id/5)===t).length)
     if (active[0]!==active[1] || ![1,2,3,5].includes(active[0]))
       return error(ws,'Mở số ô bằng nhau ở hai phe, mỗi bên 1, 2, 3 hoặc 5 ô.')
@@ -507,14 +558,107 @@ export function createServer(options = {}) {
       if (!r.slots.has(id) && !r.lockedSeats.has(id)) r.slots.set(id,bot(r,id,r.level))
     }
     r.swap=null
-    if (r.pickMode==='random') for (const p of fighters(r)) p.hero=choose(r,p.team,undefined,p.id)
-    r.state = sim.createGame({size:active[0], rules:r.rules, settings:r.settings, slots:fighters(r).map(plain),
+    r.activeSize=active[0]
+    notifyLists()
+    if (r.rules==='botbattle') {
+      if (r.pickMode==='random') for (const p of fighters(r)) p.hero=choose(r,p.team,undefined,p.id)
+      makeWorld(r)
+      return play(r)
+    }
+    if (r.pickMode==='draft') {
+      setPhase(r,'ban')
+      return checkBans(r)
+    }
+    if (r.pickMode==='random') {
+      for (const p of fighters(r)) autoPick(r,p)
+      setPhase(r,'reveal')
+      return roomUpdate(r)
+    }
+    beginPick(r)
+  }
+  function setPhase(r,phase) {
+    r.phase=phase
+    r.deadline=phase==='playing' ? 0 : Date.now()+phaseMs[phase]
+  }
+  function banned(r,team) {
+    return r.bans.some(id=>heroes[team].includes(id))
+  }
+  function checkBans(r,expired=false) {
+    const seats=fighters(r)
+    for (const team of [0,1]) {
+      if (!banned(r,team) && (expired || !seats.some(p=>p.team!==team && p.token)))
+        r.bans.push(choose(r,team))
+    }
+    if (r.bans.length===2) return beginPick(r)
+    roomUpdate(r)
+  }
+  function beginPick(r) {
+    setPhase(r,'pick')
+    r.botAt=r.deadline-botLeadMs
+    roomUpdate(r)
+  }
+  function lockHero(r,s,id) {
+    // Previews are shared with the team but don't reserve a hero. First lock wins.
+    for (const p of r.slots.values()) if (!p.locked && p.hero===id) p.hero=null
+    s.hero=id
+    s.locked=true
+  }
+  function autoPick(r,s) {
+    // Honor a preview if possible. Random fallback avoids even tentative teammate choices.
+    lockHero(r,s,s.hero || choose(r,s.team,undefined,s.id))
+  }
+  function checkPicks(r,expired=false) {
+    const seats=fighters(r)
+    if (expired) for (const p of seats) if (p.token && !p.locked) autoPick(r,p)
+    const done=seats.every(p=>!p.token || p.locked)
+    if (done || !r.botAt || Date.now()>=r.botAt) {
+      for (const p of seats) if (!p.token && !p.locked) autoPick(r,p)
+      r.botAt=0
+    }
+    if (!done) return roomUpdate(r)
+    beginLoading(r)
+  }
+  function makeWorld(r) {
+    r.state = sim.createGame({size:r.activeSize, rules:r.rules, settings:r.settings, slots:fighters(r).map(plain),
       fog:r.fog,seed:randomInt(1,0x7fffffff)})
-    r.next = performance.now() + 50
     r.frame = 0
     r.tick = 0
+    for (const p of fighters(r)) {
+      p.locked=true
+      p.loaded=!p.token
+      if (p.token && !p.connected) takeover(p,true,true)
+    }
+  }
+  function sendPrepare(r,s) {
+    if (s.ws) send(s.ws,{type:'prepare',tick:0,state:viewForSeat(r,s)})
+  }
+  function beginLoading(r) {
+    makeWorld(r)
+    setPhase(r,'loading')
+    roomUpdate(r)
+    for (const p of fighters(r)) sendPrepare(r,p)
+  }
+  function checkLoaded(r,expired=false) {
+    if (expired || fighters(r).every(p=>p.loaded)) setPhase(r,'countdown')
+    roomUpdate(r)
+  }
+  function play(r) {
+    setPhase(r,'playing')
+    r.next = performance.now() + 50
     roomUpdate(r)
     snapshot(r)
+  }
+  function advancePhase(r,now) {
+    if (now>=r.deadline) {
+      switch(r.phase) {
+        case 'ban': return checkBans(r,true)
+        case 'pick': return checkPicks(r,true)
+        case 'reveal': return beginLoading(r)
+        case 'loading': return checkLoaded(r,true)
+        case 'countdown': return play(r)
+      }
+    }
+    if (r.phase==='pick' && r.botAt && now>=r.botAt) checkPicks(r)
   }
   function viewForSeat(r,s) {
     return s.observer ? r.state : teamView(r.state,s.team)
@@ -568,8 +712,9 @@ export function createServer(options = {}) {
   const tick = setInterval(() => {
     const t = performance.now()
     for (const r of rooms.values()) {
-      if (!r.state || r.state.winner != null || t < r.next) continue
       try {
+        if (r.deadline) { advancePhase(r,Date.now()); continue }
+        if (r.phase!=='playing' || r.state.winner != null || t < r.next) continue
         // Advance fixed 50ms steps; one late frame never causes an unlimited catch-up burst.
         let due = 0
         while (r.next <= t && r.state.winner == null && due < 5) {

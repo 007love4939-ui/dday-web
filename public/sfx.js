@@ -62,7 +62,43 @@ function unlock(){
   }catch{ctx=master=undefined}
 }
 
+// Mix a single positional loop regardless of the number of affected units.
+let fountainLoop, fountainRequest
+export function fountainSound(gain,pan=0){
+  if(!(gain>0)||muted||globalThis.document?.hidden){
+    fountainRequest=null
+    if(fountainLoop){
+      const {source,level}=fountainLoop
+      level.gain.setTargetAtTime(0,ctx.currentTime,.035)
+      source.stop(ctx.currentTime+.18)
+      fountainLoop=null
+    }
+    return
+  }
+  if(fountainLoop){
+    fountainLoop.level.gain.setTargetAtTime(gain,ctx.currentTime,.1)
+    fountainLoop.panner?.pan.setTargetAtTime(pan,ctx.currentTime,.1)
+  }else if(!fountainRequest&&ctx?.state==='running'&&master){
+    const request=fountainRequest={}
+    load('fountain28').then(buffer=>{
+      if(fountainRequest!==request)return
+      fountainRequest=null
+      if(!buffer||muted||globalThis.document?.hidden)return
+      const source=ctx.createBufferSource(),level=ctx.createGain(),panner=ctx.createStereoPanner?.()
+      source.buffer=buffer;source.loop=true
+      level.gain.value=0;level.gain.setTargetAtTime(gain,ctx.currentTime,.15)
+      source.connect(level)
+      if(panner){panner.pan.value=pan;level.connect(panner);panner.connect(master)}
+      else level.connect(master)
+      source.onended=()=>{source.disconnect();level.disconnect();panner?.disconnect()}
+      source.start()
+      fountainLoop={source,level,panner}
+    })
+  }
+}
+
 export function stopAudio(group){
+  if(!group||group==='battle')fountainSound(0)
   if(group)groups.set(group,(groups.get(group)||0)+1)
   else{generation++;last.clear()}
   for(const v of voices)if(!group||group===v.group){
