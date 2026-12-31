@@ -64,7 +64,7 @@ export function lanBrowser({modal,close,enter,toast}){
     let hint=''
     if(!endpoint)hint='Quét mã QR của chủ phòng bằng camera hoặc nhập máy chủ trong Kết nối nâng cao.'
     else if(!connected)hint=connecting?'Đang tìm phòng…':'Chưa kết nối được. Bấm Làm mới hoặc quét lại mã QR của chủ phòng.'
-    else if(isolated)hint='Để chơi cùng máy khác, mở CHOI_LAN_V32.cmd trên PC đã kết nối Wi-Fi.'
+    else if(isolated)hint='Để chơi cùng máy khác, mở CHOI_LAN_V33.cmd trên PC đã kết nối Wi-Fi.'
     else if(!rows.length)hint=loaded?'Chưa có phòng. Bạn có thể tạo phòng hoặc quét mã QR của chủ phòng.':'Đang tìm phòng…'
     const expired=connected&&loaded&&invite&&!rows.some(r=>r.invited)
     const html=(expired?'<p class="lanNotice">Phòng được mời đã đóng hoặc không còn chờ người chơi.</p>':'')+

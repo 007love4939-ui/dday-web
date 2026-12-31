@@ -64,6 +64,7 @@ import { sound,setMuted,voiceLine,setEffectsVolume,musicBus } from './sfx.js'
 import { soundtrack,percent } from './music24.js'
 import { $,esc,role,levels,teams,clock,keys,icon,pic,iconBtn,choices,options,cost,teamTabs,attrs,describe,heroCard,toolbar,manual,selfCast,toggleActive } from './ui.js'
 
+import {installer} from './install33.js'
 const lookup=(list,id)=>list.find(d=>d.id===id)
 const hero=id=>lookup(HEROES,id)
 const pool=t=>HEROES.filter(d=>d.team===t)
@@ -173,14 +174,16 @@ function chooseHero(id){
  if(room)send({type:'change',hero:id,ready:false})
  else home()
 }
+const install=installer({modal,close,toast,icon,current:()=>dialog})
 function home(){
  if(state||selection)return
  if(mode!=='solo'&&['training','survival'].includes(opts.rules))setting('rules','classic')
  if(opts.rules==='survival'&&opts.team!==0)setting('team',0)
- $('utility').innerHTML=toolbar(opts.muted)
+ if(room)$('utility').innerHTML=toolbar(opts.muted)+iconBtn('options33','options33','Tùy chọn')
  $('home').className=room?'lobby':mode==='solo'?'single':'multi'
  if(room){lobby();return}
  renderHome({mode,opts,endpoint,code,pass,connected,connecting,addresses,rooms,chosen,saved,setting,home})
+ $('utility').insertAdjacentHTML('beforeend',iconBtn('options33','options33','Tùy chọn'))
  $('utility').insertAdjacentHTML('afterbegin',iconBtn('profile24','medal','Hồ sơ và xếp hạng')+iconBtn('replays24','reload','Xem lại trận Solo'))
  if(mode!=='solo')list()
 }
@@ -754,9 +757,18 @@ function toggleSound(off){
  refreshSong()
  if(!off)sound('click')
 }
+function homeOptions(){
+ modal('options33','Tùy chọn',`<div class="pauseBody">
+   ${install.button()}
+   <button id="mix33">${icon('music')} Âm thanh</button>
+   <button id="help33">${icon('help')} Hướng dẫn</button>
+   <div class="tools">${iconBtn('fullscreen33','full','Toàn màn hình')}${iconBtn('sound33',opts.muted?'muted':'sound',opts.muted?'Bật âm thanh':'Tắt âm thanh')}</div>
+ </div>`)
+}
 function menu(){
  aim(null)
  modal('pause',online?'Tùy chọn':'Tạm dừng',`<div class="pauseBody"><button id="resume" class="cta">${icon('play')} Tiếp tục</button>
+ ${install.button()}
  ${replay?'<p>Đang xem lại trận Solo</p>':online?'<p>Trận đấu đang tiếp diễn</p>':`<button id="save">${icon('save')}Lưu trận</button>`}
  <label>Đồ họa<select id="quality">${options([['auto','Tự động'],['low','Thấp'],['medium','Trung bình'],['high','Cao'],['ultra','Ultra']],opts.quality)}</select></label>
  <label class="check"><input type="checkbox" id="showfps" ${opts.fps?'checked':''}> Hiện FPS</label>
@@ -772,6 +784,7 @@ function saveGame(){
 
 function dismiss(){
  if(dialog==='result')return
+ if(dialog==='install33')return state?menu():homeOptions()
  if(dialog==='confirm'||(state&&(dialog==='help'||dialog==='audio24')))return menu()
  if(dialog)return close()
  if(!state)return
@@ -782,6 +795,8 @@ document.addEventListener('click',e=>{
  const btn=e.target.closest('button')
  if(!btn){if(e.target===$('veil'))dismiss();return}
  const d=btn.dataset
+ if(d.add33!=null){install.request();return}
+ if(d.mode||btn.id==='start'||btn.id==='resume'||btn.id==='rejoin')install.hide()
  sound('click')
  if(d.mode){
   if(mode!==d.mode){
@@ -814,6 +829,11 @@ document.addEventListener('click',e=>{
  if(d.bag)return shop()
  switch(btn.id){
   case 'practice19':modal('training','Luyện tập','<div class="pair"><button data-practice="level">Tăng 5 cấp</button><button data-practice="dummy">Gọi mục tiêu</button><button data-practice="unlimited">'+(state.freeCast?'Bật hồi chiêu':'Bỏ hồi chiêu')+'</button><button data-practice="reset">Đặt lại vị trí và HP</button></div>');break
+  case 'later33':install.hide();break
+  case 'options33':homeOptions();break
+  case 'mix33':audioPanel();break
+  case 'sound33':toggleSound(!opts.muted);homeOptions();break
+  case 'help33':modal('help','Hướng dẫn',manual);break
   case 'profile24':openCareer({onName:name=>{setting('name',name);home()},onReplay:playReplay,hasReplay});break
   case 'replays24':library(modal,playReplay,hero);break
   case 'input19':mobile?.settings();break
@@ -821,7 +841,7 @@ document.addEventListener('click',e=>{
   case 'invite19':network.invite();break
   case 'audio24':audioPanel();break
   case 'mute':toggleSound(!opts.muted);break
-  case 'full':
+  case 'fullscreen33':case 'full':
     if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
     else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('Không thể vào toàn màn hình.'))
     else toast('Thiết bị không hỗ trợ toàn màn hình.')
@@ -942,4 +962,5 @@ const network=initNetwork({send,connect,toast,modal,close,getEndpoint:()=>endpoi
    home()
  }})
 home()
-network.start()
+const invited33=network.start()
+install.offer(invited33||new URL(location.href).searchParams.has('room')||new URL(location.href).searchParams.has('join'))

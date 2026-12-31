@@ -9,6 +9,9 @@ export const rules = ['Cổ điển','Đấu nhanh']
 export const clock = n => [Math.floor(n/60),Math.floor(n)%60].map(x=>String(x).padStart(2,'0')).join(':')
 export const keys='QWER'
 export const path = {
+  download33:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  share33:'M12 15V2m-4 4 4-4 4 4M8 10H4v11h16V10h-4',
+  options33:'M9 5l1-3h4l1 3 2 1 3-.4 2 3.6-2 2.2v2l2 2.2-2 3.5-3-.4-2 .9-1 2.4h-4l-1-2.4-2-1-3 .4-2-3.5 2-2.2v-2L2 9l2-3.6L7 6zM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0',
   music:'M9 18V5l12-3v13M9 9l12-3M9 18a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Zm12-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z',
   solo:'M17 3l4 0 0 4L9 19 5 15 17 3zm-14 10 8 8m-7-1 3-3m-4 2 2 2',
   lan:'M8 2h8v6H8zM2 16h7v6H2zm13 0h7v6h-7zm-3-8v4m-7 4v-4h14v4',
@@ -75,5 +78,5 @@ export const manual = `<div class="manual">
 <dt>Space</dt><dd>Bám theo tướng. Chạm chân dung để bật lại.</dd>
 </dl>
 <h3>Chơi chung</h3>
-<p>Trên PC cùng mạng, mở CHOI_LAN_V32.cmd và bấm Tạo phòng hoặc Tham gia. Trên điện thoại, quét mã trong Mời · QR rồi bấm Tham gia. Online dùng chung địa chỉ máy chủ công khai. Chọn phe rồi bấm Sẵn sàng. Chủ phòng thêm Bot nếu cần và bấm Bắt đầu. Bạn có 60 giây để chọn và khóa tướng. Khi hết giờ, máy chủ giữ tướng đang chọn nếu còn trống hoặc chọn ngẫu nhiên cho bạn. Mỗi đội được cấm một tướng đối thủ trong 20 giây nếu bật Cấm chọn.</p>
+<p>Trên PC cùng mạng, mở CHOI_LAN_V33.cmd và bấm Tạo phòng hoặc Tham gia. Trên điện thoại, quét mã trong Mời · QR rồi bấm Tham gia. Online dùng chung địa chỉ máy chủ công khai. Chọn phe rồi bấm Sẵn sàng. Chủ phòng thêm Bot nếu cần và bấm Bắt đầu. Bạn có 60 giây để chọn và khóa tướng. Khi hết giờ, máy chủ giữ tướng đang chọn nếu còn trống hoặc chọn ngẫu nhiên cho bạn. Mỗi đội được cấm một tướng đối thủ trong 20 giây nếu bật Cấm chọn.</p>
 <p class="muted">Bản đồ DDay Judgement 19.9b của Dh-Neo và DDay Team. Bản chuyển thể dùng luật và chỉ số đã điều chỉnh.</p></div>`
