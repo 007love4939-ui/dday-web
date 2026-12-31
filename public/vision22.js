@@ -62,7 +62,7 @@ export function teamView(s,team){
   }))
   const visible=units.map(u=>{
     if(u.team===team)return u
-    const {goal,route,mines,portalGoal,aim,bolts,windup,...view}=u
+    const {goal,route,mines,portalGoal,aim,bolts,windup,step31,stepAttack31,lureAfter31,...view}=u
     if(!ids.has(u.target))view.target=0
     return view
   })

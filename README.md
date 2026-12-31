@@ -1,10 +1,11 @@
+[Cách bot di chuyển và kết quả V31](BOT_V31.md)
+
 [Kết quả kiểm tra hiệu ứng V25](KET_QUA_V25.md)
 
-# DDay Judgement 19.9b · V25
+# DDay Judgement 19.9b · V31
+Trên Windows 64 bit, giải nén toàn bộ gói rồi mở **CHOI_V31.cmd** ở cạnh thư mục Judgement-V31. Chọn Solo → Cổ điển → Bắt đầu. Giữ cửa sổ máy chủ mở khi chơi và nhấn Ctrl+C khi muốn dừng.
 
-Trên Windows 64 bit, giải nén toàn bộ gói rồi mở **CHOI_V25.cmd** ở cạnh thư mục Judgement-V25. Chọn Solo → Cổ điển → Bắt đầu. Giữ cửa sổ máy chủ mở khi chơi và nhấn Ctrl+C khi muốn dừng.
-
-Để chơi cùng mạng, mở **CHOI_LAN_V25.cmd** trên một máy. Các máy khác dùng địa chỉ LAN mà cửa sổ đó in ra. Vào cùng phòng, chọn phe, nhấn Sẵn sàng rồi để chủ phòng bắt đầu. Dùng cùng phiên bản. Nút Online cần máy chủ có thể truy cập từ các máy cùng chơi. Gói này không triển khai máy chủ Internet.
+Để chơi cùng mạng, mở **CHOI_LAN_V31.cmd** trên một máy. Các máy khác dùng địa chỉ LAN mà cửa sổ đó in ra. Vào cùng phòng, chọn phe, nhấn Sẵn sàng rồi để chủ phòng bắt đầu. Dùng cùng phiên bản. Nút Online cần máy chủ có thể truy cập từ các máy cùng chơi. Gói này không triển khai máy chủ Internet.
 
 Mỗi bản tích hợp các thay đổi của những bản trước. Trình duyệt phân biệt bản lưu theo địa chỉ và cổng. Dùng lại đúng địa chỉ để tiếp tục trận. Cổng mặc định của trình mở là 2024.
 
@@ -38,7 +39,7 @@ Bot dự đoán sát thương, phối hợp khống chế, hỗ trợ đồng đ
 
 ## Kiểm tra lại
 
-Chạy CHOI_V25.cmd --check để kiểm tra HTTP. Trong thư mục Judgement-V25, chạy node --test --test-concurrency=1 tests/*.test.mjs với Node.js 22 trở lên. Kiểm thử trình duyệt trong qa cần Playwright, Chromium và pngjs.
+Chạy CHOI_V31.cmd --check để kiểm tra HTTP. Trong thư mục Judgement-V31, chạy node --test --test-concurrency=1 tests/*.test.mjs với Node.js 22 trở lên. Kiểm thử trình duyệt trong qa cần Playwright, Chromium và pngjs.
 
 ---
 

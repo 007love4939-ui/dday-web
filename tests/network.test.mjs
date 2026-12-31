@@ -37,7 +37,7 @@ test('serves public files only, HTTP caching and health check',async t => {
   const health = await (await fetch(url + '/health')).json()
   assert.equal(health.ok,true)
   assert.equal(health.game,'Judgement')
-  assert.equal(health.version,'0.30.0')
+  assert.equal(health.version,'0.31.0')
   const js = await fetch(url + '/sim.js')
   assert.equal(js.status,200)
   assert.match(js.headers.get('content-type'),/javascript/)

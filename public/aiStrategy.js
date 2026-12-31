@@ -1,5 +1,6 @@
 // Bot decisions are part of the simulation. Persist only IDs, counters and timestamps.
 // All damage, movement and purchases pass through the human command validators.
+import { footwork, combatRisk, opening } from './footwork31.js'
 import { HEROES } from './data.js'
 import { inHeroHome } from './heroSpawn27.js'
 import { atFountain, recoveryPoint } from './fountains28.js'
@@ -428,6 +429,7 @@ function engage(s,h,u,d,ctx,order){
   if(ctx.farm){
     if(hp<.43 || ctx.exposed || d>reach+190)return false
     if(ctx.enemies.some(t=>building(t) && t.damage>0 && dist2(u,t)<(t.range+45)**2) && d>reach)return false
+    if(ctx.counter===u && (ctx.cover || ctx.ambush))return true
     if(finish && (!ctx.outnumbered || d<=reach))return true
     if(ctx.outnumbered && !underTower)return false
     if(protect || underTower)return true
@@ -462,6 +464,8 @@ function pick(s,h,ctx,lane,order,plan){
       if(!engage(s,h,u,d,ctx,order) && !(finisher && !ctx.outnumbered &&
           life(h)>.45 && !(h.breakOffUntil>s.time)))continue
       if(finisher)score+=115
+      if(ctx.counter===u)score+=ctx.ambush?78:42
+      if(h.step31?.target===u.id && h.step31.until>s.time)score+=10
       score+=(push?0:25)+tier*(1-life(u))*14
       if(u.hp+(u.shield||0)<=physicalHit(h,u)*2)score+=ctx.farm?67:38
       if(ctx.farm && u.target===h.id && d<=h.range)score+=31
@@ -752,10 +756,13 @@ export function think(s,h,issue,advance,view){
     threshold=Math.max(threshold,Math.min(.56,reserve+ctx.pressure/h.maxHp+(ctx.outnumbered ? .075 : 0)))
     if(ctx.judge && dest && dist2(h,dest)<1050**2)threshold=Math.max(threshold,.48)
   }
+  if(!atHome && !order && !ctx.judge)threshold=combatRisk(s,h,ctx,threshold)
+  if(h.bot && hp<.15 && !atHome)threshold=Math.max(.15,threshold)
   if(hp<threshold || order==='back')h.resting=true
   if(hp>.81 && order!=='back')h.resting=false
   if(h.restockUntil && (atHome || h.restockUntil<=s.time || h.resting || order ||
       ctx.defend || ctx.inside || ctx.contested || !classic || h.temporaryBot))delete h.restockUntil
+  if(h.resting || order || ctx.inside || ctx.defend || ctx.exposed)delete h.step31
   if(h.resting){
     mark(s,h,'retreat')
     cast(s,h,def,issue,ctx,melee,true,plan)
@@ -796,7 +803,11 @@ export function think(s,h,issue,advance,view){
   }
   if(classic && !ctx.siege && shouldRestock(s,h,ctx,plan,job,homeDistance) &&
       startRestock(s,h,plan,issue))return
-  if((h.dodgeUntil>s.time && h.mode==='move') || dodge(s,h,ctx,issue))return
+  if((h.dodgeUntil>s.time && h.mode==='move') ||
+      (!h.windup && !(h.root>0 || h.boltUntil>s.time) && dodge(s,h,ctx,issue)))return
+  // Never interrupt an ordinary attack to switch targets for a small score change.
+  if(classic && h.windup && !order && !ctx.exposed && !ctx.inside &&
+      ctx.enemies.some(v=>v.id===h.windup.target && !v.invulnerable))return
   // Close the gap to a retreating teammate before healing. Do not abandon
   // an exposed keep or take a shortcut through an enemy tower.
   if(classic && tier>=3 && !order && !ctx.defend && ctx.protect && !ctx.siege &&
@@ -856,6 +867,7 @@ export function think(s,h,issue,advance,view){
     delete h.pursuitUntil
   }
   if(classic && !ctx.push && !ctx.judge)classicFarm(s,h,ctx,plan)
+  opening(s,h,ctx,plan)
   const focus=pick(s,h,ctx,lane,order,plan)
   if(ctx.waitForHit?.has(focus?.id)){
     mark(s,h,'lastHit')
@@ -865,19 +877,19 @@ export function think(s,h,issue,advance,view){
   if(h.bot && !ctx.defend && order!=='attack' && focus?.kind==='hero' && dist2(h,focus)>h.range**2){
     h.pursuitUntil??=s.time+(ctx.farm ? .95 : 2.6)
   }
+  if(!focus || focus.id!==h.step31?.target)delete h.step31
   if(focus){
     const peeling=ctx.protect && focus.kind==='hero' && focus.target===ctx.protect.id
-    mark(s,h,peeling?'protect':building(focus)?'siege':focus.kind==='hero'?'duel':ctx.judge && focus.judge?'judge':'farm')
     if((!ctx.lastHit?.has(focus.id) || classic && tier>=3 && ctx.protect && life(ctx.protect)<.3)
         && !(classic && h.windup?.target===focus.id))
       cast(s,h,def,issue,ctx,focus,false,plan)
     if(focus.hp<=0){stop(h,issue);return}
-    if(!ctx.siege && tier>=2 && h.range>=425 && melee && melee.range<285 && closest<245 &&
-       h.attackAt>s.time+.24 && !(melee.stun>.1) && !atHome && !ctx.inside &&
-       (life(h)<.7 || tier>=3)){
-      const away={x:h.x+(h.x-melee.x)*2,y:h.y+(h.y-melee.y)*2}
-      if(!risky(away,ctx) && move(h,away,issue,205)){mark(s,h,'kite');return}
+    if(!atHome){
+      const motion=footwork(s,h,ctx,focus,def.role,plan,issue)
+      if(motion){mark(s,h,motion);return}
     }
+    mark(s,h,peeling?'protect':focus===ctx.counter?(ctx.ambush?'ambush':'counter'):
+      building(focus)?'siege':focus.kind==='hero'?'duel':ctx.judge && focus.judge?'judge':'farm')
     if(ctx.siege===focus)delete h.holdSince
     if(h.mode==='attack' && h.target===focus.id)return
     if(!issue({type:'attack',target:focus.id}))return
