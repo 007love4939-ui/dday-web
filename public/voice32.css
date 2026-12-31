@@ -1,0 +1,49 @@
+#voice32{display:inline-flex;align-items:center;gap:3px;position:relative;flex:none;pointer-events:auto}
+#voice32 button,#hud #voice32 button{position:relative;width:34px;height:34px;min-height:0;padding:0;border-radius:5px;border:1px solid #967f55aa;background:linear-gradient(#233447,#101a27);color:#e6cf9e;touch-action:none;-webkit-touch-callout:none;user-select:none}
+#voice32 svg{width:18px;height:18px;pointer-events:none}
+#voice32 [aria-pressed=false]::after{content:"";width:2px;height:23px;position:absolute;background:#f2977f;box-shadow:1px 0 #0b1824;transform:rotate(-42deg)}
+#voice32 button[aria-pressed=true],#hud #voice32 button[aria-pressed=true],#v32-settings [aria-pressed=true]{background:linear-gradient(#224a42,#0e282b);color:#97f1c3;border-color:#579d82}
+#voice32 .speaking,#hud #voice32 .speaking,#v32-people .speaking i{box-shadow:0 0 6px #49ffa788,inset 0 0 0 1px #58eb9d;border-color:#75f0ac}
+#voice32.v32-wait #v32-panel::before,#voice32.v32-warn #v32-panel::before{content:"";width:7px;height:7px;border-radius:50%;position:absolute;right:2px;top:2px;background:#efc45b}
+#voice32.v32-warn #v32-panel::before{background:#ff8468}
+#v32-panel b{display:flex;gap:4px;position:absolute;right:0;pointer-events:none;top:calc(100% + 5px);z-index:1}
+#v32-panel i,#v32-people i{display:grid;place-items:center;border-radius:50%;background:#142c31;color:#baffdb;width:28px;height:28px;font:700 13px Georgia;overflow:hidden;border:2px solid #6beeac}
+#v32-panel img,#v32-people img{width:100%;height:100%;object-fit:cover}
+.room19 #v32-panel b,.p29-head #v32-panel b{display:none}
+#v32-settings{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(390px,94vw);max-height:90dvh;overflow:auto;padding:16px 18px;color:#ebe8dc;background:linear-gradient(135deg,#182c39,#081420 65%);border:1px solid #a68b56;border-radius:10px;box-shadow:0 15px 80px #000a;font:14px/1.4 "Segoe UI",Arial,sans-serif;overscroll-behavior:contain;touch-action:pan-y}
+#v32-settings::backdrop{background:#02060ac9}
+#v32-settings header,#v32-settings label,.v32-row,#v32-people>div{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#v32-settings h2{font:700 22px Georgia;margin:0;color:#ecd49e}
+#v32-settings :is(button,select){min-height:34px;padding:4px 10px;font-size:13px}
+#v32-status{color:#acd6d9;margin-block:8px 12px}
+.v32-row button{flex:1}
+#v32-people{padding-block:10px;margin-block:12px;border-block:1px solid #82705566;color:#b6c3cd}
+#v32-people>div+div{margin-top:6px}
+#v32-people span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:white}
+#v32-people i{border-color:#5f6965}
+#v32-settings output{color:#f3d28e;margin-left:auto}
+#v32-settings input{accent-color:#cfab69;width:36%;min-height:32px;box-shadow:none;padding:0;touch-action:none}
+#v32-settings small{display:block;font-size:12px;color:#b3bdc4;margin-top:8px}
+#v32-leave{margin-top:13px;width:100%;color:#fac3ad}
+@media(max-width:950px),(max-height:565px){
+ #voice32 button,#hud #voice32 button{width:30px;height:30px}
+ .room19 .modalHead:has(#voice32){gap:5px}
+ .p29-head:has(#voice32) .p29-count>span{display:none}
+ #v32-settings{padding:12px}
+}
+@media(max-width:735px){
+ .room19 .modalHead:has(#voice32) #latency19,.p29-head:has(#voice32) .p29-brand>div{display:none}
+}
+
+@media(max-height:480px) and (min-width:620px){
+ #v32-settings[open]{width:min(640px,94vw);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto auto;gap:5px 16px;padding:14px 16px}
+ #v32-settings header,#v32-status{grid-column:1/-1;margin:0}
+ #v32-status{padding:0 0 6px;border-bottom:1px solid #bea26b5c;margin-bottom:4px}
+ #v32-settings .v32-row{grid-area:3/1}
+ #v32-settings label:first-of-type{grid-area:4/1}
+ #v32-settings label:last-of-type{grid-area:5/1}
+ #v32-people{grid-area:3/2/6/3;max-height:118px;overflow:auto;border:0;margin:0;padding:0 0 0 13px;border-left:1px solid #bea26b5c}
+ #v32-leave{grid-area:6/2;margin:0;align-self:center}
+ #v32-settings small{margin:2px 0 0}
+ #v32-settings small:last-of-type{grid-column:1/-1}
+}

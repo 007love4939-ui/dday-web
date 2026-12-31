@@ -1,3 +1,4 @@
+import { voiceChannel } from './voice32.mjs'
 import { deposit30 } from './public/trade30.js'
 import { teamView } from './public/vision22.js'
 import http from 'node:http'
@@ -36,7 +37,7 @@ async function serve(req, res) {
   if (url === '/health') {
     res.setHeader('Content-Type','application/json')
     res.setHeader('Cache-Control','no-store')
-    return finish(200, JSON.stringify({ok:true,game:'Judgement',version:'0.31.0'}))
+    return finish(200, JSON.stringify({ok:true,game:'Judgement',version:'0.32.0'}))
   }
   if (url === '/') url = '/index.html'
   if (!url.startsWith('/') || /[\\:\u0000-\u001f]/.test(url) ||
@@ -156,6 +157,7 @@ function parseAction(a) {
 }
 
 export function createServer(options = {}) {
+  const voice=voiceChannel(send)
   const rooms = new Map(), sessions = new Map(), key = randomBytes(32)
   const mode = options.mode || process.env.GAME_MODE || 'both'
   if (!['both','lan','online'].includes(mode)) throw Error('GAME_MODE must be both, lan or online')
@@ -271,6 +273,7 @@ export function createServer(options = {}) {
     if (r.phase==='lobby'||r.phase==='playing') notifyLists()
   }
   function auth(s, ws) {
+    voice.leave(s)
     if (s.ws && s.ws !== ws) {
       s.ws.slot = null
       send(s.ws,{type:'left',reason:'moved'})
@@ -300,6 +303,7 @@ export function createServer(options = {}) {
     }
   }
   function dispose(r) {
+    voice.stop(r)
     rooms.delete(r.code)
     for (const s of r.slots.values()) {
       sessions.delete(s.token)
@@ -308,6 +312,7 @@ export function createServer(options = {}) {
     notifyLists()
   }
   function release(s, permanent) {
+    voice.leave(s)
     const r = s.r
     if (s.ws) { s.ws.slot = null; s.ws = null }
     r.swap = null
@@ -414,6 +419,8 @@ export function createServer(options = {}) {
     if (r.state) snapshot(r,s)
   }
   function swapSeats(r,a,b) {
+    voice.leave(a)
+    voice.leave(b)
     // Keep heroes on the side they belong to when teams change.
     if (a.team!==b.team) [a.hero,b.hero]=[b.hero,a.hero]
     ;[a.id,b.id]=[b.id,a.id]
@@ -429,6 +436,7 @@ export function createServer(options = {}) {
     roomUpdate(r)
   }
   function handle(ws,m) {
+    if (m.type==='voice32') return voice.handle(ws,m)
     if (m.type==='net19' && m.op==='invite' && ws.slot && ws.slot.r.phase!=='lobby')
       return send(ws,{type:'net19',op:'error',message:'Phòng đã bắt đầu.'})
     if (network.handle(ws,m)) return
@@ -516,6 +524,7 @@ export function createServer(options = {}) {
         if (!validSeat(r,id) || Math.floor(id/5)!==nextTeam || r.lockedSeats.has(id) || r.slots.has(id))
           return error(ws,'Vị trí đã bị khóa hoặc có người chơi.')
         r.swap=null
+        voice.leave(s)
         r.slots.delete(s.id)
         if (r.host === s.id) r.host = id
         s.id = id; s.team = nextTeam; s.ready = false
@@ -704,7 +713,7 @@ export function createServer(options = {}) {
       try {msg = JSON.parse(raw.toString())} catch {return error(ws,'JSON không hợp lệ.')}
       if (!msg || typeof msg.type !== 'string') return error(ws,'Thiếu loại yêu cầu.')
       ws.lastHeard = performance.now()
-      if (msg.type !== 'action' && ++slow > 24) return error(ws,'Vui lòng thao tác chậm lại.')
+      if (msg.type !== 'action' && msg.type !== 'voice32' && ++slow > 24) return error(ws,'Vui lòng thao tác chậm lại.')
       try { handle(ws,msg) } catch (err) { console.error('Room error',err); error(ws,'Không thể xử lý yêu cầu.') }
     })
     list(ws)
@@ -726,7 +735,7 @@ export function createServer(options = {}) {
         r.frame += due
         r.tick += due
         if (r.frame >= 2 || r.state.winner != null) { r.frame %= 2; snapshot(r) }
-        if (r.state.winner != null) {r.end = Date.now();notifyLists()}
+        if (r.state.winner != null) {voice.stop(r);r.end = Date.now();notifyLists()}
       } catch (e) {
         console.error('Simulation error',e)
         for (const s of r.slots.values()) error(s.ws,'Trận bị dừng do lỗi máy chủ.')

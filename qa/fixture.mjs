@@ -98,7 +98,7 @@ function localModule(name) {
     return req(join(homedir(), '.cache', 'codex-runtimes', 'codex-primary-runtime', 'dependencies', 'node', 'node_modules', name))
   }
 }
-export async function chromium() {
+export async function chromium(extraArgs=[]) {
   const { chromium } = localModule('playwright')
   const cache = join(homedir(), 'AppData', 'Local', 'ms-playwright')
   const bins = await readdir(cache).catch(() => [])
@@ -109,7 +109,7 @@ export async function chromium() {
   for (const guess of guesses) {
     if (await access(guess).then(() => true, () => false)) { executablePath = resolve(guess); break }
   }
-  return chromium.launch({ executablePath, headless: true, args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] })
+  return chromium.launch({ executablePath, headless: true, args: [...extraArgs, '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] })
 }
 
 export async function watch(page) {

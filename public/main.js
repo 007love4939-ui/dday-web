@@ -1,3 +1,4 @@
+import {teamVoice} from './voice32.js'
 import {initPick29} from './pick29.js'
 import {careerName,openCareer,recordResult} from './career24.js'
 import {recorder,readReplay,hasReplay,archive,library,replayBar} from './replay24.js'
@@ -103,6 +104,11 @@ const lanMenu=lanBrowser({modal,close,toast,enter(row,password){
  join(false,password)
 }})
 const mySlot=()=>room?.slots.find(s=>s.id===slot)
+const voice=teamVoice({
+ emit:msg=>{if(socket?.readyState===WebSocket.OPEN)send(msg)},
+ duck:talking=>music.duck(talking),toast,saved,save,
+ avatar:code=>hero(code)?.icon
+})
 let chat=null,mobile=null,watch=null
 let vision=null
 function visibleState(){
@@ -191,6 +197,7 @@ function finishSelection(){
  if(!selection)return
  selection.dispose()
  selection=null
+ voice.mount()
  if(state){
    $('hud').inert=false
    sound('start')
@@ -210,6 +217,7 @@ function showSelection(){
 }
 function lobby(){
  lobby19({room,slot,send,addresses,toast,modal,close,leave:exit,roster,endpoint})
+ voice.mount()
 }
 function targetURL(){
  if(!endpoint.trim())throw Error('Nhập địa chỉ máy chủ trước khi kết nối.')
@@ -221,6 +229,7 @@ function targetURL(){
  return uri.href
 }
 function disconnect(){
+ voice.reset()
  lanMenu.reset()
  clearTimeout(retryTimer)
  const old=socket
@@ -258,6 +267,7 @@ function connect(request=listRequest()){
   if(ws!==socket)return
   const m=JSON.parse(data)
   switch(m.type){
+   case 'voice32':voice.receive(m);break
    case 'list':
     rooms=m.rooms;addresses=m.addresses||[]
     if(mode==='lan')lanMenu.receive(m,endpoint)
@@ -271,6 +281,7 @@ function connect(request=listRequest()){
     if(['ban','pick','reveal','loading','countdown'].includes(room.phase))showSelection()
     else if(room.phase==='playing')finishSelection()
     else if(!state){if(dialog==='picker')close();home()}
+    voice.room(room,slot)
     break
    case 'prepare':
     // The server simulates no ticks until clients finish preparing or time out.
@@ -278,6 +289,7 @@ function connect(request=listRequest()){
     else if(prepared&&selection&&room.phase==='loading')send({type:'loaded'})
     break
    case 'state':
+    if(m.state.winner!=null)voice.reset()
     finishSelection()
     if(!state)begin(m.state,true)
     else {previousState=state;receivedAt=performance.now();state=m.state}
@@ -292,6 +304,7 @@ function connect(request=listRequest()){
  ws.onclose=e=>{
   clearTimeout(timeout)
   if(ws!==socket)return
+  voice.reset()
   selection?.offline()
   socket=null;connected=connecting=false;rooms=[];addresses=[]
   lanMenu.reset(code)
@@ -427,6 +440,7 @@ function begin(s,net,journal){
     updateReplay()
    }
    if(net)chat=initChat({getRoom:()=>room,getSlot:()=>slot,getState:()=>state,send,toast,view})
+  if(net)voice.mount()
   updateHud()
   elapsed=0;tickClock=0;last=performance.now()
 
@@ -490,6 +504,7 @@ function run(t){
  frame=requestAnimationFrame(run)
 }
 function exit(notify=true){
+ voice.reset()
  selection?.dispose()
  selection=null
  prepared=false

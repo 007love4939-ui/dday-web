@@ -20,11 +20,11 @@ export function themeAt(time,rules){
 // A single streaming player keeps the match soundtrack separate from the
 // short effects cache. Reuse the unlocked element across scene changes.
 export function soundtrack(player, page, connect){
-  let level=0, muted=false, active=menu, playing='', route, blocked=false
+  let ducked=false, level=0, muted=false, active=menu, playing='', route, blocked=false
   let scene='menu',index=0,event=null,attempt=0,waiting=false,failed=''
   let previousTime=0,finished=false,unlocked=false
   function sync(){
-    const volume = muted||page.hidden||!active ? 0 : level/100
+    const volume = muted||page.hidden||!active ? 0 : level/100*(ducked ? .32:1)
     if(route){
       route.gain.setTargetAtTime(volume,route.context.currentTime,.045)
     }else player.volume=volume
@@ -63,7 +63,7 @@ export function soundtrack(player, page, connect){
       unlocked=true
       if(connect){
         route=connect(player)
-        if(route){player.volume=1;route.gain.value=muted?0:level/100}
+        if(route){player.volume=1;route.gain.value=muted?0:level/100*(ducked ? .32:1)}
       }
     }
     if(route?.context.state==='suspended'||route?.context.state==='interrupted')
@@ -105,6 +105,11 @@ export function soundtrack(player, page, connect){
   }
   return {
     update,
+    duck(on){
+      if(ducked===!!on)return
+      ducked=!!on
+      sync()
+    },
     configure(volume,off){
       level=percent(volume,35);muted=!!off
       sync()
