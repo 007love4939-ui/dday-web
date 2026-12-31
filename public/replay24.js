@@ -5,9 +5,16 @@ import {clock,esc} from './ui.js'
 const clone=value=>JSON.parse(JSON.stringify(value))
 const key='dday24:recordings',dbName='judgement-solo-24'
 const num=n=>Number.isFinite(n)?n:0
+// V33 custom recordings stored one order index per tick even when those
+// ticks represented 25–100 ms. Restore timestamps without scaling live play.
+function recordedInterval(data){
+ const speed=data.initial.settings?.speed
+ return speed>=.5&&speed<=2 ? .05*speed:.05
+}
 export function recorder(state,slot,saved){
  const id=saved?.id||Date.now().toString(36)+'-'+state.seed+'-'+slot
  const data=saved||{id,slot,initial:clone(state),orders:[],ticks:0}
+ if(saved&&recordedInterval(saved)!==.05)data.fixedFrom??=data.ticks
  const checkpoints=[]
  return {
   data,
@@ -28,6 +35,9 @@ export function recorder(state,slot,saved){
 }
 
 export function player(data){
+ const legacy=recordedInterval(data),cut=data.fixedFrom??data.ticks
+ const timeAt=n=>data.initial.time+Math.min(n,cut)*legacy+Math.max(0,n-cut)*.05
+ const tickLength=()=>tick<cut?legacy:.05
  let tick=0,index=0,s=clone(data.initial)
  function orders(){
    while(index<data.orders.length&&data.orders[index][0]===tick)command(s,data.slot,data.orders[index++][1])
@@ -41,12 +51,13 @@ export function player(data){
     tick=base?.tick||0
     index=base?.index||0
   }
+  if(s.settings)s.settings.speed=1
   orders()
-  while(tick<end){step(s,.05);tick++;orders()}
+  while(tick<end){step(s,tickLength());tick++;orders()}
   return s
  }
  seek(0)
- return {data,seek,get state(){return s},get tick(){return tick},get done(){return tick>=data.ticks}}
+ return {data,seek,timeAt,get tickDuration(){return tickLength()},get state(){return s},get tick(){return tick},get done(){return tick>=data.ticks}}
 }
 
 export function recordings(){
@@ -98,7 +109,7 @@ export function replayBar(replay,seek,leave){
  el.innerHTML='<button id="toggle24">Dừng</button><input type="range" aria-label="Tua trận" min="0" max="'+replay.data.ticks+'" value="0"><output></output><button id="leave24">Về sảnh</button>'
  const [toggle,range,out,exit]=el.children
  let dragging=false
- range.oninput=()=>{dragging=true;out.textContent=clock(replay.data.initial.time+Number(range.value)*.05*replay.data.initial.settings.speed)}
+ range.oninput=()=>{dragging=true;out.textContent=clock(replay.timeAt(Number(range.value)))}
  range.onchange=()=>{dragging=false;seek(Number(range.value))}
  range.onpointercancel=()=>{dragging=false}
  toggle.onclick=()=>{

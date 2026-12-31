@@ -32,6 +32,7 @@ prepareItems(ITEMS)
 export const MODES = ['classic','fast','mid','random','training','botbattle','custom','survival']
 const heroes = new Map(HEROES.map(h => [h.id, h]))
 export function migrateGame(state) {
+  if(state.settings)state.settings.speed=1
   return migrateStats(migrateSkills(state),heroes,new Map(ITEMS.map(d=>[d.id,ruleItem(state.rules,d)])))
 }
 const [xmin, ymin, xmax, ymax] = BOUNDS
@@ -125,7 +126,7 @@ export function createGame(config = {}) {
   const lanes = ['mid','training'].includes(rules)||fast && size === 1 ? [1] : fast && size === 2 ? [0, 2] : [0, 1, 2]
   const input=rules==='custom'?config.settings||{}:{}
   const get=(key,min,max,def)=>Number.isFinite(input[key])?clamp(input[key],min,max):def
-  const settings={speed:get('speed',.5,2,1),level:Math.floor(get('level',1,MAX_HERO_LEVEL,1)),gold:Math.floor(get('gold',0,100000,600)),cooldown:get('cooldown',0,2,1),waveInterval:get('waveInterval',5,60,20)}
+  const settings={speed:1,level:Math.floor(get('level',1,MAX_HERO_LEVEL,1)),gold:Math.floor(get('gold',0,100000,600)),cooldown:get('cooldown',0,2,1),waveInterval:get('waveInterval',5,60,20)}
   const s = {
     rules,settings,size, fog:config.fog===true && rules!=='training' && rules!=='botbattle', seed: config.seed >>> 0, time: 0, winner: null,
     score: [0, 0], lanes, units: [], events: [], uid: 0, eventId: 0, orders: [null, null],
@@ -320,7 +321,6 @@ export function step(s, dt) {
     }
     s.fountainMap28=true
   }
-  dt*=s.settings.speed
   while (dt > 1e-7 && s.winner === null) {
     const slice = Math.min(dt, 0.05)
     tick(s, slice)

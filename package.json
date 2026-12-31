@@ -2,7 +2,7 @@
   "name": "judgement-199b",
   "private": true,
   "type": "module",
-  "version": "0.33.0",
+  "version": "0.34.0",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test --test-concurrency=2 tests/*.test.mjs"

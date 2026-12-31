@@ -284,7 +284,6 @@ dd{margin:0}
  #wallet{gap:3px}
  #shop>svg{display:none}
  .topbar .tools{gap:2px}
- #speed{max-width:33px}
  .mapBox{bottom:calc(var(--safeB) + 80px)}
  .cameraControls{bottom:calc(var(--safeB) + var(--map)*.545 + 107px)}
  .character{left:var(--left)}

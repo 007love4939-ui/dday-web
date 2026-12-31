@@ -160,8 +160,7 @@ async function exercise(url,touch){
    await tap('#start')
    await el('#loading').waitFor({state:'hidden',timeout:90000})
    await el('#up1').waitFor()
-   for(let n=0;n<3;n++)await tap('#speed')
-   assert.equal(await el('#speed').innerText(),'0.5×')
+   assert.equal(await el('#speed').count(),0)
    assert.equal(await el('[data-upgrade]:visible').count(),3)
    await snap('start')
    if(!touch){

@@ -107,7 +107,7 @@ function lobby19({room:r,slot,send,modal,close}){
   <button id="network19">Bạn bè</button><button id="invite19">Mời · QR</button></div>
   <div class="match19"><b>${count(0)}v${count(1)}</b> ${labels[r.rules]} ${r.fog&&!observer?' · Sương mù':''}
    ${observer?'':`<span class="after29">Sau khi bắt đầu ${icon('next')} ${pickNames[r.pickMode]}</span>`}
-   ${r.rules==='custom'?`<small>${custom.gold} vàng · Cấp ${custom.level} · Hồi chiêu ×${custom.cooldown} · ${custom.waveInterval}s/đợt · Tốc độ ×${custom.speed}</small>`:''}</div>
+   ${r.rules==='custom'?`<small>${custom.gold} vàng · Cấp ${custom.level} · Hồi chiêu ×${custom.cooldown} · ${custom.waveInterval}s/đợt</small>`:''}</div>
   <div class="line19">
    <div class="roster19">${observer?`<div class="pair observer19"><b>${icon('sun')} Ánh Sáng</b><b>${icon('moon')} Bóng Tối</b></div>`:teamTabs(me?.team)}
     <div class="pair seats">${[0,1].map(t=>`<section>${Array.from({length:r.size},(_,i)=>row(t*5+i)).join('')}</section>`).join('')}</div>

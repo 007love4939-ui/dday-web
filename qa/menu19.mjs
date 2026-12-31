@@ -74,12 +74,13 @@ try {
     assert.equal(await page.locator('[data-rules].on').getAttribute('data-rules'),mode)
     assert(await page.locator('#start').isVisible())
   }
-  for(const [id,val,want] of [['level','150',100],['gold','-3',0],['cooldown','0.54',0.5],['waveInterval','2',5],['speed','3',2]]){
+  for(const [id,val,want] of [['level','150',100],['gold','-3',0],['cooldown','0.54',0.5],['waveInterval','2',5]]){
     const el=page.locator('[data-custom="'+id+'"]')
     await el.fill(val)
     await el.blur()
     assert.equal(Number(await el.inputValue()),want)
   }
+  assert.equal(await page.locator('[data-custom="speed"]').count(),0)
   await click('#m19-reset')
   assert.equal(await page.locator('[data-custom="gold"]').inputValue(),'600')
   await click('[data-team="1"]')

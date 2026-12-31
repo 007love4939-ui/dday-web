@@ -30,6 +30,8 @@ test('Two human seats receive different fog views at startup, in play and on ret
    assert.equal(s.viewTeam,team)
    assert.deepEqual(s.units.filter(u=>u.kind==='hero').map(u=>u.team),[team])
    assert.equal(s.roster.length,2)
+   assert.ok(s.roster.every(row=>!('items' in row)&&!('charges30' in row)))
+   assert.ok(s.units.filter(h=>h.kind==='hero').every(h=>Array.isArray(h.items)))
    assert.equal(s.aiTeams,undefined)
    assert.equal(s.orders[1-team],null)
    return s.time

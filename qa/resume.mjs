@@ -18,8 +18,7 @@ await withServer(async ({ url }) => {
     await press('#start')
     await ready()
     await press('#auto')
-    await press('#speed')
-    await press('#speed')
+    assert.equal(await page.locator('#speed').count(),0)
     await page.waitForFunction(() => {
       const [m,s] = document.querySelector('#timer').textContent.split(':').map(Number)
       return m*60+s >= 16

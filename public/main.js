@@ -65,13 +65,16 @@ import { soundtrack,percent } from './music24.js'
 import { $,esc,role,levels,teams,clock,keys,icon,pic,iconBtn,choices,options,cost,teamTabs,attrs,describe,heroCard,toolbar,manual,selfCast,toggleActive } from './ui.js'
 
 import {installer} from './install33.js'
+import {createScoreboard} from './scoreboard34.js'
+const board=createScoreboard()
 const lookup=(list,id)=>list.find(d=>d.id===id)
 const hero=id=>lookup(HEROES,id)
 const pool=t=>HEROES.filter(d=>d.team===t)
 const random=a=>a[Math.floor(Math.random()*a.length)]
 const saved=(key,fallback=null)=>{try{return JSON.parse(localStorage.getItem('dday24:'+key))??fallback}catch{return fallback}}
 function save(key,value){try{if(value==null)localStorage.removeItem('dday24:'+key);else localStorage.setItem('dday24:'+key,JSON.stringify(value));return true}catch{return false}}
-const opts={fog:true,pickMode:'free',custom:{gold:600,level:1,cooldown:1,waveInterval:20,speed:1},size:3,rules:'classic',team:0,level:DEFAULT_BOT_LEVEL,name:'Người chơi',autoFill:true,muted:false,quality:'auto',picks:[],...saved('settings',{})}
+const opts={fog:true,pickMode:'free',custom:{gold:600,level:1,cooldown:1,waveInterval:20},size:3,rules:'classic',team:0,level:DEFAULT_BOT_LEVEL,name:'Người chơi',autoFill:true,muted:false,quality:'auto',picks:[],...saved('settings',{})}
+if(opts.custom&&Object.hasOwn(opts.custom,'speed'))delete opts.custom.speed
 // Older profiles saved Normal even if the player only edited their name.
 if((opts.level===1&&!opts.botLevelChosen)||!Number.isInteger(opts.level)||!levels[opts.level])opts.level=DEFAULT_BOT_LEVEL
 if(careerName())opts.name=careerName()
@@ -80,7 +83,7 @@ opts.effectsVolume=percent(opts.effectsVolume,100)
 const music=soundtrack(new Audio(),document,musicBus)
 applyMix()
 
-let mode='solo',room=null,slot=0,state=null,view=null,dialog='',pending=null,speed=1,seen=0,notice,online=false
+let mode='solo',room=null,slot=0,state=null,view=null,dialog='',pending=null,seen=0,notice,online=false
 let socket=null,session=null,code='',pass='',rooms=[],addresses=[],connected=false,connecting=false,retryTimer
 const serverDefault=/JudgementAndroid/.test(navigator.userAgent)||location.hostname==='judgement.invalid'||!location.host?'':location.origin
 let endpoint=serverDefault
@@ -144,6 +147,7 @@ function modal(kind,title,html){
  skillHud?.reset()
  disposeLearning()
  if(dialog==='picker'&&kind!=='picker')disposeShowcase()
+ if(dialog==='board')board.unmount()
  dialog=kind
  $('modal').className='panel '+kind
  $('modal').innerHTML=`<div class="modalHead"><h2>${title}</h2>${kind==='result'?'':iconBtn('close','close','Đóng')}</div><div class="scroll">${html}</div>`
@@ -153,6 +157,7 @@ function close(){
  if(dialog==='result'&&state)return
  disposeLearning()
  if(dialog==='picker')disposeShowcase()
+ if(dialog==='board')board.unmount()
  dialog=''
  visible('veil',false)
  $('modal').replaceChildren()
@@ -295,7 +300,7 @@ function connect(request=listRequest()){
     if(m.state.winner!=null)voice.reset()
     finishSelection()
     if(!state)begin(m.state,true)
-    else {previousState=state;receivedAt=performance.now();state=m.state}
+    else {previousState=state;receivedAt=performance.now();state=m.state;board.observe(state)}
     break
    case 'error':
     if(resuming){resuming=false;exit(false)}
@@ -389,6 +394,8 @@ let elapsed=0,tickClock=0,frame=0,last=0,ended=false,inventory='',directions=new
 const mini=new Image()
 mini.src='assets/minimap.jpg'
 function begin(s,net,journal){
+ board.reset()
+ vision=null
  prepared=false
  $('hud').inert=!!selection
  recording=!net&&!replay&&!['training','botbattle'].includes(s.rules)?recorder(s,slot,journal):null
@@ -399,7 +406,7 @@ function begin(s,net,journal){
  $('utility').replaceChildren()
  previousState=null
  watch=replay?slot:s.units.find(u=>u.kind==='hero')?.slot
- online=net;state=s;meterStart=performance.now();sampleFrames=0;speed=1;pending=null;seen=state.eventId||0;ended=false;inventory=''
+ online=net;state=s;meterStart=performance.now();sampleFrames=0;pending=null;seen=state.eventId||0;ended=false;inventory=''
  close()
  const h=myHero()
  if(!h){exit();toast('Không tìm thấy tướng của bạn.');return}
@@ -407,7 +414,7 @@ function begin(s,net,journal){
  $('hud').innerHTML=`<div class="topbar">
   <button id="shop" title="Cửa hàng (B)">${icon('store')}<span id="wallet"></span></button>
   <button id="scores" title="Bảng điểm (Tab)"><b id="ls"></b><span id="timer">00:00</span><b id="rs"></b></button>
-  <div class="tools">${net?'':'<button id="speed" title="Tốc độ trận">1×</button>'}${iconBtn('orders','flag','Lệnh cho Bot')}${iconBtn('menu','menu','Menu (Esc)')}</div>
+  <div class="tools">${iconBtn('orders','flag','Lệnh cho Bot')}${iconBtn('menu','menu','Menu (Esc)')}</div>
  </div>
  <div class="mapBox"><canvas id="minimap" width="450" height="245" aria-label="Bản đồ nhỏ"></canvas><small id="wave"></small></div>
  <div class="cameraControls">${iconBtn('plus','plus','Phóng to')}${iconBtn('minus','minus','Thu nhỏ')}${iconBtn('focus','target','Theo tướng (Space)')}</div>
@@ -469,11 +476,11 @@ function run(t){
  last=t
  const paused=!online&&(!!dialog||replay?.paused||replay?.done)
  if(!online&&!paused&&!ended){
-   elapsed+=dt*speed
-   while(elapsed>=.05){
+   elapsed+=dt
+   while(elapsed>=(replay?.tickDuration??.05)){
+     elapsed-=replay?.tickDuration??.05
      if(replay)state=replay.seek(replay.tick+1)
      else if(state.winner==null){step(state,.05);recording?.tick()}
-     elapsed-=.05
      if(replay?.done||state.winner!=null)break
    }
    updateReplay?.()
@@ -482,7 +489,8 @@ function run(t){
   const axis=(a,b)=>Number(directions.has(a))-Number(directions.has(b))
   view.pan(axis('ArrowRight','ArrowLeft')*dt*1600,axis('ArrowUp','ArrowDown')*dt*1600)
  }
- view.render(renderState(t),displaySlot(),paused?0:dt*(online?1:speed*state.settings.speed))
+ if(!online)board.observe(visibleState())
+ view.render(renderState(t),displaySlot(),paused?0:dt)
  if(opts.fps){
   sampleFrames++
   if(t-meterStart>=800){
@@ -520,6 +528,7 @@ function exit(notify=true){
  skillHud?.dispose();skillHud=null
  mobile?.dispose();mobile=null
  session=room=state=previousState=vision=null
+ board.reset()
  clearTimeout(bannerTimeout)
  retries=0;online=false;ended=false;pass=code=''
  clearTimeout(retryTimer)
@@ -587,7 +596,7 @@ function updateHud(){
  if(dialog==='market30')refreshMarket30()
  mobile?.update()
  chat?.update()
- if(dialog==='board')$('board').innerHTML=scoreboard()
+ if(dialog==='board')board.refresh(visibleState())
  for(const e of visibleState().events)if(e.id>seen){
   seen=e.id
   if(e.kind==='announce'){
@@ -686,17 +695,6 @@ function skill(index){
   issue(s.allyTarget?{type:'cast',index,target:h.id}:{type:'cast',index});aim(null)
  }else aim(index)
 }
-function scoreboard(){
- const s=visibleState(),heroes=s.units.filter(h=>h.kind==='hero')
- return [0,1].map(t=>{
-   const rows=(s.roster||heroes).filter(u=>u.team===t).map(row=>{
-     const h=heroes.find(u=>u.slot===row.slot)
-     const info=h?'STR '+Math.floor(h.str)+' · AGI '+Math.floor(h.agi)+' · INT '+Math.floor(h.int):'Ngoài tầm nhìn'
-     return '<div class="rankRow">'+pic(hero(row.code))+'<span>'+esc(row.name)+'<small>'+esc(hero(row.code).name)+' · Cấp '+row.level+'<br>'+info+'</small></span><b>'+row.kills+' / '+row.deaths+'</b>'+(h?cost(h.gold,0):'—')+'</div>'
-   })
-   return '<h3 class="faction'+t+'">'+teams[t]+' · '+s.score[t]+'</h3>'+rows.join('')
- }).join('')
-}
 function listItems(h,sell){
  return Array.from({length:6},(_,i)=>{
   const d=ruleItem(state.rules,item(h.items[i]))
@@ -712,7 +710,8 @@ function shop(){
 }
 function scores(){
  if(dialog==='board')return close()
- modal('board','Bảng điểm · Hạ / Chết',`<div id="board">${scoreboard()}</div>`)
+ modal('board','Bảng điểm · Hạ / Chết','<div id="board"></div>')
+ board.mount($('board'),visibleState(),displaySlot())
 }
 function orders(){
  const options={group:'Tập trung',attack:'Tấn công',defend:'Phòng thủ',back:'Rút lui',follow:'Theo tôi',push:'Đẩy đường'}
@@ -890,7 +889,6 @@ document.addEventListener('click',e=>{
   case 'orders':orders();break
   case 'aim':aim(null);break
   case 'auto':case 'stop':aim(null);issue({type:btn.id});break
-  case 'speed':speed=({1:1.5,1.5:2,2:.5,.5:1})[speed];btn.textContent=speed+'×';break
  }
 })
 document.addEventListener('change',e=>{

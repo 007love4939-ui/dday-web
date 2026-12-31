@@ -37,7 +37,7 @@ async function serve(req, res) {
   if (url === '/health') {
     res.setHeader('Content-Type','application/json')
     res.setHeader('Cache-Control','no-store')
-    return finish(200, JSON.stringify({ok:true,game:'Judgement',version:'0.33.0'}))
+    return finish(200, JSON.stringify({ok:true,game:'Judgement',version:'0.34.0'}))
   }
   if (url === '/') url = '/index.html'
   if (!url.startsWith('/') || /[\\:\u0000-\u001f]/.test(url) ||
@@ -95,7 +95,8 @@ function customSettings(m) {
     ['waveInterval',5,60,20],['cooldown',0,2,1],['speed',.5,2,1]]) {
     const n=m.settings?.[k] ?? base
     if (!Number.isFinite(n) || n<min || n>max) return
-    out[k] = k==='speed'||k==='cooldown' ? n : Math.floor(n)
+    // Validate the legacy field for older clients, then enforce 1x for every room.
+    out[k] = k==='speed' ? 1 : k==='cooldown' ? n : Math.floor(n)
   }
   return out
 }

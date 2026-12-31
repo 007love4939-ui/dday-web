@@ -55,6 +55,8 @@ async function match(browser, url, mode) {
     await Promise.all([host,phone].map(waitPlaying))
     await click(phone,'#scores')
     assert.equal(await phone.locator('#board .rankRow').count(),6)
+    assert.equal(await phone.locator('#board .gear34').count(),36)
+    assert.equal(await phone.locator('#speed').count(),0)
     await collect(phone,'scores')
     await click(phone,'#close')
     const heroName=await phone.locator('.stats strong').textContent()

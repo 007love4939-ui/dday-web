@@ -245,15 +245,16 @@ test('V18 custom server settings validated and applied, random picks cannot be o
  const settings={gold:4000,level:10,speed:2,cooldown:.5,waveInterval:8}
  a.send('create',{size:1,rules:'custom',settings,team:0,pickMode:'random'})
  const r=await a.room()
+ assert.equal(r.settings.speed,1)
  const next=HEROES.find(h=>h.team===0&&h.id!==r.slots[0].hero).id
  a.send('change',{hero:next});await a.take('error')
  a.send('start')
  await select([a])
  const {state}=await a.take('state')
- assert.deepEqual(state.settings,settings)
+ assert.deepEqual(state.settings,{...settings,speed:1})
  const h=state.units.find(p=>p.kind==='hero'&&p.slot===0)
  assert.equal(h.level,10);assert.equal(h.gold,4000)
- assert.ok((await a.take('state')).state.time>=.2)
+ assert.ok((await a.take('state')).state.time>state.time)
  a.send('leave');await a.take('left')
  a.send('create',{size:5,rules:'random',team:0})
  assert.equal((await a.room()).pickMode,'random')

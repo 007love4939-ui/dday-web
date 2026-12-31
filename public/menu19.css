@@ -73,7 +73,7 @@
 .m19-net .pair{gap:6px}
 .m19-custom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;font-size:.9em}
 .m19-custom input[type=number]{min-height:33px;margin-top:3px;padding:3px 6px}
-.m19-custom #m19-reset{min-height:33px;padding-inline:4px;gap:3px;font-size:.96em}
+.m19-custom #m19-reset{grid-column:span 2;min-height:33px;padding-inline:4px;gap:3px;font-size:.96em}
 .m19-custom #m19-reset svg{width:1em}
 @media(min-width:661px) and (max-width:970px) and (min-height:571px){
  #home.menu19.multi #landing{width:min(740px,100%)}

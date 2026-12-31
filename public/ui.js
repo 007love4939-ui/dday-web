@@ -73,10 +73,10 @@ export const manual = `<div class="manual">
 <dt>Q W E R</dt><dd>Chiêu dùng trên bản thân hoặc đánh quanh người có tầm “Bản thân”. Bấm một lần để tung chiêu. Với chiêu cần ngắm, chọn mục tiêu hoặc bấm lần hai để tự chọn. Chạm vào chiêu chưa học để xem thông tin.</dd>
 <dt>F · X</dt><dd>Tự đánh · Dừng. Di chuyển sẽ hủy tự đánh.</dd>
 <dt>Về căn cứ</dt><dd>Đi bộ, dùng Cuộn dịch chuyển trong túi hoặc dùng kỹ năng riêng của tướng. Ở chế độ Cổ điển, cuộn giá 400 vàng và cần 1 giây để niệm.</dd>
-<dt>B · Tab · Esc</dt><dd>Cửa hàng · Bảng điểm · Menu hoặc hủy chọn.</dd>
+<dt>B · Tab · Esc</dt><dd>Cửa hàng · Bảng điểm · Menu hoặc hủy chọn. Chạm trang bị để xem chi tiết. Khi có sương mù, trang bị địch chỉ cập nhật trong tầm nhìn của đội.</dd>
 <dt>Kéo · Mũi tên</dt><dd>Di chuyển camera. Dùng hai ngón hoặc con lăn để thu phóng.</dd>
 <dt>Space</dt><dd>Bám theo tướng. Chạm chân dung để bật lại.</dd>
 </dl>
 <h3>Chơi chung</h3>
-<p>Trên PC cùng mạng, mở CHOI_LAN_V33.cmd và bấm Tạo phòng hoặc Tham gia. Trên điện thoại, quét mã trong Mời · QR rồi bấm Tham gia. Online dùng chung địa chỉ máy chủ công khai. Chọn phe rồi bấm Sẵn sàng. Chủ phòng thêm Bot nếu cần và bấm Bắt đầu. Bạn có 60 giây để chọn và khóa tướng. Khi hết giờ, máy chủ giữ tướng đang chọn nếu còn trống hoặc chọn ngẫu nhiên cho bạn. Mỗi đội được cấm một tướng đối thủ trong 20 giây nếu bật Cấm chọn.</p>
+<p>Trên PC cùng mạng, mở CHOI_LAN_V34.cmd và bấm Tạo phòng hoặc Tham gia. Trên điện thoại, quét mã trong Mời · QR rồi bấm Tham gia. Online dùng chung địa chỉ máy chủ công khai. Chọn phe rồi bấm Sẵn sàng. Chủ phòng thêm Bot nếu cần và bấm Bắt đầu. Bạn có 60 giây để chọn và khóa tướng. Khi hết giờ, máy chủ giữ tướng đang chọn nếu còn trống hoặc chọn ngẫu nhiên cho bạn. Mỗi đội được cấm một tướng đối thủ trong 20 giây nếu bật Cấm chọn.</p>
 <p class="muted">Bản đồ DDay Judgement 19.9b của Dh-Neo và DDay Team. Bản chuyển thể dùng luật và chỉ số đã điều chỉnh.</p></div>`

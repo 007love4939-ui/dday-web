@@ -12,7 +12,7 @@ async function test(url){
    if(init)await p.addInitScript(init)
    await p.goto(url,{waitUntil:'domcontentloaded',timeout:55000})
    await p.waitForSelector('#start')
-   assert.match(await p.title(),/V33$/)
+   assert.match(await p.title(),/V34$/)
    return {p,issues}
  }
  const {p,issues}=await home(1366,768)

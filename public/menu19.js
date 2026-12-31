@@ -20,8 +20,7 @@ const params = [
   ['gold','Vàng',0,100000,1,600],
   ['level','Cấp tướng',1,MAX_HERO_LEVEL,1,1],
   ['waveInterval','Đợt lính (giây)',5,60,1,20],
-  ['cooldown','Hồi chiêu (×)',0,2,0.1,1],
-  ['speed','Tốc độ (×)',0.5,2,0.1,1]
+  ['cooldown','Hồi chiêu (×)',0,2,0.1,1]
 ]
 const glyph = path => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="${path}"/></svg>`
 const row = (name,body) => `<div class="row"><span>${name}</span>${body}</div>`
