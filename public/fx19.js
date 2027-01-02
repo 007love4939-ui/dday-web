@@ -25,8 +25,8 @@ export function elementOf(e) {
 
 export function streakOf(e) {
   if (Number.isFinite(e.streak)) return e.streak >= 3 ? 3 : e.streak === 2 ? 2 : 1
-  const title=String(e.text||'')
-  if (/triple|quadra|penta|multi|ba mạng|tam sát|liên hoàn/i.test(title)) return 3
+  const title=String(e.text||'').split(' · ')[0]
+  if (/hủy diệt|triple|quadra|penta|multi|ba mạng|tam sát|liên hoàn/i.test(title)) return 3
   if (/double|hai mạng|song sát|hạ đôi/i.test(title)) return 2
   return 1
 }

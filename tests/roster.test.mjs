@@ -71,11 +71,12 @@ test('All 78 hero entries instantiate and all active skills cast with an eligibl
 test('Classic active-only items preserve stats, selling restores base stats',()=>{
  for (const d of ITEMS) {
   let s=solo(1),h=s.units.find(u=>u.slot===0)
+  s.time=900
   h.gold=h.wood=99999
   const stats=()=>[h.maxHp,h.damage,h.armor,h.speed,h.maxMp,{...h.gear},h.agi,h.str,h.int]
   const initial=stats()
-  if (forge[d.id] || chains.some(c=>c.slice(1).includes(d.id))){
-    assert.ok(command(s,0,{type:'buy',item:d.id}),d.id+' must be crafted or upgraded')
+  if (forge[d.id] || chains.some(c=>c.slice(1).includes(d.id)) || ['I008','I009','prvt','rwiz','spro','I00Y'].includes(d.id)){
+    assert.ok(command(s,0,{type:'buy',item:d.id}),d.id+' cannot be bought directly as gear by Light')
     assert.deepEqual(stats(),initial)
     assert.deepEqual(h.items,[])
     continue

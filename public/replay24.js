@@ -1,5 +1,5 @@
 // Fixed 50 ms simulation ticks with accepted player orders. No replay ever sends commands over a socket.
-import {step,command} from './sim.js'
+import {step,command,migrateGame} from './sim.js'
 import {clock,esc} from './ui.js'
 
 const clone=value=>JSON.parse(JSON.stringify(value))
@@ -14,6 +14,10 @@ function recordedInterval(data){
 export function recorder(state,slot,saved){
  const id=saved?.id||Date.now().toString(36)+'-'+state.seed+'-'+slot
  const data=saved||{id,slot,initial:clone(state),orders:[],ticks:0}
+ // Commands recorded before a V34 save was resumed still use the old bot toggle.
+ if(saved&&state.autoVersion35&&!data.initial.autoVersion35)data.autoFrom35??={tick:data.ticks,index:data.orders.length}
+ if(saved&&state.commanders36&&!data.initial.commanders36)data.guardsFrom36??={tick:data.ticks,index:data.orders.length}
+ if(saved&&state.summonLimit46&&!data.initial.summonLimit46)data.summonsFrom46??={tick:data.ticks,index:data.orders.length}
  if(saved&&recordedInterval(saved)!==.05)data.fixedFrom??=data.ticks
  const checkpoints=[]
  return {
@@ -40,6 +44,24 @@ export function player(data){
  const tickLength=()=>tick<cut?legacy:.05
  let tick=0,index=0,s=clone(data.initial)
  function orders(){
+   const cutover=data.autoFrom35
+   if(cutover&&tick===cutover.tick){
+     while(index<cutover.index&&data.orders[index]?.[0]===tick)command(s,data.slot,data.orders[index++][1])
+     s.autoVersion35=true
+   }
+   const guards=data.guardsFrom36
+   if(guards&&tick===guards.tick&&!s.commanders36){
+     while(index<guards.index&&data.orders[index]?.[0]===tick)command(s,data.slot,data.orders[index++][1])
+     const hadLimit=s.summonLimit46
+     migrateGame(s)
+     if(!hadLimit)delete s.summonLimit46
+   }
+   // Previously accepted orders in the same tick retain the original spell costs.
+   const summons=data.summonsFrom46
+   if(summons&&tick===summons.tick&&!s.summonLimit46){
+     while(index<summons.index&&data.orders[index]?.[0]===tick)command(s,data.slot,data.orders[index++][1])
+     s.summonLimit46=true
+   }
    while(index<data.orders.length&&data.orders[index][0]===tick)command(s,data.slot,data.orders[index++][1])
  }
  function seek(target){

@@ -1,3 +1,5 @@
+import {wavePlan40,readWave40,prefer40,towerReset40,tactics40} from './wave40.js'
+import {concealed36} from './guardPosts36.js'
 // Bot decisions are part of the simulation. Persist only IDs, counters and timestamps.
 // All damage, movement and purchases pass through the human command validators.
 import { footwork, combatRisk, opening } from './footwork31.js'
@@ -11,6 +13,7 @@ import { physicalHit } from './heroStats19.js'
 import { classicPlan, classicFarm, shouldRestock, classicSupply, canFightJudge } from './classicBot19.js'
 import { forecast, burstDamage, combatPriority, covers, planSiege } from './tacticsBot20.js'
 import { classicSkill } from './classicSkill19.js'
+import { summonBlocked46 } from './abilities.js'
 
 const heroes = new Map(HEROES.map(h => [h.id,h]))
 const bases = BASES.map(([x,y]) => ({x,y}))
@@ -179,11 +182,11 @@ function strategy(s,team) {
       if(u.kind==='hero' && u.hp>0){
         if(front(u))frontline++
         partners.push(u)
-        if(u.bot||u.auto)mine.push(u)
+        if(u.bot||u.auto&&!s.autoVersion35)mine.push(u)
       } else if(u.kind==='creep' && u.hp>0)creeps[u.lane]++
       continue
     }
-    if(s.rules==='classic' && u.cloakUntil>s.time)continue
+    if(s.rules==='classic' && concealed36(s,team,u))continue
     if(u.kind==='hero'){
       const r=role(u)
       if(r==='mage'||r==='support')mages++
@@ -247,6 +250,7 @@ function strategy(s,team) {
   if(s.rules==='classic') {
     classicPlan(s,plan,team,partners,idle,role)
     pushOpenKeep(s,team,mine,plan,intruders)
+    if(!intruders.length)wavePlan40(s,team,idle,plan)
     for(let i=idle.length-1;i>=0;i--)if(plan.jobs[idle[i].id])idle.splice(i,1)
   }
   if(survival || !idle.length || s.lanes.length===1)return plan
@@ -304,7 +308,7 @@ function scan(s,h,job,leaderSlot){
   let strength=0, backup=0, melee, closest=Infinity, leader, dest, protect
   for(const u of s.units){
     if(u.hp<=0 || u.vendor)continue
-    if(s.rules==='classic' && u.team!==team && u.cloakUntil>s.time)continue
+    if(s.rules==='classic' && u.team!==team && concealed36(s,team,u))continue
     if(u.id===job?.to)dest=u
     if(u.team===team && u.kind==='hero' && u.slot===leaderSlot)leader=u
     const d=dist2(h,u)
@@ -437,6 +441,7 @@ function engage(s,h,u,d,ctx,order){
     const trapped=ctx.allies.filter(a=>a.kind==='creep' && a.target===u.id && dist2(a,u)<(a.range+60)**2).length>=2
     return hp>.66 && ctx.cover && d<=reach+85 && (life(u)<.34 || trapped)
   }
+  if(ctx.wave40?.harrier===u&&hp>.52&&!ctx.outnumbered&&d<=reach+230)return true
   if(hp<.4 && !finish && !protect)return false
   if(ctx.outnumbered && !finish && !protect && !underTower && d>reach)return false
   if(d>reach+140 && !finish && !protect && !underTower && !threatened && ctx.dest!==u){
@@ -503,6 +508,7 @@ function pick(s,h,ctx,lane,order,plan){
       if(ctx.judge && u===ctx.dest)score+=80
       if(u.boss || u.siege && s.rules==='survival')score+=32
     }
+    score+=prefer40(s,h,ctx,u,d)
     if(order==='attack' && ctx.leader?.target===u.id)score+=85
     if(score>priority){target=u;priority=score}
   }
@@ -545,13 +551,25 @@ function cast(s,h,def,issue,ctx,focus,retreat,plan) {
     const a=classicSkill(s,def.skills[i],h.skillLevels[i]), kind=a.kind, ult=i===3
     if(h.mp<a.cost || kind==='passive')continue
     if(classic){
+      if(a.type==='freeze'){
+        // Both spells can lock allies. Save Time Freeze for a nearby duel
+        // or escape, and avoid trapping a friendly hero in Sobe's field.
+        if(!hostile||foe.stun>.35||foe.spawnUntil>s.time)continue
+        if(a.selfCast){
+          if(dist2(h,foe)<=(h.range+220)**2&&(retreat||!ctx.farm))
+            offer(retreat?150:107,i,h,false,retreat?'escape':'spell')
+        }else if(dist2(h,foe)<=a.range**2&&!ctx.allies.some(v=>v!==h&&v.kind==='hero'&&dist2(v,foe)<=a.radius**2)){
+          offer(retreat?145:105,i,foe,false,retreat?'escape':'spell')
+        }
+        continue
+      }
       if(a.type==='manaShield' && a.toggle && (h.shellUntil>s.time || h.mp<=0))continue
       if(a.type==='immolate' && a.toggle && h.immolate){
         if(retreat || h.mp<h.maxMp*.12 || !ctx.enemies.some(u=>!building(u) && !u.judge &&
           !u.invulnerable && dist2(h,u)<(a.radius+130)**2))offer(32,i,h)
         continue
       }
-      if(foe?.judge && ['bolt','stun','slow','aoe'].includes(kind))continue
+      if((foe?.judge||ctx.wave40&&foe?.spellImmune39) && ['bolt','stun','slow','aoe'].includes(kind))continue
       if(a.toggle && h.mp<h.maxMp*.25)continue
       if(a.type==='portal'){
         if(h.resting && !atFountain(s,h) && !(h.root>0) && dist2(h,home)>1050**2)offer(186,i,h,false,'escape')
@@ -624,7 +642,7 @@ function cast(s,h,def,issue,ctx,focus,retreat,plan) {
           offer(classic && ctx.siege && kind==='buff'?78:hostile?64:41,i,h)
         break
       case 'summon':
-        if(fighting && !retreat)offer(classic && ctx.siege?87:63,i,h)
+        if(fighting && !retreat && !summonBlocked46(s,h,a))offer(classic && ctx.siege?87:63,i,h)
         break
       case 'blink': case 'dash':
         if(retreat && tier>=1 && danger){
@@ -729,7 +747,7 @@ export function think(s,h,issue,advance,view){
     s={...s,...view,aiTeams:s.aiTeams,botStats:s.botStats}
   }
   const def=heroes.get(h.code)
-  if(!def || h.hp<=0 || h.dummy)return
+  if(!def || h.hp<=0 || h.dummy || h.stopUntil41>s.time)return
   const tier=h.difficulty, hp=life(h), home=bases[h.team]
   h.homeLane??=s.lanes.includes(h.lane)?h.lane:s.lanes[0]
   const plan=strategy(s,h.team), job=plan.jobs[h.id]
@@ -747,6 +765,15 @@ export function think(s,h,issue,advance,view){
   ctx.finish=ctx.push && job.finish
   ctx.judge=classic && !order && job?.type==='judge'
   if(classic)planSiege(s,h,ctx,order)
+  if(classic && !order && tier>=2 && !h.temporaryBot){
+    ctx.wave40=readWave40(s,h,ctx,plan,lane,heroes)
+    const tower=towerReset40(h,ctx)
+    if(tower){
+      ctx.siege=null
+      ctx.inside=true
+      ctx.hazard=tower
+    }
+  }
   const {hazard}=ctx
   const danger=ctx.inside || (melee && closest<melee.range+90)
   let threshold=ctx.farm ? .29+Math.min(.17,ctx.pressure/h.maxHp)+(ctx.outnumbered ? .05 : 0)
@@ -758,6 +785,8 @@ export function think(s,h,issue,advance,view){
   }
   if(!atHome && !order && !ctx.judge)threshold=combatRisk(s,h,ctx,threshold)
   if(h.bot && hp<.15 && !atHome)threshold=Math.max(.15,threshold)
+  if(ctx.wave40?.storm && !atHome)
+    threshold=Math.max(threshold,Math.min(.8,(500+ctx.pressure-(h.shield||0))/h.maxHp+.14))
   if(hp<threshold || order==='back')h.resting=true
   if(hp>.81 && order!=='back')h.resting=false
   if(h.restockUntil && (atHome || h.restockUntil<=s.time || h.resting || order ||
@@ -869,6 +898,10 @@ export function think(s,h,issue,advance,view){
   if(classic && !ctx.push && !ctx.judge)classicFarm(s,h,ctx,plan)
   opening(s,h,ctx,plan)
   const focus=pick(s,h,ctx,lane,order,plan)
+  if(!atHome&&ctx.wave40){
+    const action=tactics40(s,h,ctx,focus,issue)
+    if(action){mark(s,h,action);return}
+  }
   if(ctx.waitForHit?.has(focus?.id)){
     mark(s,h,'lastHit')
     stop(h,issue)
@@ -888,7 +921,8 @@ export function think(s,h,issue,advance,view){
       const motion=footwork(s,h,ctx,focus,def.role,plan,issue)
       if(motion){mark(s,h,motion);return}
     }
-    mark(s,h,peeling?'protect':focus===ctx.counter?(ctx.ambush?'ambush':'counter'):
+    mark(s,h,peeling?'protect':focus===ctx.wave40?.harrier?'protectSiege':
+      focus===ctx.wave40?.seer?'focusSeer':focus===ctx.counter?(ctx.ambush?'ambush':'counter'):
       building(focus)?'siege':focus.kind==='hero'?'duel':ctx.judge && focus.judge?'judge':'farm')
     if(ctx.siege===focus)delete h.holdSince
     if(h.mode==='attack' && h.target===focus.id)return
@@ -927,6 +961,11 @@ export function think(s,h,issue,advance,view){
     mark(s,h,'rotate');advance(h.homeLane);return
   }
   if(!classic || !hazard)delete h.holdSince
+  if(ctx.wave40&&job?.type==='convoy'&&dest&&!ctx.hazard&&!ctx.contested&&!ctx.defend){
+    mark(s,h,'convoy')
+    if(dist(h,dest)>455&&move(h,dest,issue))return
+    if(dest.target){stop(h,issue);return}
+  }
   if(!order && job?.type==='escort' && dest && dist2(h,dest)>590**2){
     mark(s,h,'escort')
     if(move(h,dest,issue))return

@@ -1,4 +1,7 @@
+import {sourceScale36} from './unitScale36.js'
+import {concealed36} from './guardPosts36.js'
 import { drawFog } from './vision22.js'
+import {light45} from './day45.js'
 // The network and simulation never depend on WebGL. Both views use WC3 coordinates.
 import * as T from './vendor/three.js'
 import { createTerrain } from './terrain.js'
@@ -11,10 +14,11 @@ import { drawFountains } from './fountainUI28.js'
 import { fountainsFor } from './fountains28.js'
 import { shops30,canReach30 } from './trade30.js'
 import { drawShops30,shopHit30 } from './shopSigns30.js'
+import { announcements } from './announcements38.js'
 import { soundEvent, warmAudio, stopAudio, fountainSound } from './sfx.js'
 import { art as spellArt } from './spellArt.js'
 import { createSpellLayer, warmSpells, warmLevelUp, levelDuration } from './classicSpells.js'
-import { drawEffects, drawBars, drawAura, drawLevelUp } from './effects.js'
+import { drawEffects, drawBars, drawAura, drawLevelUp, drawTimeFields41 } from './effects.js'
 import { drawTarget22 } from './spellCues22.js'
 import { createBudget23, resolution23, culled23 } from './renderBudget23.js'
 
@@ -24,14 +28,15 @@ const scaleY=2*Math.tan(fov*rad/2), heights={hero:245,creep:133,tower:354,base:4
 const metadata=new Map(HEROES.map(h=>[h.id,h]))
 const image=url=>{let i=new Image(); i.src=url;return i}
 
-export function createRenderer(canvas,{onPick,onPan}={}) {
+export function createRenderer(canvas,{onPick,onPan,noticeClearance}={}) {
   let renderer,models,terrain,active=true,low=false,lastRatio=0
   let w=0,h=0,ratio=1,hw=0,hh=0,worldW,worldH,now=0,current=null
   let cx=0,cy=-1970,cz=0,follow=true,focusSet=false,dist=3100,desired=3100,frameIndex=0,culled=0
   let cursor=null,aim=null,ping=null,fx=[],lastSeen=-1,me,lastTime=0
   const small=matchMedia('(pointer:coarse)').matches, actors=new Map(),pointers=new Map()
   const budget=createBudget23(small,navigator.deviceMemory)
-  let level=null,sun,selection=null,locked=null
+  let level=null,sun,sky,rim,selection=null,locked=null
+  let squad=null
   const camera=new T.PerspectiveCamera(fov,1,30,16000),scene=new T.Scene()
   const buffer=document.createElement('canvas')
   Object.assign(buffer.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:getComputedStyle(canvas).zIndex})
@@ -46,9 +51,9 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     renderer=new T.WebGLRenderer({canvas,antialias:!small,powerPreference:'high-performance',alpha:false})
     renderer.outputColorSpace=T.SRGBColorSpace
     scene.background=new T.Color(0x1a2c35)
-    const sky=new T.HemisphereLight(0xfff5ee,0xb7c4e2,1.55)
+    sky=new T.HemisphereLight(0xfff5ee,0xb7c4e2,1.55)
     sun=new T.DirectionalLight(0xffebc0,2.0)
-    const rim=new T.DirectionalLight(0xb6eaff,0.75)
+    rim=new T.DirectionalLight(0xb6eaff,0.75)
     sun.position.set(-2900,4900,2100)
     rim.position.set(520,810,-1360)
     scene.add(sky,sun,rim)
@@ -146,14 +151,19 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     for(const a of visible){
       const u=a.u
       if(skill?.allyTarget ? !allyTarget(me,u,skill) : u.hp<=0||u.id===me?.id)continue
+      if(squad){
+        if(squad.op==='attack'&&u.team===me?.team)continue
+        if(squad.op==='repair'&&(u.team!==me?.team||!['base','tower'].includes(u.kind)))continue
+        if(!squad.op&&!squad.owned.has(u.id))continue
+      }
       const r=Math.max(touch?23:12,a.radius)
       const d=Math.hypot(a.x-x,(a.y-a.tall*.42-y)*.82)/r
-      const bias=u.team===me?.team ? 0.29 : 0
+      const bias=!squad&&u.team===me?.team ? 0.29 : 0
       if(d<1.1&&d+bias<best){best=d+bias;p.target=u.id}
     }
     p.x=clamp(Math.round(p.x),L,R)
     p.y=clamp(Math.round(p.y),B,U)
-    if(aim==null&&!selection&&me){
+    if(!squad&&aim==null&&!selection&&me){
       const a=shopHit30(shopSpots,x,y,touch)
       // Keep hostile units targetable even in the middle of a marketplace.
       if(a&&(p.target==null||visible.find(v=>v.u.id===p.target)?.u.team===me.team)){
@@ -295,12 +305,13 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     const px=w/worldW,lerp=1-Math.exp(-dt*18),turn=1-Math.exp(-dt*19)
     for(const u of s.units){
       let a=actors.get(u.id)
-      if(a&&(u.code!==a.code||u.team!==a.team||u.kind!==a.kind)){
+      const modelScale=sourceScale36(u)
+      if(a&&(modelScale!==a.modelScale||u.code!==a.code||u.team!==a.team||u.kind!==a.kind)){
         cleanupActor(a);a=null
       }
       if(!a){
         a={x:u.x,y:u.y,angle:u.facing||0,u,id:u.id,group:null,appeared:now,
-          code:u.code,kind:u.kind,team:u.team}
+          code:u.code,kind:u.kind,team:u.team,modelScale}
         actors.set(u.id,a)
       }
       a.u=u;a.tick=frameIndex
@@ -323,7 +334,7 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
       }
       a.down=0
       // Keep an unseen enemy out of both the scene and the hit-test list.
-      if(s.rules==='classic'&&me&&u.team!==me.team&&u.cloakUntil>s.time){
+      if(s.rules==='classic'&&me&&u.team!==me.team&&concealed36(s,me.team,u)){
         a.levelFx=null
         cleanupActor(a)
         a.x=u.x;a.y=u.y
@@ -364,13 +375,16 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
         a.group.visible=true
         a.group.position.set(a.x,z+(u.liftUntil>s.time?105:0),-a.y)
         a.group.scale.setScalar(u.hexUntil>s.time ? .52 : u.formScale||1)
-        if(u.kind==='hero'||u.kind==='creep')a.group.rotation.y=a.angle
-        const detail=u.kind==='hero'||u.boss||u.id===locked?1:clamp(px*2*(low?.63:1),.23,1)
-        a.group.userData.animate?.(u.anim||'stand',s.time,dt,detail,u.id===locked,u.speed)
+        if(u.kind==='hero'||u.kind==='creep'||u.commander)a.group.rotation.y=a.angle
+        const detail=u.kind==='hero'||u.commander||u.boss||u.id===locked?1:clamp(px*2*(low?.63:1),.23,1)
+        a.group.userData.animate?.(u.anim||'stand',u.stoppedAt41??s.time,u.stopUntil41?0:dt,detail,u.id===locked,u.guardSpeed??u.speed)
       }
-      const size=u.code==='N010'?365:u.boss?287:u.spawner?249:heights[u.kind]||160
-      const tall=p.y-project(a.x,a.y,z+size*(u.hexUntil>s.time ? .52 : u.formScale||1)+(u.liftUntil>s.time?105:0)).y
-      const radius=clamp(px*(u.boss?137:({hero:100,creep:60,tower:110,base:192}[u.kind]||80)),4,200)
+      const body=a.group?.userData
+      const bodyFactor=u.hexUntil>s.time ? .52 : u.formScale||1
+      const size=body?.bodyHeight!=null?body.bodyHeight+6:
+        u.commander?225:u.code==='N010'?365:u.boss?287:u.spawner?249:(heights[u.kind]||160)*(modelScale||1)
+      const tall=p.y-project(a.x,a.y,z+size*bodyFactor+(u.liftUntil>s.time?105:0)).y
+      const radius=clamp(px*((u.kind==='hero'||u.illusion)?bodyFactor:1)*(body?.hitRadius??(u.boss?137:({hero:100*(modelScale||1),creep:60*(modelScale||1),commander:105,tower:110,base:192}[u.kind]||80))),4,200)
       visible.push({x:p.x,y:p.y,z,tall,radius,u,own:u.id===me?.id,group:!!a.group})
     }
     for(const [id,a] of actors)if(a.tick!==frameIndex){cleanupActor(a);actors.delete(id)}
@@ -395,6 +409,7 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     else {ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold '+Math.round(r)+'px Georgia';ctx.fillText(u.kind==='base'?'♛':u.kind==='tower'?'♜':'◆',0,r*.34)}
     ctx.restore()
   }
+  const notices=announcements()
   function eventEffects(s){
     lastTime=s.time
     spells?.syncFountains(s,visible,now,project,w,h,low,me)
@@ -403,7 +418,7 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
       if(e.id<=lastSeen)continue
       lastSeen=e.id
       if(s.time-e.t>1.2||e.kind==='msg')continue
-      if(e.kind==='announce'){fx.push({...e,t:now});soundEvent(e,0);continue}
+      if(e.kind==='announce'){notices.add(e);continue}
       const p=project(e.x,e.y)
       if(p.x<-90||p.y<-90||p.x>w+90||p.y>h+90){
         // Global spells can land inside the camera when the caster is offscreen.
@@ -423,10 +438,11 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
         ?clamp((art.type==='swarm'||art.type==='wave'?880:distance)/clamp(art.speed||1100,300,3200),.26,1.9):undefined
       soundEvent(e,clamp(p.x/w*2-1,-1,1),e.flight??flight)
     }
-    fx=fx.filter(e=>now-e.t<(e.kind==='announce'?2.35:Math.max(1.4,(e.flight||0)+.32))).slice(low?-42:-96)
+    fx=fx.filter(e=>now-e.t<Math.max(1.4,(e.flight||0)+.32)).slice(low?-42:-96)
     if(ping&&now-ping.t>.52)ping=null
     spells?.frame(camera,ctx,s.units,now,elev,project,w/worldW,low,actors)
-    drawEffects(ctx,fx,ping,project,elev,now,w/worldW,low)
+    const notice=notices.frame(now,soundEvent)
+    drawEffects(ctx,notice?fx.concat(notice):fx,ping,project,elev,now,w/worldW,low,notice?noticeClearance?.():0)
   }
   function drawLock(a){
     const r=clamp(a.radius+5,15,94)
@@ -454,10 +470,10 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     }
     drawTarget22(ctx,p,me,project,now,low)
   }
-  function resetTimeline(){
+  function resetTimeline(eventId=-1){
     for(const a of actors.values())cleanupActor(a)
     actors.clear()
-    lastSeen=-1;lastTime=0;fx=[];ping=null;spells?.clear();stopAudio('battle')
+    notices.clear();lastSeen=eventId;lastTime=0;fx=[];ping=null;spells?.clear();stopAudio('battle')
     focusSet=false;vx=vy=vz=0;shopSpots=[]
   }
   function render(s,slotId,dt=1/60){
@@ -465,7 +481,7 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     if(!active||!s||!measure(dt>0?elapsed:0))return
     const camTime=lastRender?clamp(elapsed,.001,.15):1/60
     lastRender=timestamp
-    if(s.time<lastTime-.001)resetTimeline()
+    if(s.time<lastTime-.001)resetTimeline(s.eventId)
     dt=clamp(dt||0,0,.3);now+=dt;current=s
     me=s.units.find(u=>u.kind==='hero'&&u.slot===slotId)
     if(me&&firstHero!==me.code){
@@ -479,6 +495,15 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     ctx.clearRect(0,0,w,h)
     if(renderer){
       terrain.update?.(s.time,dt,s)
+      const daylight=light45(s)
+      if(sun&&sun.userData.daylight!==daylight){
+        sun.userData.daylight=daylight
+        sun.color.setHex(0x9cbeff).lerp(new T.Color(0xffebc0),daylight)
+        sun.intensity=1.04+.96*daylight
+        sky.color.setHex(0xabcaff).lerp(new T.Color(0xfff5ee),daylight)
+        sky.intensity=1.32+.23*daylight
+        rim.intensity=1.05-.3*daylight
+      }
       renderer.render(scene,camera)
     } else tactical()
     const near=fountainsFor(s).find(f=>Math.hypot(cx-f.x,cy-f.y)<2000)
@@ -486,6 +511,7 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     fountainSound(vol,near?clamp((near.x-cx)/worldW*2,-1,1):0)
     drawFountains(ctx,s,me,project,elev,w/worldW,cursor,spells?.canShow)
     drawFog(ctx,s,project,w,h,w/worldW)
+    if(s.fields41)drawTimeFields41(ctx,s,project)
     if(selection)drawRange(selection)
     else if(aim!=null&&cursor&&me){
       const d=aimedSkill()
@@ -495,6 +521,13 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     for(const a of visible){
       const selected=a.u.id===hovered||a.u.id===me?.target||a.u.id===locked
       drawAura(ctx,a,selected,now)
+      if(squad?.ids.has(a.u.id)){
+        const r=clamp(a.radius+5,11,83)
+        ctx.save()
+        ctx.beginPath();ctx.ellipse(a.x,a.y,r,r*.69,0,0,Math.PI*2)
+        ctx.strokeStyle='#031d25';ctx.lineWidth=4;ctx.stroke()
+        ctx.strokeStyle='#82ffe6';ctx.lineWidth=2;ctx.stroke();ctx.restore()
+      }
       if(!a.group)token(a)
       if(a.u.kind==='hero'){
         const effect=actors.get(a.u.id).levelFx
@@ -504,7 +537,7 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
     }
     // Keep nearby health bars apart, giving the player's bar first choice.
     const heads=[]
-    for(const a of visible.filter(a=>a.u.kind==='hero').sort((a,b)=>Number(b.own)-Number(a.own))){
+    for(const a of visible.filter(a=>a.u.kind==='hero'||a.u.commander).sort((a,b)=>Number(b.own)-Number(a.own))){
       let top=a.y-a.tall-10
       for(let n=0;n<6;n++){
         const other=heads.find(o=>Math.abs(o.x-a.x)<109&&Math.abs(o.top-top)<32)
@@ -540,6 +573,7 @@ export function createRenderer(canvas,{onPick,onPan}={}) {
       return unproject(x-rect.left,y-rect.top)
     },
     aimPoint(point){selection=point||null},
+    squad44(info){squad=info},
     lock(id){locked=id??null},
     stats(){
       return {quality:budget.mode,level,avgFps:budget.fps,renderScale:lastRatio,spells:spells?.stats(),

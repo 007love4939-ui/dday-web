@@ -1,0 +1,54 @@
+/* During selection and targeting the entire visible map takes taps and drags. */
+#hud.m19.target44 #m19MoveZone{pointer-events:none}
+#hud #squad44{position:relative;color:#adffef;border-color:#539d99;background:linear-gradient(#19434b,#0c212c);padding:0}
+#hud #squad44 b{position:absolute;bottom:-4px;right:-5px;font-size:11px;min-width:17px;padding:1px 3px;border-radius:7px;background:#f3cc86;color:#21160b;text-shadow:none}
+#hud #squad44.on,#hud #troops44 [aria-pressed=true]{color:#b0ffed;border-color:#87f8d9;background:linear-gradient(#23564f,#0c2a30);box-shadow:inset 0 0 0 1px #76f7d44d}
+#troops44,#hud #squadHint44{
+ position:absolute;pointer-events:auto;z-index:5;left:var(--left);top:calc(var(--safeTop) + var(--btn) + 6px);
+ color:#ebf4ff;background:linear-gradient(153deg,#192d40fa,#071422f7 70%);border:1px solid #bc9d64;
+ border-radius:9px;box-shadow:0 3px 14px #0008,inset 0 0 0 2px #030c17;
+}
+#hud #squadHint44{left:50%;transform:translateX(-50%);top:calc(var(--safeTop) + var(--btn) + 26px);color:#a8ffec;border-color:#72c4ba;padding:5px 12px}
+#troops44{
+ --tap44:clamp(34px,5.5vh,43px);--gap44:5px;
+ width:min(360px,100vw - var(--left) - var(--right));padding:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap44);
+ max-height:calc(100% - var(--safeTop) - var(--btn) - var(--safeB) - var(--player-height) - 12px);
+ overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;font-size:clamp(12px,1.9vh,14px);
+}
+#troops44 :is(header,.groups44,.cards44,.actions44>div,.docks44>div){display:flex;align-items:center;gap:var(--gap44)}
+#troops44 header strong{font-size:1.2em;flex:1;padding-left:3px;color:#ffdfa6}
+#troops44 output{font-size:.86em;color:#92f1db;font-variant-numeric:tabular-nums}
+#hud #troops44 button{height:var(--tap44);min-height:0;padding:3px 5px;border-radius:5px;border-color:#4b677d;gap:3px}
+#hud #troops44 button:disabled{opacity:.42}
+#hud #troops44 button:enabled:hover{border-color:#f3d18b}
+#troops44 svg{width:17px;height:17px;color:#f4d38f;flex:none}
+#troops44 header button{width:var(--tap44)}
+#troops44 .groups44 button{flex:auto}
+#troops44 .cards44{overflow-x:auto;overscroll-behavior-inline:contain;touch-action:pan-x pan-y;padding:2px 0 3px}
+#hud #troops44 .cards44 button{
+ flex:0 0 105px;position:relative;display:grid;grid-template-columns:31px minmax(0,1fr);grid-template-rows:1fr 1fr 4px;
+ height:58px;padding:5px;gap:1px 4px;text-align:left;background:#071521;
+}
+#troops44 .cards44 button :is(svg,img){grid-row:1/3;width:31px;height:31px;border-radius:4px;object-fit:cover}
+#troops44 .cards44 button span,#troops44 small{overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#troops44 small{color:#b3d0e1;font-size:10.5px;font-weight:500}
+#troops44 .cards44 b{position:absolute;left:1px;top:1px;padding:1px 4px;font-size:10px;border-radius:3px;color:#ffe2a1;background:#061322ed}
+#troops44 .cards44 i{grid-column:1/-1;height:4px;border-radius:2px;background:linear-gradient(90deg,#64d490 var(--life44),#263a43 var(--life44))}
+#troops44 :is(.actions44,.docks44){display:grid;gap:var(--gap44)}
+#troops44 .actions44 button,#troops44 .docks44>div:last-child button{flex:1}
+#troops44 .actions44 span,#troops44 .docks44 span{color:#f4d38f;padding:0 4px}
+#troops44 .docks44>div{flex-wrap:wrap;justify-content:space-between}
+#hud #troops44 .docks44>div:last-child button{flex-basis:128px}
+#hud #troops44 :is(.ships44,.workers44) button{color:#a1f5df;border-color:#448e8b}
+@media(max-height:480px),(max-width:390px){
+ #troops44{--tap44:32px;--gap44:4px;padding:5px}
+ #hud #troops44 button{padding:2px 3px}
+ #hud #troops44 .cards44 button{height:49px;padding:3px}
+}
+@media(max-width:350px){#troops44 .actions44 svg{display:none}}
+@media(orientation:landscape) and (max-height:440px){
+ #troops44:has(.workers44:not([hidden])):has(.ships44:not([hidden])){--tap44:28px;--gap44:3px;padding:4px}
+ #troops44 .cards44{padding-block:0}
+}
+@media(orientation:portrait){#hud #squadHint44{top:calc(var(--safeTop) + var(--btn) + 160px)}}
+@media(orientation:landscape) and (min-width:960px){#hud.m19 #troops44{top:calc(var(--safeTop) + var(--btn) + var(--m19-aux)*4 + 34px);max-height:calc(100% - var(--safeTop) - var(--btn) - var(--m19-aux)*4 - 42px - var(--safeB))}}

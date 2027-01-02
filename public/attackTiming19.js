@@ -2,6 +2,8 @@
 // Damage point, backswing, turn rate, propulsion window (deg), range buffer,
 // missile speed (0 = direct), base period, non-homing, cast point, collision.
 export const timing = {
+  "Huth":[0.433,0.567,0.5,60,250,1500,1.9,0,0.5,32],
+  "Utic":[0.55,0.55,0.5,60,250,1500,1.9,0,0.5,32],
 "E000":[0.4,0.77,0.4,60,250,1300,2.1,0,0.7,32],
 "E004":[0.3,0.7,0.4,60,250,900,2.3,0,0.5,32],
 "E005":[0.3,0.7,0.4,60,250,1000,1.95,0,0.5,32],

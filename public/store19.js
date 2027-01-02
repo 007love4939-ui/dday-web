@@ -3,7 +3,7 @@ import { ITEMS } from './data.js'
 import { recommended, missingParts, ruleItem, counterGear, purchasePlan, sellPrice } from './equipment.js'
 import { classicConflict, gearFamily } from './classicGear21.js'
 import { cost, esc, pic } from './ui.js'
-import { classicAtShop } from './classicShop19.js'
+import { classicAtShop, classicStock, gearSupply43, gearWait43 } from './classicShop19.js'
 import { classicTabs, classicPanel, updateProximity } from './classicShopUI19.js'
 
 const item = new Map(ITEMS.map(d=>[d.id,d]))
@@ -26,6 +26,8 @@ function queueFor(host){
   if(!queues.has(host))queues.set(host,[])
   return queues.get(host)
 }
+// Refresh previews when an ally buys the last copy or the queue refills.
+const supplyKey=(s,h)=>s.rules==='classic'?Math.floor(s.time)+':'+JSON.stringify(s.classicStock?.[h.team]):''
 const nextText=(plan,h,classic)=>{
   if(plan.error)return plan.error
   if(plan.done)return 'Đã có'
@@ -49,7 +51,7 @@ function quickBuy(host,queue,{issue,getState,toast}){
     while(queue.length&&h.items.includes(queue[0]))queue.shift()
     if(!queue.length){el.hidden=true;signature='';return}
     const s=getState()
-    const key=[h.items.join('/'),queue.join('/'),h.level,h.gold,h.wood,classicAtShop(h)].join(':')
+    const key=[h.items.join('/'),queue.join('/'),h.level,h.gold,h.wood,classicAtShop(h),supplyKey(s,h)].join(':')
     if(signature===key)return
     signature=key
     const plan=purchasePlan(s,h,queue[0])
@@ -82,7 +84,7 @@ export function updateStore(hero){
 export function openStore({h,modal,issue,getState=()=>({}),toast}){
   const classic=getState?.()?.rules==='classic'
   const article=id=>ruleItem(classic?'classic':null,item.get(id)||inventoryItem30(id))
-  const goods=ITEMS.map(d=>article(d.id)).sort(byPrice)
+  const goods=ITEMS.map(d=>article(d.id)).filter(d=>!classic||d.tierOnly||gearSupply43(h.team,d)).sort(byPrice)
   const words=new Map(goods.map(d=>[d.id,normalize([d.name,d.desc,d.active?.desc,d.id,d.recipe?.token].join(' '))]))
   const host=document.getElementById('shop')
   const queue=queueFor(host||document)
@@ -170,6 +172,7 @@ export function openStore({h,modal,issue,getState=()=>({}),toast}){
     detail.innerHTML=`
       <div class="eq-heading">${pic(d)}<div><strong>${esc(d.name)}</strong><div>${funds(d)}</div></div></div>
       <p>${esc(d.desc)}</p>
+      ${classic&&!pocket&&!d.tierOnly?'<small class="eq-supply43"></small>':''}
       ${active?`<p class="eq-fx">✦ ${esc(active.desc)} ${active.consume?'Dùng một lần. ':''}Hồi ${active.cd} giây.</p>`:''}
       ${pocket?`<div class="eq-actions">${active?`<button data-use="${selectedSlot}" class="cta">Dùng</button>`:''}<button data-sell="${selectedSlot}">Bán ${funds(sellPrice(getState().rules,d))}</button></div>`:
         `<div class="eq-actions">${locked?'':`<button class="cta" data-buy="${d.id}">Mua ngay</button>`}${pinButton}</div>`}
@@ -193,17 +196,29 @@ export function openStore({h,modal,issue,getState=()=>({}),toast}){
     if(sell)sell.disabled=away
     const buy=q('[data-buy]'),craft=q('[data-craft]'),use=q('[data-use]')
     const conflict=classic&&classicConflict(h.items,d.id)
+    const supplyInfo=q('.eq-supply43')
+    const wait=classic&&gearWait43(getState(),h.team,d)
+    if(supplyInfo){
+      const g=gearSupply43(h.team,d)
+      if(!g)supplyInfo.textContent=wait
+      else{
+        const {count,wait:seconds}=classicStock(getState(),h.team,g)
+        const text=(d.recipe?'Cuộn ghép':'Kho phe')+' '+count+'/'+g.stock+
+          (seconds?' · '+(getState().time<g.start?'Mở sau ':'Thêm 1 sau ')+seconds+' giây':'')
+        if(supplyInfo.textContent!==text)supplyInfo.textContent=text
+      }
+    }
     if(buy){
       const full=h.items.length>=6
       const duplicate=classic&&d.id==='stwp'&&hold(h,d)
-      buy.disabled=away||full||!!conflict||!affordable(h,d)
-      const text=away?'Về nhà để mua':duplicate?'Đã có cuộn dịch chuyển':conflict?'Đã có '+article(conflict).name:full?'Đầy túi':h.gold<d.gold?'Thiếu '+Math.ceil(d.gold-h.gold)+' vàng':h.wood<d.wood?'Thiếu '+(d.wood-h.wood)+' gỗ':'Mua ngay'
+      buy.disabled=away||full||!!conflict||!!wait||!affordable(h,d)
+      const text=away?'Về nhà để mua':duplicate?'Đã có cuộn dịch chuyển':conflict?'Đã có '+article(conflict).name:full?'Đầy túi':wait?wait:h.gold<d.gold?'Thiếu '+Math.ceil(d.gold-h.gold)+' vàng':h.wood<d.wood?'Thiếu '+(d.wood-h.wood)+' gỗ':'Mua ngay'
       if(buy.textContent!==text)buy.textContent=text
     }
     const next=q('[data-next21]')
     if(craft||next){
       const p=purchasePlan(getState(),h,d.id)
-      if(craft)craft.disabled=away||missingParts(h,d).length>0||!affordable(h,d.recipe)||!!p.error
+      if(craft)craft.disabled=away||!!wait||missingParts(h,d).length>0||!affordable(h,d.recipe)||!!p.error
       if(next){
         const err=nextText(p,h,classic)
         next.hidden=p.action?.type==='craft'
@@ -223,7 +238,7 @@ export function openStore({h,modal,issue,getState=()=>({}),toast}){
     h=hero
     const inv=h.items.join(',')+':'+h.level
     const purse=Math.floor(h.gold)+':'+h.wood
-    const clock=inUse(h,article(selected))+':'+(h.hp<=0)+':'+(h.stun>0)+':'+(classic&&classicAtShop(h))
+    const clock=inUse(h,article(selected))+':'+(h.hp<=0)+':'+(h.stun>0)+':'+(classic&&classicAtShop(h))+':'+supplyKey(getState(),h)
     if(classic)updateProximity(root,h)
     if(lastItems!==inv){
       if(h.items[selectedSlot]!==selected)selectedSlot=-1

@@ -77,7 +77,7 @@ export function preview(root,team,{silentSelection=false}={}){
  function load(){
    if(!models||!hero||done)return
    if(actor){scene.remove(actor);actor.userData.release?.()}
-   const a=models.make({code:hero.id,team,kind:'hero',id:1})
+   const a=models.make({code:hero.id,team,kind:'hero',id:1,portrait:true})
    if(!a)return fallback()
    actor=a
    scene.add(a)

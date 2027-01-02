@@ -7,9 +7,10 @@ import {gearTick,ruleItem,purchasePlan,recommended,counterGear,shopBot} from '..
 import {levelStats,heroStats} from '../public/heroStats19.js'
 
 const gear=id=>ruleItem('classic',ITEMS.find(d=>d.id===id))
-function setup(){
+function setup(team=0){
   const s=createGame({size:1,rules:'classic',seed:53,slots:[{id:0,team:0,hero:'Hmkg'},{id:5,team:1,hero:'Uear'}]})
-  const h=s.units.find(u=>u.slot===0)
+  const h=s.units.find(u=>u.slot===team*5)
+  s.time=900 // All weapon and accessory release times have elapsed.
   const def=HEROES.find(d=>d.id===h.code)
   h.gold=100000
   h.wood=2000
@@ -28,7 +29,7 @@ test('V21 uses original price overrides and all 13 forge fees without mutating f
     assert.equal(ruleItem('fast',d),d)
   }
   for(const [id,r] of Object.entries(forge)){
-    const {s,h,buy,gain,issue}=setup()
+    const {s,h,buy,gain,issue}=setup(id==='I02J'?1:0)
     const d=gear(id)
     assert.equal(d.recipe.gold,r.gold)
     assert.equal(d.recipe.wood,r.wood)
@@ -39,7 +40,10 @@ test('V21 uses original price overrides and all 13 forge fees without mutating f
     gain(15)
     assert.deepEqual(h.items,r.parts)
     assert.deepEqual([h.gold,h.wood],[100000-d.gold+r.gold,2000-d.wood+r.wood])
-    for(let i=0;i<4;i++)buy('hslv')
+    for(let i=0;i<4;i++){
+      if(i>=2)s.time+=10
+      buy('hslv')
+    }
     const saved=h.wood
     h.wood=r.wood-1
     const poor=JSON.stringify(h)
@@ -57,9 +61,9 @@ test('V21 uses original price overrides and all 13 forge fees without mutating f
 test('V21 classic group limits, movement speed, deaths, missing HP and tomes survive equipment swaps',()=>{
   const {s,h,buy,gain,def,issue}=setup()
   const speed=h.speed
-  buy('I00U');buy('I00Y')
+  buy('I00U');buy('I00Z')
   assert.equal(h.speed,speed+80)
-  assert.equal(issue({type:'craft',item:'I02J'}),undefined)
+  assert.equal(issue({type:'craft',item:'I02H'}),undefined)
   assert.equal(h.speed,speed+100)
   buy('I00M')
   h.hp-=20

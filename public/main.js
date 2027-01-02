@@ -1,3 +1,4 @@
+import {hour45,night45} from './day45.js'
 import {teamVoice} from './voice32.js'
 import {initPick29} from './pick29.js'
 import {careerName,openCareer,recordResult} from './career24.js'
@@ -27,11 +28,10 @@ async function playReplay(id){
 function seekReplay(tick){
  if(!replay)return
  state=replay.seek(tick)
- view?.resetTimeline()
+ view?.resetTimeline(state.eventId)
  elapsed=0
  seen=state.eventId
  $('feed').replaceChildren()
- visible('banner19',false)
  last=performance.now()
  updateHud()
  updateReplay?.()
@@ -39,8 +39,10 @@ function seekReplay(tick){
 import {watchTransport,retryDelay} from './transport23.js'
 let retries=0
 import {markFountains} from './fountainUI28.js'
+import {concealed36} from './guardPosts36.js'
 import {teamView,drawFog} from './vision22.js'
 import { classicSkill } from './classicSkill19.js'
+import { summonNotice46 } from './abilities.js'
 import { initSkillHud, upgradeButton } from './skillHud.js'
 import { openLearning } from './learning.js'
 import { learning } from './learningRules.js'
@@ -66,13 +68,16 @@ import { $,esc,role,levels,teams,clock,keys,icon,pic,iconBtn,choices,options,cos
 
 import {installer} from './install33.js'
 import {createScoreboard} from './scoreboard34.js'
+import {autoButtons,bindHold,showAutoSettings,autoStatus} from './autoHud35.js'
+import {initSquadHud44} from './squadHud44.js'
 const board=createScoreboard()
 const lookup=(list,id)=>list.find(d=>d.id===id)
 const hero=id=>lookup(HEROES,id)
 const pool=t=>HEROES.filter(d=>d.team===t)
 const random=a=>a[Math.floor(Math.random()*a.length)]
-const saved=(key,fallback=null)=>{try{return JSON.parse(localStorage.getItem('dday24:'+key))??fallback}catch{return fallback}}
-function save(key,value){try{if(value==null)localStorage.removeItem('dday24:'+key);else localStorage.setItem('dday24:'+key,JSON.stringify(value));return true}catch{return false}}
+import {storageKey} from './storage24.js'
+const saved=(key,fallback=null)=>{try{return JSON.parse(localStorage.getItem(storageKey(key)))??fallback}catch{return fallback}}
+function save(key,value){try{if(value==null)localStorage.removeItem(storageKey(key));else localStorage.setItem(storageKey(key),JSON.stringify(value));return true}catch{return false}}
 const opts={fog:true,pickMode:'free',custom:{gold:600,level:1,cooldown:1,waveInterval:20},size:3,rules:'classic',team:0,level:DEFAULT_BOT_LEVEL,name:'Người chơi',autoFill:true,muted:false,quality:'auto',picks:[],...saved('settings',{})}
 if(opts.custom&&Object.hasOwn(opts.custom,'speed'))delete opts.custom.speed
 // Older profiles saved Normal even if the player only edited their name.
@@ -113,14 +118,14 @@ const voice=teamVoice({
  duck:talking=>music.duck(talking),toast,saved,save,
  avatar:code=>hero(code)?.icon
 })
-let chat=null,mobile=null,watch=null
+let chat=null,mobile=null,watch=null,squad=null
 let vision=null
 function visibleState(){
  if(!state?.fog||state.winner!=null||online||spectator())return state
  if(!vision||vision.time!==state.time||vision.eventId!==state.eventId)vision=teamView(state,myHero()?.team)
  return vision
 }
-const spectator=()=>!!replay||state?.rules==='botbattle'
+const spectator=()=>!!replay||state?.rules==='botbattle'||!!state?.watchClassic40
 const displaySlot=()=>spectator()?watch:slot
 const myHero=()=>state?.units.find(u=>u.kind==='hero'&&u.slot===displaySlot())
 const chosen=(team=opts.team)=>hero(opts.picks[team])?.team===team?hero(opts.picks[team]):pool(team)[0]
@@ -144,6 +149,7 @@ function learn(index){
  learningPanel=openLearning({hero:hero(myHero().code),index,getHero:myHero,getState:()=>state,modal,close,issue,toast,online})
 }
 function modal(kind,title,html){
+ squad?.close()
  skillHud?.reset()
  disposeLearning()
  if(dialog==='picker'&&kind!=='picker')disposeShowcase()
@@ -343,7 +349,7 @@ function join(create,password=pass){
  }
  connect(create?{...user,type:'create',size,rules,mode,fog:opts.fog,autoFill,level,pickMode:rules==='random'?'random':rules==='botbattle'?'free':opts.pickMode,settings:rules==='custom'?opts.custom:undefined}:{...user,type:'join',mode,code:code.trim().toUpperCase()})
 }
-function solo(){
+function solo(watchClassic=false){
  const {name,rules,level}=opts
  const size=rules==='training'?1:opts.size
  slot=rules==='survival'?0:opts.team*5
@@ -351,12 +357,14 @@ function solo(){
  for(const t of rules==='survival'?[0]:[0,1]){
   const available=pool(t).filter(h=>shuffle||h.id!==chosen().id)
   for(let i=0;i<size;i++){
-   const id=t*5+i,bot=id!==slot||rules==='botbattle'
-   const data=bot||shuffle?available.splice(Math.floor(Math.random()*available.length),1)[0]:chosen()
+   const id=t*5+i,bot=watchClassic||id!==slot||rules==='botbattle'
+   const data=id!==slot||shuffle?available.splice(Math.floor(Math.random()*available.length),1)[0]:chosen()
    slots.push({team:t,id,hero:data.id,level,bot,name:bot?(rules==='training'?'Mục tiêu':'Bot '+data.name):name.trim()||'Bạn'})
   }
  }
- begin(createGame({size,rules,slots,fog:opts.fog,settings:opts.custom,seed:Math.floor(Math.random()*2147483000)}),false)
+ const game=createGame({size,rules,slots,fog:opts.fog,settings:opts.custom,seed:Math.floor(Math.random()*2147483000)})
+ if(watchClassic)game.watchClassic40=true
+ begin(game,false)
 }
 let previousState=null,receivedAt=0
 // Blend adjacent snapshots visually. Commands always use the server snapshot.
@@ -371,6 +379,26 @@ function renderState(t){
   if(!p||p.hp<=0||u.hp<=0||Math.abs(p.x-u.x)+Math.abs(p.y-u.y)>260)return u
   return {...u,x:p.x+(u.x-p.x)*mix,y:p.y+(u.y-p.y)*mix}
  })}
+}
+const tactics40={
+  waitWave:'Chờ lính giao tranh',waveStep:'Lùi giữa hai đòn',saveWave:'Rời tuyến đầu',
+  waitBolt:'Đề phòng sét choáng',focusSeer:'Tập trung đánh Seer',spreadJudge:'Tản ra tránh sét',
+  convoy:'Hộ tống quân công thành',protectSiege:'Bảo vệ quân công thành',
+  rally:'Chờ đợt lính',screen:'Đi sau lính',farm:'Đánh lính',lastHit:'Chờ kết liễu lính',
+  retreat:'Rút về hồi máu',restock:'Về mua đồ',yield:'Nhường đường',disengage:'Rời tầm trụ',
+  dodge:'Né chiêu',siege:'Đánh công trình',push:'Đẩy đường',defend:'Thủ nhà',duel:'Đánh tướng',
+  judge:'Đánh Judge',avoidJudge:'Tránh Judge',hold:'Giữ vị trí',lane:'Ra đường',rotate:'Đổi đường',
+  split:'Đẩy lẻ',protect:'Bảo vệ đồng đội',rescue:'Tiếp ứng đồng đội',escort:'Hộ tống',
+  ambush:'Phục kích',counter:'Phản công',gank:'Đánh úp',kite:'Vừa đánh vừa lùi',
+  press:'Áp sát',strafe:'Di chuyển ngang',orbit:'Đánh vòng',lure:'Nhử địch',flank:'Đánh sườn',
+  cover:'Che chắn',peel:'Cản truy đuổi',guard:'Phòng thủ'
+}
+function showTactic40(h){
+ const label=$('tactic40')
+ if(!label)return
+ const next=h.hp<=0?'Chờ hồi sinh':h.stopUntil41>state.time?'Dừng thời gian':h.stun>0?'Bị choáng':h.portalAt>state.time?'Đang dịch chuyển':
+   tactics40[h.tactic]||'Chọn vị trí'
+ if(label.textContent!==next)label.textContent=next
 }
 function observe(id){
  const h=state.units.find(u=>u.slot===id&&u.kind==='hero')
@@ -398,14 +426,14 @@ function begin(s,net,journal){
  vision=null
  prepared=false
  $('hud').inert=!!selection
- recording=!net&&!replay&&!['training','botbattle'].includes(s.rules)?recorder(s,slot,journal):null
+ recording=!net&&!replay&&!s.watchClassic40&&!['training','botbattle'].includes(s.rules)?recorder(s,slot,journal):null
  visible('loading',true)
  visible('home',false)
  visible('field',true)
  visible('hud',true)
  $('utility').replaceChildren()
  previousState=null
- watch=replay?slot:s.units.find(u=>u.kind==='hero')?.slot
+ watch=replay||s.watchClassic40?slot:s.units.find(u=>u.kind==='hero')?.slot
  online=net;state=s;meterStart=performance.now();sampleFrames=0;pending=null;seen=state.eventId||0;ended=false;inventory=''
  close()
  const h=myHero()
@@ -424,7 +452,7 @@ function begin(s,net,journal){
   <div class="stats"><strong>${esc(d.name)}</strong><div class="bar" id="life"></div><div class="bar" id="mana"></div><div id="xp" role="progressbar" aria-label="Kinh nghiệm" aria-valuemin="0"></div><div id="items"></div></div>
  </div>
  <div class="actions">
-  <div class="extras"><button id="learnOpen" title="Sổ kỹ năng (K)">${icon('book')}<b></b></button>${iconBtn('stop','stop','Dừng (X)')}<button id="auto" aria-label="Bật / tắt tự đánh (F)" title="Bật / tắt tự đánh (F)">${icon('solo')} Auto</button></div>
+  <div class="extras"><button id="learnOpen" title="Sổ kỹ năng (K)">${icon('book')}<b></b></button>${iconBtn('stop','stop','Dừng (X)')}${autoButtons}</div>
   <div class="skillbar">${d.skills.map((sk,i)=>`<div class="skill"><button id="skill${i}" data-skill="${i}" draggable="false">${pic(sk)}<kbd>${keys[i]}</kbd><span id="cd${i}"></span></button><i id="rank${i}" aria-hidden="true"></i>${upgradeButton(i)}</div>`).join('')}</div>
  </div>
  <div id="feed"></div><div id="statusBar"></div><button id="aim" hidden></button>`
@@ -432,18 +460,32 @@ function begin(s,net,journal){
  if(spectator()){
   const lineup=state.units.filter(u=>u.kind==='hero').map(u=>[u.slot,teams[u.team]+' · '+hero(u.code).name])
   $('hud').insertAdjacentHTML('beforeend','<select id="watch19" aria-label="Theo dõi tướng">'+options(lineup,watch)+'</select>')
+  if(s.watchClassic40){
+   const menu=$('watch19'),info=document.createElement('div')
+   info.id='watchInfo40'
+   menu.replaceWith(info)
+   info.append(menu)
+   info.insertAdjacentHTML('beforeend','<span id="tactic40"></span>')
+   showTactic40(h)
+  }
  }
  if(state.rules==='training')$('orders').outerHTML='<button id="practice19" aria-label="Tập luyện">Tập luyện</button>'
- $('hud').insertAdjacentHTML('beforeend','<div id="banner19" hidden></div><div id="event19"></div><output id="fps19" hidden></output>')
+ $('hud').insertAdjacentHTML('beforeend','<div id="event19"></div><output id="fps19" hidden></output>')
  try{
-  view=createRenderer($('game'),{onPick:pick,onPan:()=>{}})
+  view=createRenderer($('game'),{onPick:pick,onPan:()=>{},noticeClearance(){
+    const bar=replay?$('playback24'):$('event19')
+    return bar?.textContent?bar.getBoundingClientRect().bottom-$('game').getBoundingClientRect().top:0
+  }})
+  if(s.eventId)view.resetTimeline(s.eventId)
   view.quality(opts.quality);view.follow()
   setupMap()
   if(!spectator()){
    const access={getState:visibleState,getHero:myHero,issue,toast}
    const blocked=()=>!!selection||!!dialog||ended||!state||state.winner!=null
    skillHud=initSkillHud({...access,hero:d,blocked,cancelCast:()=>{mobile?.cancelCast();aim(null)}})
+   bindHold($('auto'),()=>{if(!blocked())openAutoSettings()})
    mobile=initMobile({...access,view,skill,aim,modal,close,paused:blocked})
+   if(s.rules==='classic')squad=initSquadHud44({...access,view,blocked,resetCast(){mobile?.cancelCast();aim(null)}})
   }
   if(replay){
     updateReplay=replayBar(replay,seekReplay,()=>exit())
@@ -507,7 +549,7 @@ function run(t){
   const win=state.winner===myHero()?.team
   sound(win?'victory':'defeat')
   if(online){save('session',null);session=null}
-  else if(saved('solo')?.state?.seed===state.seed)save('solo',null)
+  else if(!state.watchClassic40&&saved('solo')?.state?.seed===state.seed)save('solo',null)
   const replayId=storeRecording()
    if(!spectator())recordResult({state,slot,online,replayId,matchId:online?'net-'+room?.code+'-'+state.seed+'-'+slot:replayId})
    openResults({state,slot:displaySlot(),spectator:spectator(),modal})
@@ -526,10 +568,10 @@ function exit(notify=true){
  recording=replay=updateReplay=null
  chat?.dispose();chat=null
  skillHud?.dispose();skillHud=null
+ squad?.dispose();squad=null
  mobile?.dispose();mobile=null
  session=room=state=previousState=vision=null
  board.reset()
- clearTimeout(bannerTimeout)
  retries=0;online=false;ended=false;pass=code=''
  clearTimeout(retryTimer)
  cancelAnimationFrame(frame)
@@ -542,7 +584,6 @@ function exit(notify=true){
  home()
  if(mode!=='solo'&&endpoint&&notify)connect()
 }
-let bannerTimeout
 function updateHud(){
  music.update(state,myHero()?.team)
  if(dialog==='audio24')refreshSong()
@@ -561,24 +602,35 @@ function updateHud(){
  $('ls').textContent=state.score[0]
  $('rs').textContent=state.score[1]
  $('timer').textContent=clock(state.time)
+ if(state.rules==='classic'){
+  const timer=$('timer'),night=night45(state)
+  timer.dataset.sun=night?'night':'day'
+  timer.title=(night?'Đêm':'Ngày')+' · '+clock(Math.floor(hour45(state)*60))+' trong bản đồ'
+ }else delete $('timer').dataset.sun
  const wallet=$('wallet'),amounts=Math.floor(h.gold)+':'+Math.floor(h.wood??0)
  if(wallet.dataset.amounts!==amounts){
    wallet.innerHTML=cost(h.gold,h.wood,true)
    wallet.dataset.amounts=amounts
  }
  $('wave').textContent=state.rules==='training'?'Luyện tập':'Đợt '+state.wave+' · '+Math.max(0,Math.ceil(state.nextWave-state.time))+'s'
- $('auto').classList.toggle('on',h.auto)
+ if(state.watchClassic40)showTactic40(h)
+ const autoText=autoStatus(state,h)
  $('focus').classList.toggle('on',view.camera().follow)
- $('statusBar').textContent=online&&!connected?'Mất kết nối…':h.hp<=0?`Hồi sinh sau ${Math.ceil(h.respawn)}s`:h.stun>0?'Choáng':h.root>0?'Trói chân · '+Math.ceil(h.root)+'s':h.portalAt>state.time?'Đang dịch chuyển…':h.auto?'Đang tự đánh':''
+ $('statusBar').textContent=online&&!connected?'Mất kết nối…':h.hp<=0?`Hồi sinh sau ${Math.ceil(h.respawn)}s`:h.stopUntil41>state.time?'Dừng thời gian · '+Math.ceil(h.stopUntil41-state.time)+'s':h.stun>0?'Choáng':h.root>0?'Trói chân · '+Math.ceil(h.root)+'s':h.portalAt>state.time?'Đang dịch chuyển…':autoText
  if(h.hp<=0&&pending!=null)aim(null)
  skillHud?.update()
  learningPanel?.update()
  h.cd.forEach((cd,i)=>{
   const lvl=h.skillLevels[i],info=learning(h,i)
-  $('cd'+i).textContent=!lvl?(h.level<info.need?'Cấp '+info.need:''):cd>0?Math.ceil(cd):''
   $('skill'+i).classList.toggle('canLearn',!lvl&&info.can)
   const d=classicSkill(state,hero(h.code).skills[i],lvl||1)
-  $('skill'+i).classList.toggle('dim',cd>0||!lvl||h.mp<castCost(h,d))
+  const capacity=summonNotice46(state,h,d,lvl)
+  const badge=$('cd'+i)
+  badge.textContent=!lvl?(h.level<info.need?'Cấp '+info.need:''):cd>0?Math.ceil(cd):capacity?.badge||''
+  badge.classList.toggle('summon46',!!capacity&&cd<=0)
+  if(capacity)$('skill'+i).setAttribute('aria-description',capacity.message)
+  else $('skill'+i).removeAttribute('aria-description')
+  $('skill'+i).classList.toggle('dim',cd>0||!lvl||!!capacity?.blocked||h.mp<castCost(h,d))
   $('skill'+i).classList.toggle('on',i===pending||toggleActive(state,h,d))
   if(spectator())$('rank'+i).textContent='◆'.repeat(lvl)
  })
@@ -595,15 +647,11 @@ function updateHud(){
  updateStore(h)
  if(dialog==='market30')refreshMarket30()
  mobile?.update()
+ squad?.update()
  chat?.update()
  if(dialog==='board')board.refresh(visibleState())
  for(const e of visibleState().events)if(e.id>seen){
   seen=e.id
-  if(e.kind==='announce'){
-   $('banner19').textContent=e.text;visible('banner19',true)
-   clearTimeout(bannerTimeout)
-   bannerTimeout=setTimeout(()=>{if($('banner19'))visible('banner19',false)},2600)
-  }
   if((e.kind==='msg'||e.kind==='kill')&&e.text){
    const line=document.createElement('div')
    line.textContent=e.text;line.className='faction'+e.team
@@ -628,15 +676,19 @@ function drawMap(){
  drawFog(ctx,snap,(a,b)=>({x:x(a),y:y(b)}),c.width,c.height,sx,true)
  markFountains(ctx,snap,x,y)
  const units=snap.units.filter(u=>u.hp>0&&
-  (state.rules!=='classic'||u.team===team||!(u.cloakUntil>state.time)))
+  (state.rules!=='classic'||u.team===team||!concealed36(snap,team,u)))
  for(const u of units.sort((a,b)=>(a.kind==='hero')-(b.kind==='hero'))){
-  const me=u.kind==='hero'&&u.slot===displaySlot(),size=me?10:u.kind==='hero'?8:u.kind==='base'?10:u.kind==='tower'?5:2.5
+  const me=u.kind==='hero'&&u.slot===displaySlot(),size=me?10:u.kind==='hero'?8:u.kind==='base'?10:u.commander?6:u.kind==='tower'?5:2.5
   ctx.beginPath()
   ctx.fillStyle=me?'#fff6a1':u.team===2?'#e9bcff':u.team?'#ff4d3f':'#51caff'
   ctx.strokeStyle='#111';ctx.lineWidth=2
   if(['hero','creep'].includes(u.kind))ctx.arc(x(u.x),y(u.y),size,0,2*Math.PI)
   else ctx.rect(x(u.x)-size,y(u.y)-size,size*2,size*2)
   ctx.stroke();ctx.fill()
+  if(squad?.selected(u.id)){
+    ctx.strokeStyle='#a9ffec';ctx.lineWidth=3;ctx.beginPath()
+    ctx.arc(x(u.x),y(u.y),7,0,2*Math.PI);ctx.stroke()
+  }
  }
  const cam=view.camera()
  ctx.strokeStyle='#fff';ctx.lineWidth=2
@@ -651,21 +703,35 @@ function setupMap(){
   const x=l+(e.clientX-left)/width*(r-l),y=t-(e.clientY-top)/height*(t-b)
   view.focus(Math.min(r,Math.max(l,x)),Math.min(t,Math.max(b,y)))
  }
- m.onpointerdown=e=>{m.setPointerCapture(e.pointerId);focus(e)}
+ m.onpointerdown=e=>{
+  if(squad?.pointOnMap()){
+   const {left,top,width,height}=m.getBoundingClientRect()
+   const [l,b,r,t]=BOUNDS
+   squad.pick({x:Math.round(l+(e.clientX-left)/width*(r-l)),y:Math.round(t-(e.clientY-top)/height*(t-b))})
+   return
+  }
+  m.setPointerCapture(e.pointerId);focus(e)
+ }
  m.onpointermove=e=>{if(m.hasPointerCapture(e.pointerId))focus(e)}
 }
 function issue(action){
  if(selection||!state||ended||spectator())return
+ const h=myHero(),i=action.index
+ const capacity=action.type==='cast'&&h&&hero(h.code)?.skills[i]?
+  summonNotice46(state,h,classicSkill(state,hero(h.code).skills[i],h.skillLevels[i]),h.skillLevels[i]):null
+ if(['attack','move','cast','stop','auto','heal35'].includes(action.type))squad?.close()
  const err=online?send({type:'action',action}):command(state,slot,action)
  if(err)return toast(err)
+ if(capacity&&!capacity.blocked)toast(capacity.message)
  recording?.accepted(action)
- const cue={market30:'buy',classicShop:'buy',buy:'buy',sell:'buy',upgrade:'upgrade',order:'order',auto:'order'}[action.type]
+ const cue={market30:'buy',classicShop:'buy',buy:'buy',sell:'buy',upgrade:'upgrade',order:'order',squad44:'order',auto:'order',heal35:'order'}[action.type]
  if(cue)sound(cue)
  if(action.type==='attack'||action.type==='move')voiceLine(myHero()?.code,action.type)
  if(!online){vision=null;updateHud()}
 }
 function castCost(h,d){return state.freeCast||toggleActive(state,h,d)?0:d.cost}
 function aim(i){
+ if(i!=null)squad?.close()
  pending=i;view.target(i)
  visible('aim',i!=null)
  if(i!=null){
@@ -676,6 +742,7 @@ function aim(i){
 }
 function pick({x,y,target,site}){
  if(!state||dialog||spectator())return
+ if(squad?.active())return squad.pick({x,y,target})
  if(pending!=null){issue({type:'cast',index:pending,x,y,target});aim(null);return}
  if(site!=null){
    if(!ended&&!selection)openMarket30({site,getState:()=>state,getHero:myHero,modal,issue,close,displayStore,toast})
@@ -689,6 +756,8 @@ function skill(index){
  if(spectator())return
  const h=myHero(),s=classicSkill(state,hero(h.code).skills[index],h.skillLevels[index]||1)
  if(!h.skillLevels[index]||s.kind==='passive'){aim(null);return skillHud?.show(index)}
+ const capacity=summonNotice46(state,h,s,h.skillLevels[index])
+ if(capacity?.blocked){aim(null);return toast(capacity.message)}
  if(h.cd[index]>0)return toast('Hồi chiêu sau '+Math.ceil(h.cd[index])+'s')
  if(h.mp<castCost(h,s))return toast('Không đủ năng lượng.')
  if(pending===index||selfCast(s)){
@@ -764,18 +833,23 @@ function homeOptions(){
    <div class="tools">${iconBtn('fullscreen33','full','Toàn màn hình')}${iconBtn('sound33',opts.muted?'muted':'sound',opts.muted?'Bật âm thanh':'Tắt âm thanh')}</div>
  </div>`)
 }
+function openAutoSettings(){
+ if(!state||spectator()||selection||ended)return
+ aim(null)
+ showAutoSettings({s:state,h:myHero(),modal,issue,close,toast})
+}
 function menu(){
  aim(null)
  modal('pause',online?'Tùy chọn':'Tạm dừng',`<div class="pauseBody"><button id="resume" class="cta">${icon('play')} Tiếp tục</button>
  ${install.button()}
- ${replay?'<p>Đang xem lại trận Solo</p>':online?'<p>Trận đấu đang tiếp diễn</p>':`<button id="save">${icon('save')}Lưu trận</button>`}
+ ${replay?'<p>Đang xem lại trận Solo</p>':state.watchClassic40?'<p>Đang xem bot · Cổ điển</p>':online?'<p>Trận đấu đang tiếp diễn</p>':`<button id="save">${icon('save')}Lưu trận</button>`}
  <label>Đồ họa<select id="quality">${options([['auto','Tự động'],['low','Thấp'],['medium','Trung bình'],['high','Cao'],['ultra','Ultra']],opts.quality)}</select></label>
  <label class="check"><input type="checkbox" id="showfps" ${opts.fps?'checked':''}> Hiện FPS</label>
- ${spectator()?'':'<button id="input19">Điều khiển</button>'}
+ ${spectator()?'':'<button id="input19">Điều khiển</button><button id="autoSettings35">Auto đánh · Tự rút lui</button>'}
  <div class="tools">${toolbar(opts.muted)}</div><button id="quit">Rời trận</button></div>`)
 }
 function saveGame(){
- if(!state||online||ended||replay)return
+ if(!state||online||ended||replay||state.watchClassic40)return
  const ok=save('solo',{state,slot,journal:recording?.data})
  if(ok)storeRecording()
  toast(ok?'Đã lưu trận Solo.':'Không đủ chỗ để lưu trận.')
@@ -787,6 +861,7 @@ function dismiss(){
  if(dialog==='confirm'||(state&&(dialog==='help'||dialog==='audio24')))return menu()
  if(dialog)return close()
  if(!state)return
+ if(squad?.active())return squad.cancel()
  if(pending!=null)aim(null)
  else menu()
 }
@@ -795,7 +870,7 @@ document.addEventListener('click',e=>{
  if(!btn){if(e.target===$('veil'))dismiss();return}
  const d=btn.dataset
  if(d.add33!=null){install.request();return}
- if(d.mode||btn.id==='start'||btn.id==='resume'||btn.id==='rejoin')install.hide()
+ if(d.mode||btn.id==='start'||btn.id==='watchClassic40'||btn.id==='resume'||btn.id==='rejoin')install.hide()
  sound('click')
  if(d.mode){
   if(mode!==d.mode){
@@ -868,6 +943,7 @@ document.addEventListener('click',e=>{
    mode=p.mode;endpoint=p.endpoint
    home();connect({type:'resume',token:p.token});break
   }
+  case 'watchClassic40':if(!state&&!room&&mode==='solo'&&opts.rules==='classic')solo(true);break
   case 'start':if(room)send({type:'start'});else solo();break
   case 'resume':{
    if(state)close()
@@ -881,14 +957,15 @@ document.addEventListener('click',e=>{
   case 'plus':view.zoom(1.25);break
   case 'minus':view.zoom(.8);break
   case 'menu':menu();break
-  case 'quit':if(replay)return exit();modal('confirm','Rời trận?',`<p>${online?'Bot sẽ tiếp quản tướng.':'Bạn có thể lưu trận trong menu trước khi rời.'}</p><div class="pair"><button id="cancel">Quay lại</button><button id="exit">Rời trận</button></div>`);break
+  case 'quit':if(replay||state.watchClassic40)return exit();modal('confirm','Rời trận?',`<p>${online?'Bot sẽ tiếp quản tướng.':'Bạn có thể lưu trận trong menu trước khi rời.'}</p><div class="pair"><button id="cancel">Quay lại</button><button id="exit">Rời trận</button></div>`);break
   case 'cancel':menu();break
   case 'save':saveGame();break
   case 'shop':shop();break
   case 'scores':scores();break
   case 'orders':orders();break
   case 'aim':aim(null);break
-  case 'auto':case 'stop':aim(null);issue({type:btn.id});break
+  case 'autoSettings35':openAutoSettings();break
+  case 'auto':case 'heal35':case 'stop':aim(null);mobile?.clearLock();issue({type:btn.id});break
  }
 })
 document.addEventListener('change',e=>{
@@ -930,10 +1007,11 @@ document.addEventListener('keydown',e=>{
  if(dialog)return
  if(e.code.startsWith('Arrow')){e.preventDefault();directions.add(e.code);return}
  if(e.repeat)return
+ if(e.code==='KeyG'&&squad){squad.toggle();return}
  if(e.code==='Space'){e.preventDefault();view.follow();return}
  const idx=keys.indexOf(e.code.slice(3))
  if(e.code.startsWith('Key')&&idx>=0){if(e.shiftKey)learn(idx);else skill(idx);return}
- const id={KeyK:'learnOpen',KeyF:'auto',KeyX:'stop',KeyB:'shop',Equal:'plus',Minus:'minus'}[e.code]
+ const id={KeyK:'learnOpen',KeyF:'auto',KeyH:'heal35',KeyX:'stop',KeyB:'shop',Equal:'plus',Minus:'minus'}[e.code]
  if(id)$(id).click()
 })
 document.addEventListener('keyup',e=>{

@@ -1,3 +1,7 @@
+import {clearHarm39,initTroop39} from './creepSkills39.js'
+import {setupSummon42} from './summons42.js'
+import {castTimeStop41} from './timeStop41.js'
+import {concealed36} from './guardPosts36.js'
 import { put25, slow25, stun25, wake25, clear25, cleanSlow25, armor25 } from './status25.js'
 import { auraTick25 } from './classicAura25.js'
 import { castBuff25 } from './classicBuff25.js'
@@ -272,16 +276,58 @@ function transform(s,h,d,r) {
   if(armored)spent(s,h,'magicUntil',seconds)
   if(!d.classicRank){h.buff=seconds;h.bonus=.05*r}
 }
+export const summonLimit46=14
+// Embarking a summon removes its map presence, not its owner's unit cost.
+export function summonRoom46(s,h){
+  let count=0
+  for(const u of s.units){
+    if(u.owner===h.id&&u.hp>0)count++
+    if(u.cargo39)for(const v of u.cargo39)if(v.owner===h.id&&v.hp>0)count++
+  }
+  return Math.max(0,summonLimit46-count)
+}
+function summonCount(d,r,override){
+  if(override!=null||d.count!=null)return Math.min(10,override??d.count)
+  switch(d.type){
+    case 'mirror':return field(d,'Omi1',r,r>=3?2:1)
+    case 'tuskarr':case 'trees':return 2
+    case 'elemental':return field(d,'Hwe2',r,1)
+    case 'pair':return field(d,'Osf2',r,2)
+    case 'split':return d.id==='A02R'?4:3
+    case 'horde':return r+1
+    case 'satellite':return field(d,'Hwe2',r,r+1)
+    case 'wards':return 2+Math.floor(r/2)
+    case 'burrow':return 5
+    case 'vengeance':return 3
+    default:return 1
+  }
+}
+const extraEffect={mirror:'giải hiệu ứng bất lợi',split:'tạo khiên',infernal:'gây sát thương và choáng'}
+export function summonBlocked46(s,h,d){
+  return s.summonLimit46 && d.kind==='summon' && !extraEffect[d.type] && summonRoom46(s,h)===0
+}
+export const summonFull46='Đã đủ '+summonLimit46+' quân. Không thể triệu hồi thêm.'
+const bodiesForRaise=(s,h)=>s.units.filter(v=>v.kind==='creep'&&v.hp<=0&&sq(v,h)<700**2&&!v.consumed)
+const raiseCount=(d,r,bodies)=>Math.max(1,Math.min(d.id==='A07R'?r:6,bodies.length))
+// Called with the current resolved rank. Never store a player's capacity on a cached skill.
+export function summonNotice46(s,h,d,r){
+  if(!r||d.kind!=='summon'||!s?.units)return null
+  const room=summonRoom46(s,h)
+  if(room>=10)return null
+  const count=d.type==='raise'?raiseCount(d,r,bodiesForRaise(s,h)):summonCount(d,r)
+  if(room>=count)return null
+  const effect=extraEffect[d.type],blocked=!room&&!effect
+  const message=blocked?summonFull46:room?'Chỉ gọi được '+room+'/'+count+' quân. Vẫn tính đủ chi phí.':
+    'Đã đủ '+summonLimit46+' quân. Chiêu vẫn '+effect+'.'
+  return {blocked,message,badge:blocked?'Đầy':room+'/'+count}
+}
 function summonPack(s,h,d,r,api,p=h,override) {
-  const mirror=['mirror','clone'].includes(d.type)
-  const codes={guard:'nowe',tuskarr:'ntks',phoenix:'ngrd',fireling:'nrel',elemental:'ntrd',trees:'nplg',pair:'nplg',
+  const mirror=d.type==='mirror'||(d.type==='clone'&&!d.summonCode42)
+  const codes={guard:'nowe',clone:'nowe',tuskarr:'ntks',phoenix:'ngrd',fireling:'nrel',elemental:'ntrd',trees:'nplg',pair:'nplg',
     split:'nmgd',horde:'nane',factory:'h005',wards:'n018',scout:'ndrz',blackarrow:'uskm',doom:'ugho',raise:'uskm',
     vengeance:'nrel',infernal:d.id==='A01T'?'nplg':'nmgd',satellite:'uskm',burrow:'nnws'}
-  const counts={mirror:field(d,'Omi1',r,r>=3?2:1),tuskarr:2,elemental:field(d,'Hwe2',r,1),trees:2,pair:field(d,'Osf2',r,2),split:d.id==='A02R'?4:3,
-      horde:r+1,satellite:field(d,'Hwe2',r,r+1),wards:2+Math.floor(r/2),burrow:5,vengeance:3}
-  const count=Math.min(10,(override??d.count??counts[d.type]??1)),fixed=['burrow','factory','wards'].includes(d.type)
-  let room=14
-  for(const u of s.units)if(u.owner===h.id&&u.hp>0)room--
+  const count=Math.min(10,summonCount(d,r,override)),fixed=['burrow','factory','wards'].includes(d.type)
+  const room=summonRoom46(s,h)
   const dur=d.lifetime??clamp(field(d,'adur',r,17+2*r)||20,8,40)
   for(let i=0;i<Math.min(count,room);i++){
     const angle=h.facing+Math.PI*2*i/count
@@ -291,6 +337,11 @@ function summonPack(s,h,d,r,api,p=h,override) {
     if(!unit)break
     unit.x=spot.x;unit.y=spot.y
     unit.summonedBy=d.id
+    if(d.summonCode42){
+      setupSummon42(unit,d)
+      initTroop39(s,unit)
+      continue
+    }
     unit.maxHp=unit.hp=Math.round(h.maxHp*(mirror?1/Math.max(1,field(d,'Omi3',r,2)):(.36+.065*r)/Math.sqrt(count)))
     unit.damage=Math.round(h.damage*(mirror?field(d,'Omi2',r,.25+.06*r):(.38+.12*r)/Math.sqrt(count)))
     if(mirror)unit.illusion=true
@@ -343,9 +394,7 @@ function pulse(s,h,e,api) {
   const v=e.unit?s.units.find(u=>u.id===e.unit&&u.hp>0):null
   const n=e.amount,r=e.r
   function minion(code) {
-    let count=0
-    for(const u of s.units)if(u.owner===h.id&&u.hp>0)count++
-    if(count>=14)return
+    if(!summonRoom46(s,h))return
     const m=api.summon(h,code,12+2*r,.22+.06*r)
     if(m&&v){m.x=v.x;m.y=v.y}
   }
@@ -423,7 +472,7 @@ function pulse(s,h,e,api) {
       }break
     case 'omni':case 'starsphere':{
       let options=near(s,h,h,e.radius??(e.type==='omni'?480:720))
-      if(e.slashes)options=options.filter(u=>!resistsSpell(s,u)&&!(u.cloakUntil>s.time))
+      if(e.slashes)options=options.filter(u=>!resistsSpell(s,u)&&!concealed36(s,h.team,u))
       if(!options.length)return e.type==='starsphere'
       const opener=!!e.slashes&&e.n===e.slashes+1
       const target=e.slashes?(opener&&options.includes(v)?v:options[roll(s,h)%options.length]):options[e.n%options.length]
@@ -550,7 +599,7 @@ export function passiveHit(s,h,v,n,api){
     switch(d.type){
       case 'bash':
         if(!building(v)&&(!d.classicRank||!resistsSpell(s,v))&&proc(s,h,d.chance??field(d,'Hbh1',r,8+4*r))){
-          stun25(s,v,d.id,h,(d.classicRank&&v.kind!=='hero'?d.unitDuration:d.heroDuration)??clamp(field(d,'ahdu',r,.35*r),.2,2))
+          stun25(s,v,d.id,h,(d.classicRank&&v.kind!=='hero'&&!v.resistant39?d.unitDuration:d.heroDuration)??clamp(field(d,'ahdu',r,.35*r),.2,2))
           n+=d.fixedDamage??field(d,'Hbh3',r,15*r)
           procArt(api,h,v,d)
         }break
@@ -578,7 +627,7 @@ export function passiveHit(s,h,v,n,api){
 export function defendHit(s,u,h,n,api) {
   const def=defs.get(h.code)
   if(!def)return n
-  if(h.cloakUntil>s.time||h.immuneUntil>s.time||h.liftUntil>s.time)return 0
+  if(concealed36(s,u.team,h)||h.immuneUntil>s.time||h.liftUntil>s.time)return 0
   if(s.rules!=='classic'&&u.hazeUntil>s.time&&proc(s,h,u.missChance??32))return 0
   if(h.voodooUntil>s.time&&!building(u))limit(u,'stun',.7)
   if(h.frostUntil>s.time&&u.range<=300)limit(u,'slow',1.35)
@@ -681,7 +730,7 @@ function line(s,h,d,r,p,n,api,event) {
     hits++
     if(event&&hits<=12)(event.victims??=[]).push(u.id)
     api.damage(h,u,amount)
-    if(d.type==='impale')stun25(s,u,d.id,h,(u.kind==='hero'?d.heroDuration:d.unitDuration)??(.7+.23*r))
+    if(d.type==='impale')stun25(s,u,d.id,h,(u.kind==='hero'||u.resistant39?d.heroDuration:d.unitDuration)??(.7+.23*r))
     if(!d.classicRank&&d.id==='A09G')limit(u,'slow',2)
     if(d.burn){
       if(u.hp>0&&(!d.requiresHaze||u.hazeUntil>s.time))queue(s,h,d,r,u,d.burnTicks,d.burn,1,{type:'burn',attached:true,deaths:u.deaths||0})
@@ -696,7 +745,7 @@ function chain(s,h,d,r,p,n,api,heal){
     const units=heal?team(s,h,origin,range):near(s,h,origin,range)
     let best,dist=Infinity
     for(const u of units)if(!seen.has(u.id)){
-      if(!heal&&d.classicRank&&(resistsSpell(s,u)||u.cloakUntil>s.time))continue
+      if(!heal&&d.classicRank&&(resistsSpell(s,u)||concealed36(s,h.team,u)))continue
       const cost=d.classicRank&&!i&&u===p?-1:sq(u,origin)
       if(cost<dist&&(!heal||u.hp<u.maxHp||!i)){best=u;dist=cost}
     }
@@ -725,6 +774,7 @@ export function tickClassicBolts(s,units,api){
   for(const shot of shots){
     const t=units.get(shot.target),h=units.get(shot.source)
     if(!h||!t||t.hp<=0||t.team===h.team||shot.deaths!==(t.deaths||0))continue
+    if(s.time+1e-7<shot.release && h.hp>0 && h.stopUntil41>s.time){shots[pending++]=shot;continue}
     if(s.time+1e-7<shot.release && (h.stun>0 || h.hexUntil>s.time || h.hp<=0 || h.portalAt>s.time || h.silenceUntil>s.time)){
       delete h.boltUntil
       continue
@@ -741,7 +791,7 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
   d=classicSkill(s,d,r)
   if(h.windSpeed!=null)breakWindWalk(h)
   const n=strength(h,d,r),rad=radius(d,r),k=d.type
-  const duration=(u,fallback)=>((u.kind==='hero'?d.heroDuration:d.unitDuration)??fallback)
+  const duration=(u,fallback)=>((u.kind==='hero'||u.resistant39?d.heroDuration:d.unitDuration)??fallback)
   const protectedUnit=u=>resistsSpell(s,u)
   if(event){
     event.radius=rad
@@ -753,6 +803,7 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
     }
   }
   if(d.passiveAura)return
+  if(d.classicRank&&k==='freeze')return castTimeStop41(s,h,d,p,event)
   if(d.classicRank&&castBuff25(s,h,d,r,t,p,api))return
   if(d.kind==='aura'){aura(s,h,d,r,api,true);return}
   if(d.kind==='summon'){
@@ -766,15 +817,17 @@ export function afterSpell(s,h,d,r,t,p,api,event) {
       h.slow=h.stun=h.silenceUntil=h.hazeUntil=h.weakUntil=0
       if(h.mod25){for(const m of h.mod25)if(m.values.penalty)put25(s,h,m.key,{id:m.id},.01,{penalty:0})}
       if(h.root>0)h.root=0
+      clearHarm39(h)
       delete h.moveSlow;delete h.attackSlow
       if(h.disarmedUntil&&h.disarmedUntil===h.attackAt)h.attackAt=s.time
       delete h.disarmedUntil
     }
     let count
     if(k==='raise'){
-      const corpses=s.units.filter(v=>v.kind==='creep'&&v.hp<=0&&sq(v,h)<700**2&&!v.consumed)
-      count=Math.max(1,Math.min(d.id==='A07R'?r:6,corpses.length))
-      for(const v of corpses.slice(0,count))v.consumed=true
+      const corpses=bodiesForRaise(s,h)
+      count=raiseCount(d,r,corpses)
+      const used=s.summonLimit46?Math.min(count,summonRoom46(s,h)):count
+      for(const v of corpses.slice(0,used))v.consumed=true
     }
     summonPack(s,h,d,r,api,h,count)
     return

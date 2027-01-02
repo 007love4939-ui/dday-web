@@ -17,6 +17,7 @@ const statText=(stats,s)=>Object.entries(stats).map(([k,v])=>k==='xp'?
 
 function description(s,h,d){
   if(d.stats)return statText(d.stats,s)+'. Đọc ngay, cộng vĩnh viễn và không chiếm ô đồ.'
+  if(d.heal)return 'Hồi ngay tối đa 5.000 máu cho tướng của bạn. Không chiếm ô đồ.'
   if(d.lumber)return 'Đổi 800 vàng lấy 6 gỗ.'
   if(d.coins)return 'Đổi 10 gỗ lấy 800 vàng.'
   if(d.revive){
@@ -121,7 +122,7 @@ export function classicPanel({stock,detail,getState,getHero,issue}) {
     button.disabled=!!error
     const {wait,count}=classicStock(s,h.team,d)
     setText(button,!count&&error?.startsWith('Chờ ')?'Chờ '+clock(wait):
-      error||(d.stats?'Mua và đọc':d.revive?'Hồi sinh hai phe':d.worker?'Thuê thợ':d.unit?'Gọi quân':d.flag?'Mua cờ':'Đổi ngay'))
+      error||(d.stats?'Mua và đọc':d.revive?'Hồi sinh hai phe':d.worker?'Thuê thợ':d.heal?'Hồi máu':d.unit?'Gọi quân':d.flag?'Mua cờ':'Đổi ngay'))
     setText(q('.cs-description'),description(s,h,d))
     setText(q('.cs-stock'),stockLabel(s,h,d))
     if(d.stats)setText(q('.cs-totals'),statText(h.tomes||{},s)||'Chưa tăng chỉ số từ sách')

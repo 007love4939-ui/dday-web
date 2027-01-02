@@ -1,3 +1,4 @@
+import {concealed36} from './guardPosts36.js'
 import { physicalHit } from './heroStats19.js'
 import { HEROES } from './data.js'
 import { classicSkill } from './classicSkill19.js'
@@ -12,7 +13,7 @@ const clamp = (n,min,max) => Math.min(max,Math.max(min,n))
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y)
 const building = u => u.kind==='tower'||u.kind==='base'
 const validEnemy = (s,h,u) => u && u.team!==h.team && u.hp>0 && !u.invulnerable &&
-  !(s.rules==='classic'&&u.cloakUntil>s.time)
+  !(s.rules==='classic'&&concealed36(s,h.team,u))
 const targetNames = {hero:'Tướng',creep:'Lính',tower:'Trụ'}
 const defaults = () => ({
   mode: matchMedia('(pointer:coarse)').matches?'moba':'rts',
@@ -572,7 +573,7 @@ export function initMobile({getState,getHero,view,issue,skill,aim,toast,modal,cl
   on(document,'visibilitychange',()=>{if(document.hidden)resetInput()})
   on(hud,'click',e=>{
     const id=e.target.closest('button')?.id
-    if(enabled()&&['auto','stop','menu'].includes(id)){
+    if(enabled()&&['auto','heal35','stop','menu'].includes(id)){
       resetInput()
       if(id!=='menu')setLock()
     }

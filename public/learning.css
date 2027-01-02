@@ -42,6 +42,8 @@
 #skillTip strong{display:block;font:bold 1.22em Georgia,serif;color:#ffdf96}
 #skillTip small{display:block;color:#cad6e2;margin-top:2px;font-size:.91em}
 #skillTip p{margin:8px 0;color:#f1f2ef}
+#skillTip .limit46{color:#ffcf77}
+#hud .skill button span.summon46{display:grid;place-items:center;color:#ffdd89;background:#1a100acc;font-size:clamp(10px,.88em,15px);font-weight:750;text-shadow:0 1px 2px #000;pointer-events:none;border:1px solid #c39655;border-radius:inherit}
 .quickCosts{justify-content:space-between;gap:3px;font-size:.9em;color:#c1d0df;margin:0 0 6px}
 .quickCosts b{color:#95deff;white-space:nowrap}
 .quickRows{border-block:1px solid #91abc63b}

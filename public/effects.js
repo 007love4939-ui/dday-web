@@ -1,3 +1,4 @@
+import {rank36} from './unitScale36.js'
 // Combat annotations are drawn in CSS pixels, independent of 3D render scale.
 import { elementOf, palette, streakOf } from './fx19.js'
 import { drawFocus22, drawSignature22 } from './spellCues22.js'
@@ -86,21 +87,73 @@ export function drawAura(c,a,selected,t){
     c.restore()
   }
 }
+// Rebuild the footprint from the match snapshot so late joins, replay seeks
+// and returning to the lane always see the same radius and remaining time.
+export function drawTimeFields41(c,s,project){
+  for(const f of s.fields41){
+    const active=s.time>=f.start
+    const ring=(fraction,part=1)=>{
+      c.beginPath()
+      const n=Math.ceil(64*part)
+      for(let i=0;i<=n;i++){
+        const angle=Math.min(part,i/64)*tau,r=f.radius*fraction
+        const p=project(f.x+Math.sin(angle)*r,f.y+Math.cos(angle)*r)
+        if(i)c.lineTo(p.x,p.y)
+        else c.moveTo(p.x,p.y)
+      }
+    }
+    c.save()
+    if(!active)c.setLineDash([6,4])
+    ring(1)
+    c.fillStyle=active?'#754dcd36':'#ffe8ac23'
+    c.strokeStyle=active?'#cbb0fc':'#ffe5ac'
+    c.lineWidth=1.8
+    c.fill()
+    c.stroke()
+    if(active){
+      ring(.95,(f.end-s.time)/(f.end-f.start))
+      c.strokeStyle='#99f0ff'
+      c.lineWidth=3
+      c.stroke()
+      const p=project(f.x,f.y-f.radius*.8)
+      word(c,Math.ceil(f.end-s.time)+'s',p.x,p.y,'#e7faff')
+    }
+    c.restore()
+  }
+}
 export function drawBars(c,a,me,small,t){
-  const u=a.u,hero=u.kind==='hero',base=u.kind==='base',creep=u.kind==='creep'
+  const u=a.u,hero=u.kind==='hero'||u.commander,rank=rank36(u),base=u.kind==='base',creep=u.kind==='creep'
   const width=hero?(small?68:80):u.boss?112:base?96:creep?clip(a.radius*2,18,37):53
   const y=Math.floor(a.bar??(a.y-a.tall-(hero?10:5))),x=Math.floor(a.x-width/2),h=hero||base||u.boss?6:creep?3:4
   const ally=u.team===me?.team
   const color=a.own?'#90f862':tint[u.team]
   c.save()
-  if(creep&&!u.boss)c.globalAlpha=.85
+  if(creep&&!rank)c.globalAlpha=.85
+  if(rank==='leader'||rank==='special'){
+    const gold=rank==='leader'
+    c.fillStyle=gold?'#ffda73':'#9ee8ff'
+    c.strokeStyle='#10151f'
+    c.lineWidth=1.6
+    c.beginPath()
+    c.moveTo(a.x,y-12)
+    c.lineTo(a.x+5,y-7)
+    c.lineTo(a.x,y-3)
+    c.lineTo(a.x-5,y-7)
+    c.closePath()
+    c.stroke();c.fill()
+    if(gold){c.fillStyle='#684315';c.fillRect(a.x-2,y-8,4,2)}
+  }
   if(u.boss)word(c,u.name||'Judge',a.x,y-7,'#ffcf70',14)
   if(u.spawner)word(c,u.invulnerable?'Đang bảo vệ':'Nhà lính',a.x,y-6,u.invulnerable?'#91eaf4':'#ffd687',11)
-  c.fillStyle='#090b0eec';c.fillRect(x-1,y-1,width+2,h+(hero?6:2))
+  c.fillStyle='#090b0eec';c.fillRect(x-1,y-1,width+2,h+(hero?6:u.troop39&&u.maxMp>0?4:2))
   const frac=clip(u.hp/u.maxHp,0,1)
   c.fillStyle=ally?'#0e4148':'#582025';c.fillRect(x,y,width,h)
   c.fillStyle=color;c.fillRect(x,y,width*frac,h)
   c.fillStyle='#ffffff69';c.fillRect(x,y,width*frac,1)
+  if(!hero&&u.troop39&&u.maxMp>0){
+    c.fillStyle='#132e55';c.fillRect(x,y+h+1,width,2)
+    c.fillStyle='#49bdff';c.fillRect(x,y+h+1,width*clip(u.mp/u.maxMp,0,1),2)
+  }
   if(hero){
     c.fillStyle='#06080877'
     for(let k=10;k<width;k+=10)c.fillRect(x+k,y,1,h)
@@ -112,8 +165,14 @@ export function drawBars(c,a,me,small,t){
     word(c,u.level,x-label*.5-1,y+9,'#fff0bf',11)
     let tag=u.name?.replace(/^Bot /,'')
     if(tag?.length>14)tag=tag.split(' ')[0].slice(0,14)
-    const status=u.stun>0?'Choáng':u.portalAt?'Dịch chuyển':u.slow>0?'Làm chậm':''
-    word(c,status||tag||'',a.x,y-5,status?'#ffd681':a.own?'#fff0bf':'#fff',small?11:12)
+    const status=u.stopUntil41?'Dừng thời gian':u.stun>0?'Choáng':u.portalAt?'Dịch chuyển':u.slow>0?'Làm chậm':''
+    if(u.freezeAura41){
+      glint(c,a.x,y-19,12,'#75d8ff')
+      c.beginPath();c.arc(a.x,y-19,6,0,tau)
+      c.strokeStyle='#fff2bc';c.lineWidth=1.3;c.stroke()
+      line(c,a.x,y-19,a.x+3*Math.sin(t),y-19-3*Math.cos(t))
+    }
+    word(c,status||(u.commander?'♛ '+tag:tag)||'',a.x,y-5,status||u.commander?'#ffd681':a.own?'#fff0bf':'#fff',small?11:12)
     if(a.own){
       c.translate(a.x,y-25+2*Math.sin(4*t));c.fillStyle='#d4ff73';c.strokeStyle='#182516';c.lineWidth=1.5
       c.beginPath();c.moveTo(-7,-4);c.lineTo(0,3);c.lineTo(7,-4);c.lineTo(0,-2);c.closePath();c.stroke();c.fill()
@@ -329,7 +388,7 @@ function impact(c,e,at,u,q,colors,low) {
   }
   c.restore()
 }
-function banner(c,e,age) {
+function banner(c,e,age,clearance) {
   const width=c.canvas.clientWidth||c.canvas.width, height=c.canvas.clientHeight||c.canvas.height
   const small=height<510, team=tint[e.team]||'#ffc65d'
   const count=streakOf(e), size=small?17:22
@@ -342,7 +401,8 @@ function banner(c,e,age) {
   const w=Math.min(limit,Math.max(190,c.measureText(title).width+100))
   const alpha=clip(Math.min(age/.11,(2-age)/.48),0,1)
   c.globalAlpha=alpha
-  c.translate(width*.5,(small?66:95)-14*(1-alpha))
+  const y=(small?66:95)-14*(1-alpha)
+  c.translate(width*.5,Math.max(y,clearance+size+6))
   const h=size*.92
   const ribbon=c.createLinearGradient(-w*.5,0,w*.5,0)
   ribbon.addColorStop(0,'#15162500');ribbon.addColorStop(.23,'#100e1bf2')
@@ -362,7 +422,7 @@ function banner(c,e,age) {
   c.restore()
 }
 
-export function drawEffects(c,fx,ping,project,elev,t,scale,low){
+export function drawEffects(c,fx,ping,project,elev,t,scale,low,clearance=0){
   c.save()
   c.lineCap='round';c.lineJoin='round'
   const q=clip(scale,.22,.84)
@@ -385,7 +445,7 @@ export function drawEffects(c,fx,ping,project,elev,t,scale,low){
     budget--
     const element=elementOf(e)
     const colors=palette[element]
-    const ink=gold?'#ffdc6b':kill?'#ff9375':colors[0]
+    const ink=gold?'#ffdc6b':kill?'#ff9375':e.kind==='miss'?'#cfebff':colors[0]
     if(skill&&e.skillId&&signals>0&&age<(e.flight||0)+.84){
       drawSignature22(c,e,age,project,low)
       signals--
@@ -440,6 +500,6 @@ export function drawEffects(c,fx,ping,project,elev,t,scale,low){
     oval(c,x,y,r,r*.72);c.stroke()
     for(let i=0;i<4;i++){const a=i*1.57,dx=Math.cos(a),dy=Math.sin(a)*.72;line(c,x+r*dx,y+r*dy,x+(r+9)*dx,y+(r+9)*dy)}
   }
-  if(latest)banner(c,latest,t-latest.t)
+  if(latest)banner(c,latest,t-latest.t,clearance)
   c.restore()
 }

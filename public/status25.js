@@ -93,12 +93,20 @@ export function cleanSlow25(s,u){
   u.slow=0
   delete u.moveSlow;delete u.attackSlow
 }
+export function removeMods39(u,keys){
+  if(!u.mod25)return
+  u.mod25=u.mod25.filter(e=>!keys.includes(e.key))
+  summarize(u)
+}
 export function clear25(u){
+  delete u.stopUntil41;delete u.stoppedAt41
   if(u.haze25){delete u.haze25;delete u.missChance;delete u.hazeUntil}
   delete u.mod25;delete u.fx25;delete u.link25;delete u.control25
   delete u.trapUntil;delete u.scrollLock25;delete u.auraPulse25
 }
 export function tick25(s,u){
+  if(u.stopUntil41<=s.time){delete u.stopUntil41;delete u.stoppedAt41}
+  if(u.freezeAura41<=s.time)delete u.freezeAura41
   if(u.mod25?.some(e=>e.until<=s.time)){
     u.mod25=u.mod25.filter(e=>e.until>s.time)
     summarize(u)

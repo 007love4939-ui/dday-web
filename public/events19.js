@@ -1,4 +1,6 @@
-import {slow25,stun25} from './status25.js'
+import {slow25} from './status25.js'
+import {initTroop39,judgeCast39} from './creepSkills39.js'
+import {spells39,troops39} from './creepData39.js'
 // Classic timers and unit codes from source/map.j. See EVENTS.md for the
 // conversion of Warcraft III attacks, stat overrides and independent rules.
 import { LANES } from './world.js'
@@ -7,7 +9,7 @@ import { unitRows, defenses, damageFactors } from './classicUnits19.js'
 // Custom_V1 combat types, with Units/MiscGame.txt overrides from JDay199b.
 const armorIndex={small:0,medium:1,large:2,fort:3,normal:4,hero:5,divine:6,none:7}
 export function classicDamageFactor(from,target,magic=false) {
-  if((magic||from.attackType==='magic') && target.judge) return 0
+  if((magic||from.attackType==='magic') && (target.judge||target.spellImmune39)) return 0
   const type=magic?'spells':from.attackType||(from.kind==='hero'?'hero':from.siege?'siege':'normal')
   const armor=target.armorType||(target.kind==='hero'?'hero':target.kind==='creep'?'large':'fort')
   return damageFactors[type]?.[armorIndex[armor]]??1
@@ -43,6 +45,7 @@ export function applyClassicUnit(s,u,code=u.mapCode||u.code) {
     attackType,armorType})
   if(attackType==='siege')u.siege=true
   else delete u.siege
+  if(!s.statsOnly)initTroop39(s,u)
   return u
 }
 
@@ -96,7 +99,7 @@ const waves = [
 ]
 const milestones = [
   [855,'Ngày phán xét đến gần · Quân tinh nhuệ ra trận'],
-  [860,'Hai chỉ huy tiến ra đường giữa'],
+  [860,'Cenarius và Mannoroth tiến ra đường giữa'],
   [1500,'Phán xét I · Chuẩn bị phòng thủ'],
   [1515,'Phán xét I · Quân trung lập tấn công'],
   [1725,'Sắp có quân tiếp viện trên không'],
@@ -172,7 +175,8 @@ function march(s,api,team,lane,code,i,n,hp,dmg,range,options={}) {
   const factor=s.tithe && team!==2 ? 1.3 : 1
   const u=api.create('creep',team,code,point,lane,Math.round(hp*factor),Math.round(dmg),range,
     options.speed||265,options.armor??2)
-  Object.assign(u,{mode:'lane',waypoint:options.waypoint??1,formation,expires:s.time+160})
+  Object.assign(u,{mode:'lane',waypoint:options.waypoint??1,formation})
+  if(s.rules!=='classic')u.expires=s.time+160
   if(team===2) u.marchTeam=dir
   if(options.siege)u.siege=true
   return applyClassicUnit(s,u)
@@ -316,68 +320,13 @@ function milestone(s,api,[at,text]) {
     for(const u of s.units) if(u.spawner)u.invulnerable=false
   } else if(at===2600) {
     // The map uses an almost invisible 0.01 scale unit as a spell source.
-    s.skyTear={code:'n019',x:-160,y:-1888,team:2,kind:'creep',expires:s.time+deadline(s,180),castAt:s.time+(s.rules==='classic'?10:5)}
-  }
-}
-
-// N010 has its own spell list. It is not a playable hero. Save only unit IDs
-// and times so entering a running match does not reset a chain or entangle.
-function judgeSpells(s,b,api) {
-  if(b.entangled) {
-    const v=s.units.find(u=>u.id===b.entangled)
-    if(!v||v.hp<=0||s.time>=b.releaseAt||!v.root)delete b.entangled
-    else api.damage(b,v,50)
-  }
-  if(b.stun>0||s.time<b.powerAt)return
-  const targets=s.units.filter(u=>u.hp>0&&u.team<2&&!u.invulnerable&&!(u.spawnUntil>s.time)&&
-    !(u.immuneUntil>s.time||u.magicUntil>s.time||u.liftUntil>s.time||u.cloakUntil>s.time)&&
-    (u.kind==='hero'||u.kind==='creep'))
-  targets.sort((a,c)=>distance(a,b)-distance(c,b)||a.id-c.id)
-  if(!targets.length)return
-  function cast(v,id,name,element) {
-    b.anim='spell'
-    b.animUntil=s.time+.6
-    b.powerAt=s.time+1
-    api.emit('skill',v,name,b,{skill:'aoe',element,source:b.id,skillId:id})
-  }
-  // Awrg (War Stomp), A044 (ACcl) and A042 (Aenw) inherit their cooldowns
-  // from the TFT Custom_V1 ability table. A042 targets non-heroes only.
-  if(!(b.stompAt>s.time)&&distance(targets[0],b)<=250**2) {
-    cast(b,'Awrg','Địa chấn','earth')
-    b.stompAt=s.time+6
-    for(const v of targets) {
-      if(distance(v,b)>250**2)break
-      api.damage(b,v,25)
-      if(v.hp>0)stun25(s,v,'bossStomp',b,v.kind==='hero'?2:3)
-    }
-  } else if(!(b.chainAt>s.time)&&distance(targets[0],b)<=800**2) {
-    cast(targets[0],'A044','Sét phán xét','lightning')
-    b.chainAt=s.time+9
-    let prev=b
-    for(let i=0;i<16&&targets.length;i++) {
-      if(i)targets.sort((a,c)=>distance(a,prev)-distance(c,prev)||a.id-c.id)
-      const v=targets.shift()
-      if(distance(v,prev)>800**2)break
-      api.emit('shot',v,'',prev,{team:b.team,element:'lightning',source:b.id,target:v.id})
-      api.damage(b,v,300*.75**i)
-      prev=v
-    }
-  } else if(!(b.entangleAt>s.time)&&!b.entangled) {
-    const v=targets.find(u=>u.kind==='creep'&&distance(u,b)<=1000**2)
-    if(!v)return
-    cast(v,'A042','Dây trói','nature')
-    b.entangleAt=s.time+8
-    b.entangled=v.id
-    b.releaseAt=s.time+10
-    v.root=Math.max(v.root||0,10)
-    v.attackAt=Math.max(v.attackAt||0,b.releaseAt)
-    api.damage(b,v,50)
+    s.skyTear={code:'n019',...(s.rules==='classic'?{mp:troops39.n019.initial-spells39.A030.cost,maxMp:troops39.n019.mana,recast39:s.time+spells39.A030.duration,ready39:{A030:s.time+spells39.A030.cd},last39:'A030'}:{}),x:-160,y:-1888,team:2,kind:'creep',expires:s.time+deadline(s,180),castAt:s.time+(s.rules==='classic'?10:5)}
   }
 }
 
 function pulse(s,api) {
   if(s.rules==='classic') {
-    for(const u of s.units)if(u.kind!=='hero'&&u.hp>0&&u.hp<u.maxHp&&u.hpRegen>0)
+    for(const u of s.units)if(u.kind!=='hero'&&!u.commander&&u.hp>0&&u.hp<u.maxHp&&u.hpRegen>0)
       u.hp=Math.min(u.maxHp,u.hp+u.hpRegen)
   } else if(longGame(s)&&s.time<1805) {
     for(const u of s.units) {
@@ -392,7 +341,7 @@ function pulse(s,api) {
   for(const b of s.units) {
     if(!b.boss||b.hp<=0||b.expires<=s.time)continue
     if(s.rules==='classic') {
-      if(b.judge)judgeSpells(s,b,api)
+      if(b.judge)judgeCast39(s,b,api)
       continue
     }
     if(b.powerAt>s.time||b.stun>0)continue
@@ -414,14 +363,22 @@ function pulse(s,api) {
     }
   }
   const sky=s.skyTear
+  if(sky&&s.rules==='classic'&&sky.expires>s.time&&(sky.recast39==null||sky.recast39<=s.time)){
+    const d=spells39.A030,unit=troops39.n019
+    sky.mp=Math.min(unit.mana,(sky.mp??unit.initial)+unit.regen*d.duration)-d.cost
+    sky.recast39=s.time+d.duration
+    sky.ready39={A030:s.time+d.cd}
+    sky.last39='A030'
+  }
   if(sky&&sky.expires<=s.time)delete s.skyTear
   else if(sky&&sky.castAt<=s.time) {
     if(s.rules==='classic') {
       // Sky Tear's level-one A030: 500 every 10s, half on buildings.
-      sky.castAt=s.time+10
-      for(const u of s.units)if(!u.invulnerable&&u.hp>0&&u.team<2&&distance(u,sky)<=10000**2) {
+      const d=spells39.A030
+      sky.castAt=s.time+d.B
+      for(const u of s.units)if(!u.invulnerable&&u.hp>0&&u.team<2&&distance(u,sky)<=d.area**2) {
         if(u.kind==='hero')api.emit('skill',u,'',null,{team:2,skill:'aoe',element:'lightning',skillId:'A030'})
-        api.damage(sky,u,u.kind==='tower'||u.kind==='base'?250:500)
+        api.damage(sky,u,u.kind==='tower'||u.kind==='base'?d.A*d.C:d.A)
       }
       return
     }

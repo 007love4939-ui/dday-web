@@ -211,18 +211,18 @@ test('V30 retraining returns earned points, and the blink dagger uses the hero f
   assert.ok(h.x>x&&h.x<=x+600)
   assert.ok(use(0))
 })
-test('V30 the worker and cannon supply in B cannot corrupt physical queues with different timings',()=>{
+test('V43 worker and cannon orders share the same supply in B and the market',()=>{
   const {s,h,buy,issue}=fixture()
   const quick=item=>issue({type:'classicShop',op:'buy',item})
-  assert.equal(quick('hpea'),undefined)
+  assert.match(quick('hpea'),/300/)
   assert.equal(quick('u00H'),undefined)
-  assert.equal(offer(s,h,'n02C','u00H').count,3)
-  assert.equal(buy('n02C','u00H'),undefined)
   assert.equal(offer(s,h,'n02C','u00H').count,2)
+  assert.equal(buy('n02C','u00H'),undefined)
+  assert.equal(offer(s,h,'n02C','u00H').count,1)
   assert.ok(buy('nmer','hpea'))
   s.time=300
   assert.equal(buy('nmer','hpea'),undefined)
-  assert.equal(quick('hpea'),undefined)
+  assert.match(quick('hpea'),/1500/)
   assert.equal(offer(s,h,'nmer','hpea').wait,1500)
   s.time=1800
   assert.equal(offer(s,h,'nmer','hpea').count,1)

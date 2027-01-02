@@ -1,4 +1,5 @@
 import { cues, sampleRate } from './assets/sfx/cues.js'
+import { calls, callFor } from './announcements38.js'
 import { cueFor } from './fx19.js'
 import { clips, skills, heroes, items, cues as classic } from './classicAudio.js'
 
@@ -98,6 +99,7 @@ export function fountainSound(gain,pan=0){
 }
 
 export function stopAudio(group){
+  if(group==='battle')stopAudio('announcer')
   if(!group||group==='battle')fountainSound(0)
   if(group)groups.set(group,(groups.get(group)||0)+1)
   else{generation++;last.clear()}
@@ -197,6 +199,7 @@ function start(buffer,at,level,segment,priority,pan,group){
 
 export function warmAudio(code,ids){
   if(!ctx||muted||globalThis.document?.hidden)return
+  for(const name of calls)load('announcer38/'+name)
   load('classic/'+clips[classic.upgrade][0])
   const first=new Set([heroes[code]?.move,heroes[code]?.attack,...ids.flatMap(id=>skills[id]?.slice(0,2)||[])])
   for(const key of first)if(clips[key])load('classic/'+clips[key][0])
@@ -238,7 +241,23 @@ export function spellSound(e,pan=0,preview=false,flight){
   return true
 }
 
+function announceKill(name,e){
+  if(!ready()||effectsVolume<=0)return
+  stopAudio('announcer')
+  const epoch=generation,token=groups.get('announcer'),request=performance.now()
+  load('announcer38/'+name).then(buffer=>{
+    if(muted||!effectsVolume||generation!==epoch||token!==groups.get('announcer')||
+       ctx.state!=='running'||performance.now()-request>1250)return
+    if(buffer)start(buffer,ctx.currentTime+.01,.98,null,5,0,'announcer')
+    else sound(cueFor(e))
+  })
+}
+
 export function soundEvent(e,pan=0,flight){
+  if(e.kind==='announce'){
+    const name=callFor(e)
+    if(name)return announceKill(name,e)
+  }
   if(e.kind==='levelup'){
     // Same recording as the upgrade cue, with a separate battle cooldown.
     play(classic.upgrade,e.own?.72:.43,420,4,pan,'battle')

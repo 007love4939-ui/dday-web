@@ -174,8 +174,13 @@ test('Inventory cap, cooldowns, mana, level requirements and actions while stunn
   const s=battle(), a=player(s), b=player(s,5)
   a.gold=a.wood=1e6
   const item=ITEMS[0].id
-  for(let i=0;i<6;i++) assert.equal(command(s,0,{type:'buy',item}),undefined)
-  assert.ok(command(s,0,{type:'buy',item}))
+  // Wait for each new copy in the shared shop. The seventh must be in stock
+  // so that this assertion tests inventory capacity independently of supply.
+  for(let i=0;i<6;i++){
+    assert.equal(command(s,0,{type:'buy',item}),undefined)
+    s.time+=10
+  }
+  assert.match(command(s,0,{type:'buy',item}),/6 ô/)
   assert.equal(a.items.length,6)
   a.points=2
   assert.ok(command(s,0,{type:'upgrade',index:3}))

@@ -1,15 +1,20 @@
-#banner19,#event19,#fps19,#watch19{position:absolute;pointer-events:none;color:#ffdf91;text-shadow:0 2px 5px #000,0 1px 2px black;font-weight:600;z-index:4}
+#event19,#fps19,#watch19{position:absolute;pointer-events:none;color:#ffdf91;text-shadow:0 2px 5px #000,0 1px 2px black;font-weight:600;z-index:4}
 #watch19{pointer-events:auto;top:calc(66px + env(safe-area-inset-top,0px));left:1%;max-width:30vw;font-size:clamp(10px,1vw,14px)}
-#banner19,#event19{left:50%;transform:translateX(-50%);text-align:center}
-#banner19{top:19%;font:700 clamp(17px,2vw,28px) Georgia,serif;color:#ffdd89;background:linear-gradient(90deg,transparent,#160e08e0,transparent);padding:.7em 2em}
+#event19{left:50%;transform:translateX(-50%);text-align:center}
+
 #event19{top:10.8%;font-size:clamp(10px,.94vw,14px);white-space:nowrap}
 #fps19{top:14%;right:1.4%;font:12px monospace;color:#cdffbd}
 .watch19 #shop,.watch19 #orders,.watch19 .extras,.watch19 [data-upgrade]{display:none}
 .watch19 #scores{grid-column:2}
+#watchInfo40{position:absolute;left:calc(1% + env(safe-area-inset-left,0px));top:calc(66px + env(safe-area-inset-top,0px));z-index:4;display:grid;gap:3px;justify-items:start;max-width:min(31vw,290px)}
+#watchInfo40 #watch19{position:static;width:100%;max-width:100%;min-width:0}
+#tactic40{padding:4px 9px;background:#0b151be6;color:#f5dfac;border-left:2px solid #deb56a;line-height:1.25;font-size:clamp(11px,1vw,14px);text-shadow:0 1px 2px #000;overflow-wrap:anywhere}
+@media(max-height:520px){#watchInfo40{top:calc(43px + env(safe-area-inset-top,0px));gap:1px}#watchInfo40 #watch19{min-height:27px;padding:3px}#tactic40{padding:3px 6px}}
+@media(orientation:portrait){#watchInfo40{max-width:43vw;top:calc(92px + env(safe-area-inset-top,0px))}}
 .watch19 .skillbar,.watch19 #items{pointer-events:none}
 #modal.training .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #modal.training{width:min(460px,94vw)}
-@media(max-height:560px){#event19{top:16.5%}#banner19{top:23%}#fps19{top:20%}}
+@media(max-height:560px){#event19{top:16.5%}#fps19{top:20%}}
 
 /* The player panel and the clock share a center, including asymmetric safe areas. */
 #hud{

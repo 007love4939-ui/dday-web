@@ -163,6 +163,7 @@ export function renderHome(ctx) {
     <div class="m19-action">
       ${solo?.state?`<button id="resume">${icon('save')}Chơi tiếp · ${clock(solo.state.time)}</button>`:''}
       ${session?`<button id="rejoin">Vào lại ${esc(session.code)}</button>`:''}
+      ${!net&&opts.rules==='classic'?'<button id="watchClassic40" title="Cho bot điều khiển tướng đã chọn và xem toàn bản đồ">'+icon('medal')+'Xem bot</button>':''}
       <button class="cta" id="${net?'create':'start'}">${icon(net?'plus':'play')}${net?'Tạo phòng':bots?'Xem trận':opts.rules==='training'?'Vào sân tập':'Bắt đầu'}</button>
     </div>
    </div>`}`

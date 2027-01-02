@@ -1,3 +1,4 @@
+import {clearHarm39} from './creepSkills39.js'
 // New carryable goods live outside the existing B catalogue. All effects
 // operate on the simulation's own targets. No client prices, stats or target
 // objects are used when granting, equipping, invoking or selling an article.
@@ -86,6 +87,7 @@ export function activate30(s,h,d,api){
       for(const u of targets.slice(0,effect==='neutralize'?8:targets.length)){
         cleanSlow25(s,u)
         u.root=0
+        clearHarm39(u)
       }
       break
     }
@@ -140,11 +142,11 @@ export function activate30(s,h,d,api){
 }
 export function recordCorpse30(s,u){
   if(u.kind!=='creep'||u.owner||u.vendor||u.boss||u.judge||!u.speed||!u.damage)return
-  // No need to allocate a corpse ledger until one of the heroes can use it.
-  if(!s.units.some(v=>v.kind==='hero'&&(v.items.includes('sand')||v.items.includes('rre1'))))return
+  // Share the ledger between scrolls, Cannibalize and Meat Wagons.
+  if(!s.units.some(v=>v.troop39&&['uabo','u004','u002','ugho','u006','umtw'].includes(v.mapCode)||v.kind==='hero'&&(v.items.includes('sand')||v.items.includes('rre1'))))return
   const {id,team,x,y,code,damage,range,speed,armor}=u
   s.corpses30=(s.corpses30||[]).filter(v=>v.until>s.time).slice(-39)
-  s.corpses30.push({id,team,x,y,code,damage,range,speed,armor,hp:u.maxHp,until:s.time+30})
+  s.corpses30.push({id,team,x,y,code,mechanical:u.mechanical,organic39:u.corpse39!==false&&!u.mechanical,damage,range,speed,armor,hp:u.maxHp,until:s.time+30})
 }
 export function pulse30(s,h,api){
   const lightning=h.lightning30>s.time,ward=h.healingWard30

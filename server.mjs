@@ -1,3 +1,5 @@
+import {validLimit,clearAuto} from './public/auto35.js'
+import {parseSquad44} from './public/squad44.js'
 import { voiceChannel } from './voice32.mjs'
 import { deposit30 } from './public/trade30.js'
 import { teamView } from './public/vision22.js'
@@ -37,7 +39,7 @@ async function serve(req, res) {
   if (url === '/health') {
     res.setHeader('Content-Type','application/json')
     res.setHeader('Cache-Control','no-store')
-    return finish(200, JSON.stringify({ok:true,game:'Judgement',version:'0.34.0'}))
+    return finish(200, JSON.stringify({ok:true,game:'Judgement',version:'0.46.0'}))
   }
   if (url === '/') url = '/index.html'
   if (!url.startsWith('/') || /[\\:\u0000-\u001f]/.test(url) ||
@@ -121,7 +123,9 @@ function parseAction(a) {
   const point = Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) < 100000 && Math.abs(y) < 100000
   const skill = Number.isInteger(index) && index >= 0 && index <= 3
   switch (type) {
-    case 'auto': case 'stop': return {type}
+    case 'squad44': return parseSquad44(a)
+    case 'auto': case 'heal35': case 'stop': return {type}
+    case 'retreat35': if (validLimit(a.limit)) return {type,limit:a.limit}; break
     case 'move': if (point) return {type,x,y}; break
     case 'attack':
       if (Number.isSafeInteger(target)) {
@@ -297,7 +301,7 @@ export function createServer(options = {}) {
     const hero = s.r.state.units.find(h => h.kind === 'hero' && h.slot === s.id)
     if (hero) {
       hero.bot = enabled
-      hero.auto = false
+      clearAuto(hero)
       hero.temporaryBot = temporary
       hero.thinkAt = 0
       if (!enabled && s.r.phase==='playing' && s.r.state.winner == null) sim.command(s.r.state,s.id,{type:'stop'})

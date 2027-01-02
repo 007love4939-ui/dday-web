@@ -6,7 +6,7 @@ import { BASES } from './world.js'
 import { newGear, forge, chains } from './equipCatalog.js'
 import { classicArticle, classicConflict, gearFamily, rateFromGear, revisedGear25 } from './classicGear21.js'
 import { put25,slow25,stun25,cleanSlow25,armor25 } from './status25.js'
-import { classicAtShop } from './classicShop19.js'
+import { classicAtShop, gearSupply43, gearWait43, takeStock30, classicItems as shopItems, classicBuyError } from './classicShop19.js'
 import { levelStats } from './heroStats19.js'
 import { extraGear30, updateCharges30, activate30 } from './marketGear30.js'
 
@@ -316,6 +316,8 @@ export function transact(s,h,a,api,atCounter=false){
   const plan=gearPlan30(s,h,a)
   if(typeof plan==='string')return plan
   const {d,bill,consume,craft}=plan
+  // market30 already validated and will debit the same queue after success.
+  if(s.rules==='classic'&&!atCounter)takeStock30(s,h.team,gearSupply43(h.team,d))
   h.gold-=bill.gold
   h.wood-=bill.wood
   replace(h,consume,d,s.rules)
@@ -350,7 +352,7 @@ function gearPlan30(s,h,a){
     const conflict=classicConflict(h.items.filter((_,i)=>!consume.includes(i)),d.id)
     if(conflict)return 'Không thể mang cùng '+items.get(conflict).name
   }
-  const err=priceError(h,bill)
+  const err=gearWait43(s,h.team,d)||priceError(h,bill)
   if(err)return err
   return {d,bill,consume,craft}
 }
@@ -483,9 +485,10 @@ export function counterGear(s,h){
   if(magic&&magic>=burst)return {id:'I01S',why:'Gặp đội hình thiên phép, ưu tiên kháng phép.'}
   if(burst)return {id:'I028',why:'Gặp sát thủ hoặc xạ thủ, tăng máu để chịu đòn.'}
 }
+const factionBoots=(h,id)=>id==='I02H'||id==='I02J'?(h.team?'I02J':'I02H'):id
 export function recommended(h,s,role=roles.get(h.code||h.id)){
   const base=(s?.rules==='classic'?classicBuilds:builds)
-  const list=base[role]||base.fighter
+  const list=(base[role]||base.fighter).map(id=>s?.rules==='classic'?factionBoots(h,id):id)
   const counter=counterGear(s,h)
   return [...new Set([list[0],...(counter?[counter.id]:[]),...list.slice(1)])].slice(0,6)
 }
@@ -517,31 +520,38 @@ export function purchasePlan(s,h,id){
   }else ingredient(id)
   const result={goal,needs,pending,total}
   if(h.items.includes(id))return {...result,done:true}
+  if(classic&&!goal.tierOnly&&!gearSupply43(h.team,goal))return {...result,error:'Quầy phe mình không bán món này'}
   const conflict=classic&&classicConflict(bag,id)
   if(conflict)return {...result,error:'Đã có '+get(conflict).name}
   if(classic&&pending.some(p=>p.level>heroRules.MaxHeroLevel))return {...result,error:'Không còn đủ cấp để nâng'}
   const candidate=needs.filter(d=>!classic||!classicConflict(h.items,d.id))
     .sort((a,b)=>Number(!!b.upgrade)-Number(!!a.upgrade)||a.gold-b.gold)
-  const next=candidate.find(d=>affordable(h,d))||candidate[0]
+  const open=candidate.filter(d=>!gearWait43(s,h.team,d))
+  const next=open.find(d=>affordable(h,d))||open[0]||candidate[0]
   if(needs.length&&!next)return {...result,error:'Xung đột nguyên liệu'}
   if(needs.length>6-h.items.length){
     if(!classic&&goal.recipe&&h.items.length<6)return {...result,action:{type:'buy',item:id},bill:goal,total:goal}
     return {...result,error:'Cần thêm '+(needs.length-6+h.items.length)+' ô trống'}
   }
-  if(next)return {...result,action:{type:'buy',item:next.id},bill:next}
+  if(next){
+    const error=gearWait43(s,h.team,next)
+    return error?{...result,error}:{...result,action:{type:'buy',item:next.id},bill:next}
+  }
   if(pending.length)return {...result,error:'Đợi nâng đồ ở cấp '+pending[0].level}
-  return {...result,action:{type:'craft',item:id},bill:goal.recipe}
+  const error=gearWait43(s,h.team,goal)
+  return error?{...result,error}:{...result,action:{type:'craft',item:id},bill:goal.recipe}
 }
+const lumberOffer=shopItems.find(d=>d.id==='I00G')
 function shopClassicBot(s,h,issue,build){
   if(!classicAtShop(h))return
   // At 800 initial gold a health stone is affordable even before the first
   // last hit. Keep one slot clear for forging a pair later in the match.
-  if(!h.items.length&&h.gold>=300&&h.gold<850&&h.level===1){
+  if(!h.items.length&&h.gold>=300&&h.gold<850&&h.level===1&&!gearWait43(s,h.team,classicItems.get('hlst'))){
     issue({type:'buy',item:'hlst'})
     return
   }
   const plan=recommended(h,h.difficulty>=3?s:{rules:s.rules},build)
-  const goals=[...new Set([...plan,...classicBuilds.fighter,'I016','I017','I019'])]
+  const goals=[...new Set([...plan,...classicBuilds.fighter.map(id=>factionBoots(h,id)),'I016','I017','I019'])]
   const options=goals.map(id=>purchasePlan(s,h,id)).filter(p=>p.action)
   const ready=options.find(p=>p.action.type==='craft'&&affordable(h,p.bill))
   // Finish partially built items, without starving the build by repeatedly
@@ -561,13 +571,13 @@ function shopClassicBot(s,h,issue,build){
     }
   }
   const want=started[0]||options[0]
-  if(want&&h.wood<want.bill.wood&&h.gold>=800+want.bill.gold){
+  if(want&&h.wood<want.bill.wood&&h.gold>=800+want.bill.gold&&!classicBuyError(s,h,lumberOffer)){
     issue({type:'classicShop',op:'buy',item:'I00G'})
     return
   }
   // Carry one paid scroll when equipment and crafting leave room.
   if(h.bot && !h.temporaryBot && h.hp>0 && h.items.length<5 &&
-      !h.items.includes('stwp') && affordable(h,classicItems.get('stwp')))
+      !h.items.includes('stwp') && affordable(h,classicItems.get('stwp')) && !gearWait43(s,h.team,classicItems.get('stwp')))
     issue({type:'buy',item:'stwp'})
 }
 function readyToUse(s,h,d){

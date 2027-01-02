@@ -20,7 +20,6 @@
 
 /* playback layout */
 #hud:has(#playback24) :is(#event19,#statusBar){display:none}
-#hud:has(#playback24) #banner19{top:calc(var(--safeTop) + var(--btn) + 76px);z-index:1;padding:4px 8px;font-size:clamp(12px,1.9vw,20px)}
 #hud #playback24{z-index:5;top:calc(var(--safeTop) + var(--btn) + 9px)}
 #hud #playback24 input{height:26px;min-height:24px;outline-offset:1px}
 #hud #playback24 button{padding:3px 8px}

@@ -112,7 +112,7 @@ export function classicFarm(s,h,ctx,plan){
     const margin=h.difficulty>=3 ? .52 : .35
     const next=[]
     for(const shot of s.projectiles||[]){
-      if(shot.target!==v.id || !(shot.speed>0))continue
+      if(shot.target!==v.id || !(shot.speed>0) || shot.miss45)continue
       const eta=distance(shot,v)/shot.speed
       if(eta<=contact+margin){
         const source=ctx.allies.find(a=>a.id===shot.source) || shot.origin

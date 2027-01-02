@@ -18,6 +18,22 @@ export function applyControlRank25(d,r){
     d.unitDuration=get('adur',unit)
   }
   switch(d.id){
+    case 'A078':
+      // The duration of AIfd's dummy is unrelated to Trig_Time_Stop.
+      d.selfCast=true
+      d.range=d.radius=d.fixedDamage=d.delay=0
+      d.heroDuration=d.unitDuration=20
+      d.desc='Dừng mọi đơn vị và công trình đang có trên bản đồ trừ bạn. Quân xuất hiện sau khi tung chiêu vẫn hoạt động.'
+      d.metrics25=[['Phạm vi','Toàn bản đồ'],['Dừng thời gian',sec(d.heroDuration)]]
+      break
+    case 'A06G':
+      d.fixedDamage=0
+      d.delay=.3
+      d.radius=425
+      d.heroDuration=d.unitDuration=5+2*r
+      d.desc='Tạo vùng dừng thời gian tại điểm chọn. Cả hai phe đều bị giữ lại khi đi vào, trừ bạn.'
+      d.metrics25=[area(d),['Độ trễ',sec(d.delay)],['Dừng thời gian',sec(d.heroDuration)]]
+      break
     case 'A011':case 'A09D':case 'AUim':
       durations([1,2,3,3][r-1],[2,3,4,4][r-1])
       d.range=get('aran',700)

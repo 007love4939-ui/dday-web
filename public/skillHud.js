@@ -2,6 +2,7 @@ import { $, esc, icon, keys, pic } from './ui.js'
 import { learning, attributeStep } from './learningRules.js'
 import { skillMetrics } from './skillMetrics.js'
 import { classicSkill } from './classicSkill19.js'
+import { summonNotice46 } from './abilities.js'
 import { attribute, kindLabel, fmt, skillCosts } from './learning.js'
 
 const label=(i,d)=>i===4?'Cộng chỉ số':keys[i]+' · '+d.name
@@ -13,6 +14,7 @@ export function quickInfo(h,state,base,i){
  const {rank,max,need,can,reason}=learning(h,i)
  const next=rank<max
  const d=i===4?base:classicSkill(state,base,rank||1)
+ const capacity=i===4?null:summonNotice46(state,h,d,rank)
  const upgrade=i!==4&&rank&&next?classicSkill(state,base,rank+1):d
  const title=rank===max?'Bậc '+rank+'/'+max:rank?'Bậc '+rank+' → '+(rank+1):'Chưa học → Bậc 1'
  const kind=i===4?'Chỉ số':(i===3?'Chiêu cuối · ':'')+kindLabel(d)
@@ -34,7 +36,7 @@ export function quickInfo(h,state,base,i){
  }).join('')}</div>`:''
  const status=can?(rank?'Nâng lên bậc '+(rank+1):'Học bậc 1')+' · 1 điểm':reason
  return `<header>${pic(d)}<div><strong>${esc(d.name)}</strong><small>${kind} · ${title}</small></div></header>
-  <p>${esc(d.desc)}</p>${costs}<div class="quickRows">${rows}</div>
+  <p>${esc(d.desc)}${capacity?' <strong class="limit46">'+esc(capacity.message)+'</strong>':''}</p>${costs}<div class="quickRows">${rows}</div>
   <footer class="${can?'ready':''}">${icon(can?'plus':need?'lock':'check')}${esc(status)}<span>${rank}/${max}</span></footer>`
 }
 
@@ -61,7 +63,8 @@ export function initSkillHud({hero,getHero,getState,blocked,issue,toast,cancelCa
    if(blocked()||source.hidden)return hide()
    const h=getHero(),s=getState(),d=skills[shown]
    const tag=[h.level,h.points,h.attributeRank,...h.skillLevels,h.str,h.int,h.agi,h.maxHp,h.damage,
-     d.type==='wounds'?h.hp:0,s.rules,s.freeCast,s.settings?.cooldown].join('/')
+     d.type==='wounds'?h.hp:0,s.rules,s.freeCast,s.settings?.cooldown,
+     d.kind==='summon'?summonNotice46(s,h,classicSkill(s,d,h.skillLevels[shown]),h.skillLevels[shown])?.badge:''].join('/')
    if(tag===stamp)return
    stamp=tag
    tip.innerHTML=quickInfo(h,s,d,shown)

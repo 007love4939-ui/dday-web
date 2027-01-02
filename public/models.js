@@ -1,9 +1,11 @@
 // Warcraft III Classic MDX meshes and sampled matrix-group animation tracks.
 // Geometry, clips and skin textures are shared across all instances in a match.
+import {sourceScale36} from './unitScale36.js'
 import * as T from './vendor/three.js'
 import { codes } from './assets/models/index.js'
 
 const path = 'assets/models/'
+// Dimensions for the pending mesh and automatically framed portraits.
 const heights = {hero:212,creep:127,tower:334,base:424}
 const colors = [0x2385ff,0xf52f49,0xe6b250]
 const airborne = new Set(['ngrd','nrwm','nbdo','ndrz','ndrk'])
@@ -244,7 +246,8 @@ export function createModels({compact=false}={}){
     const fixed=kind==='tower'||kind==='base'
     const code=codes.has(entity.code)?entity.code:
       (kind==='tower'?['hgtw','owtw']:kind==='base'?['hcas','unp2']:['hfoo','ugho'])[team]||'nrel'
-    const key=[code,kind,team,!!entity.boss,!!entity.spawner].join(':')
+    const mapScale=entity.portrait?undefined:sourceScale36(entity)
+    const key=[code,kind,team,!!entity.boss,!!entity.spawner,mapScale??'auto'].join(':')
     const bucket=pool.get(key)
     if(bucket?.size){
       const group=bucket.values().next().value
@@ -306,8 +309,15 @@ export function createModels({compact=false}={}){
       // The source map coordinates are Z-up. Keep the original +X facing.
       model.rotation.x=-Math.PI/2
       const floor=fixed?Math.max(0,info.floor):code==='E00E'?0:info.floor
-      const scale=Math.min(height/(info.height+info.floor-floor),height*(fixed?1.5:1.90)/info.width)
+      const scale=mapScale??Math.min(height/(info.height+info.floor-floor),height*(fixed?1.5:1.90)/info.width)
       model.scale.setScalar(scale)
+      if(mapScale!=null){
+        root.userData.modelScale=scale
+        root.userData.bodyHeight=(info.height+info.floor-floor)*scale+(airborne.has(code)?47:2)
+        root.userData.hitRadius=Math.max(40,Math.min(155,Math.min(info.width*.46,info.height*.64)*scale))
+        const shadowSize=root.userData.hitRadius*2.25
+        blob.scale.set(shadowSize,1,shadowSize*.92)
+      }
       model.position.y=-(floor*scale)+(airborne.has(code)?47:fixed?0:2)
       // Gameplay renderer already culls using the live map-coordinate bounds.
       model.frustumCulled=false

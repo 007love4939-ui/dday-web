@@ -14,13 +14,15 @@ const effects=[
 export function playerEffects(h,time){
  const list=[]
  if(!(h.hp>0))return list
+ if(h.stopUntil41>time)list.push({label:'Dừng thời gian',seconds:Math.ceil(h.stopUntil41-time),bad:true})
+ if(h.freezeAura41>time)list.push({label:'Time Freeze',seconds:Math.ceil(h.freezeAura41-time),bad:false})
  if(h.hexUntil>time)list.push({label:'Hóa thú',seconds:Math.ceil(h.hexUntil-time),bad:true})
  if(h.trapUntil>time)list.push({label:'Bẫy',seconds:Math.ceil(h.trapUntil-time),bad:true})
  if(h.stun>0&&(!(h.hexUntil>time)||h.control25)){
    const sleep=h.sleepUntil>time,lift=h.liftUntil>time
    if(sleep)list.push({label:'Ngủ',seconds:Math.ceil(h.sleepUntil-time),bad:true})
    if(lift)list.push({label:'Lốc',seconds:Math.ceil(h.liftUntil-time),bad:true})
-   const stun=!(sleep||lift)?h.stun:Math.max(0,...(h.control25||[]).filter(e=>e.move==null&&!['hex','sleep','cyclone'].includes(e.key)).map(e=>e.until-time))
+   const stun=!(sleep||lift||h.stopUntil41>time)?h.stun:Math.max(0,...(h.control25||[]).filter(e=>e.move==null&&!['hex','sleep','cyclone','timeStop41'].includes(e.key)).map(e=>e.until-time))
    if(stun>0)list.push({label:'Choáng',seconds:Math.ceil(stun),bad:true})
  }
  for(const [key,label,bad=false] of effects){

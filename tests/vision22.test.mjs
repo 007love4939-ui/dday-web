@@ -28,7 +28,15 @@ test('Shared sight filters hidden enemies, messages, movement plans and direct t
  step(s,.25)
  assert.notEqual(a.target,b.id)
  b.x=a.x+100;b.y=a.y;b.cloakUntil=5
+ // The spawn is inside Uther's gem radius. Walk both heroes into the lane
+ // to isolate normal close-up sight from detection.
+ assert.ok(seenBy(s,0,b))
+ assert.ok(teamView(s,0).units.some(u=>u.id===b.id))
+ a.x=-4400;b.x=a.x+100
+ assert.ok(lineOfSight(a,b))
  assert(!seenBy(s,0,b))
+ assert(!botView(s,0).units.some(u=>u.id===b.id))
+ assert.ok(command(s,a.slot,{type:'attack',target:b.id}))
  s.winner=1
  assert.equal(teamView(s,0),s)
 })

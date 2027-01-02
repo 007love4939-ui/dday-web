@@ -57,7 +57,9 @@ test('V25 seven Classic auras match the map fields, targeting and shop descripti
 test('V25 strongest field wins against the same hero aura, including on the item carrier',()=>{
   for(const first of [false,true]){
     const {s,h,ally,other,pulse,buy}=fixture()
-    for(const id of ['I015','I016','I019','I01A','I017','I017'])buy(id)
+    for(const id of ['I015','I016','I019','I01A','I017'])buy(id)
+    s.time+=10
+    buy('I017')
     if(first)pulse()
     put25(s,ally,'command',h,2,{power:.3})
     put25(s,ally,'devotion',h,2,{armor:9})
@@ -96,8 +98,10 @@ test('V25 pre-update Classic saves lose accelerated stats exactly once, includin
 
 test('V25 Fanaticism and Holy Stone use AIxk and A014 durations and cooldowns',()=>{
   const {s,h,buy,issue}=fixture()
+  s.time=800
   buy('I000')
-  buy('I009')
+  assert.ok(issue('buy','I009'))
+  h.items.push('I009') // A retained Holy Stone from a previous save.
   assert.equal(issue('use','I000'),undefined)
   assert.deepEqual(h.fx25,{rate:1,speed:.3,taken:.3})
   assert.equal(h.gearCD.fury,50)

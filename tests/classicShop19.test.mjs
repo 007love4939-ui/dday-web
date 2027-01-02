@@ -67,6 +67,9 @@ test('Repair workers obey ownership, stock, range, budget, pause and saved order
   const {s,buy,h,ally}=fixture()
   const base=s.units.find(u=>u.kind==='base'&&u.team===0)
   const tower=s.units.find(u=>u.kind==='tower'&&u.team===0&&!u.spawner&&!u.approach)
+  s.time=300
+  s.nextRegular=s.nextWave=500
+  base.hpRegen=0 // Isolate the worker from the periodic base regeneration at 05:00.
   base.hp-=2500
   assert.ok(buy('h00R'))
   assert.equal(buy('hpea'),undefined)
@@ -114,8 +117,8 @@ test('No Repair can only be chosen by the first player of either team in the ope
   const late=fixture()
   late.s.time=15
   assert.ok(late.buy('nr19'))
-  assert.equal(late.buy('h00R',5),undefined)
-  assert.equal(late.buy('h00R',5),undefined)
+  assert.match(late.buy('h00R',5),/285/)
+  late.s.time=300
   assert.equal(late.buy('h00R',5),undefined)
   assert.ok(late.buy('h00R',5))
 })

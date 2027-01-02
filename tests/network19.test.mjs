@@ -43,6 +43,29 @@ async function select(...players) {
  }))
 }
 
+test('V35 · Server validates auto options and controls only the authenticated seat',async t=>{
+ for(const mode of ['lan','online']){
+  const peer=await arena(t),a=await peer()
+  a.send('create',{size:1,team:0,mode})
+  await a.room()
+  a.send('start')
+  await select([a,'Hmkg'])
+  await a.take('state')
+  const action=(type,fields={})=>a.send('action',{slot:5,action:{type,slot:5,...fields}})
+  const hero=m=>m.state.units.find(u=>u.slot===0)
+  action('retreat35',{limit:97})
+  await a.take('error')
+  action('retreat35',{limit:32})
+  action('auto')
+  await a.take('state',m=>hero(m).auto&&hero(m).limit35===32)
+  action('heal35',{x:1100,y:0})
+  await a.take('state',m=>hero(m).heal35==='manual'&&!hero(m).auto)
+  action('stop')
+  await a.take('state',m=>!hero(m).heal35&&!hero(m).auto&&hero(m).mode==='stop')
+  a.ws.close()
+ }
+})
+
 test('Rooms default to Legend and manual bot difficulty overrides auto-fill',async t=>{
  const peer=await arena(t),a=await peer()
  a.send('create',{size:2,team:0,mode:'lan'})
@@ -101,9 +124,13 @@ test('Two Classic clients agree on tome stats and resource transfers with server
  b.send('action',{action:{type:'classicShop',op:'buy',item:'nr19',slot:0}})
  assert.match((await b.take('error')).message,/cấm sửa/i)
  b.send('action',{action:{type:'classicShop',op:'buy',item:'hpea',slot:0}})
+ assert.match((await b.take('error')).message,/Chờ/)
+ b.send('action',{action:{type:'buy',item:'stwp',slot:0}})
  for(const client of [a,b]){
-   const packet=await client.take('state',m=>m.state.units.some(u=>u.worker))
-   assert.equal(packet.state.units.find(u=>u.worker).owner,hero(first,1).id)
+   const packet=await client.take('state',m=>hero(m,1).items.includes('stwp'))
+   assert.equal(packet.state.units.some(u=>u.worker),false)
+   assert.equal(hero(packet,0).items.length,0)
+   assert.equal(packet.state.classicStock[0].stwp.left,14)
    assert.equal(hero(packet,1).gold,320)
  }
  a.send('action',{action:{type:'classicShop',op:'buy',item:'nr19'}})

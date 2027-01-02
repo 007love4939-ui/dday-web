@@ -2,8 +2,9 @@
 // tight doorways. A stationary target is never pushed off its position.
 import { timing } from './attackTiming19.js'
 import { clearLine } from './nav.js'
+import { summonUnits42 } from './summonData42.js'
 
-const radius=u=>u.worker?16:timing[u.mapCode||u.code]?.[9]??(u.kind==='hero'?32:24)
+const radius=u=>u.worker?16:timing[u.mapCode||u.code]?.[9]??summonUnits42[u.mapCode]?.timing[9]??(u.kind==='hero'?32:24)
 function ground(s,u){
   return u.hp>0 && !u.dummy && !u.flying &&
     !(u.windSpeed!=null&&u.cloakUntil>s.time) && !(u.liftUntil>s.time)
@@ -28,7 +29,11 @@ export function steerClassic(s,u,next,length,d){
     best=ahead
   }
   if(!sign)return false
-  const forward=.42*length,lateral=Math.sqrt(length*length-forward*forward)
+  // At roughly one step from a crowded corner the usual sidestep can
+  // orbit the waypoint. Keep the same stride, with enough forward travel
+  // to reduce distance even when other units occupy the goal.
+  const forward=length*Math.max(.42,.5*length/d+.15)
+  const lateral=Math.sqrt(length*length-forward*forward)
   for(const turn of [sign,-sign]){
     const x=u.x+fx*forward-fy*turn*lateral,y=u.y+fy*forward+fx*turn*lateral
     if(!clearLine(u.x,u.y,x,y)||!clearLine(x,y,next.x,next.y))continue

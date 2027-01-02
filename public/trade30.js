@@ -56,15 +56,11 @@ export function deposit30(s,h){
 
 const isGuard=id=>id==='I010'||id==='I011'
 const isChief=id=>id==='nhew'||id==='ncpn'
-const isHeal=id=>id==='I008'||id==='I00B'
 function quote(s,h,g){
   const old=oldOffers.get(g.id)
-  // The B menu uses its accelerated worker and cannon supply. Do not read
-  // those older queues with a different capacity and replenishment period.
-  if(old)return {...old,stock:g.stock,regen:g.regen,start:Math.max(old.start||0,g.start||0),
-    stockKey:old.stock!==g.stock||old.regen!==g.regen?'market_'+g.id:g.id}
+  if(old)return old
   let bill
-  if(!g.unit&&!isGuard(g.id)&&!isHeal(g.id)&&!resource(g.id)){
+  if(!g.unit&&!isGuard(g.id)&&!resource(g.id)){
     const a=order(s,h,g.id)
     const item=ruleItem(s.rules,inventoryItem30(a.item))
     bill=a.type==='craft'?item?.recipe:item
@@ -80,17 +76,16 @@ function error(s,h,site,d,stock){
   if(oldOffers.has(d.id))return classicBuyError(s,h,d,true)
   if(!stock.count)return 'Chờ '+stock.wait+' giây'
   if(isChief(d.id)&&s.noRepair)return 'Trận này cấm sửa nhà'
-  if(isHeal(d.id)&&h.hp>=h.maxHp)return 'Máu đã đầy'
   const key=resource(d.id)
   if(key&&!bundle(s,h.team)?.[key])return 'Chưa có tài nguyên từ người rời trận'
-  if(!key&&!d.unit&&!isGuard(d.id)&&!isHeal(d.id))return gearError30(s,h,order(s,h,d.id))
+  if(!key&&!d.unit&&!isGuard(d.id))return gearError30(s,h,order(s,h,d.id))
   if(h.gold<d.gold)return 'Thiếu '+Math.ceil(d.gold-h.gold)+' vàng'
   if(h.wood<d.wood)return 'Thiếu '+Math.ceil(d.wood-h.wood)+' gỗ'
 }
 
 function description(s,h,g,d){
   if(isGuard(g.id))return 'Dựng trụ phòng thủ ở mỗi đường trong 180 giây.'
-  if(isHeal(g.id))return 'Hồi ngay tối đa 5.000 máu cho tướng mua phép.'
+  if(d.heal)return 'Hồi ngay tối đa 5.000 máu cho tướng mua phép.'
   const key=resource(g.id)
   if(key)return 'Nhận '+(bundle(s,h.team)?.[key]||0)+(key==='gold'?' vàng':' gỗ')+' từ đồng đội đã rời trận.'
   if(d.worker||isChief(g.id))return 'Tự sửa nhà chính và trụ bị hư hại. Tiêu hao tài nguyên khi sửa.'
@@ -98,8 +93,8 @@ function description(s,h,g,d){
   if(d.revive)return 'Giảm thời gian chờ hồi sinh của tướng cả hai phe xuống 1 giây.'
   if(d.stats&&!g.unit)return Object.entries(d.stats).map(([k,v])=>'+'+v+' '+({hp:'máu',agi:'nhanh nhẹn',str:'sức mạnh',int:'trí tuệ',xp:'kinh nghiệm gốc'})[k]).join(' · ')
   if(d.neutral)return d.name+' trung lập ra trận ở đường giữa.'
-  if(g.id==='nC09')return 'Trinh sát trên đường, mở tầm nhìn. Không chở quân trên bản web.'
-  if(g.base==='ngsp')return 'Tiến đường giữa và tự phát nổ khi áp sát. Gây 750 sát thương phép lên công trình và 250 lên quân.'
+  if(g.id==='nC09')return s.rules==='classic'?'Trinh sát, đón lính cùng đường và thả quân khi gặp địch.':'Trinh sát và mở tầm nhìn.'
+  if(g.base==='ngsp')return s.rules==='classic'?'Tự phát nổ khi áp sát. Gây 1.800 sát thương phép lên công trình và 600 lên quân mặt đất trong bán kính 400.':'Tiến đường giữa và tự phát nổ khi áp sát. Gây 750 sát thương phép lên công trình và 250 lên quân.'
   if(d.cannon||d.unit)return [d.name,g.stats?.hp&&g.stats.hp+' máu',g.stats?.armor&&g.stats.armor+' giáp',g.stats?.damage&&g.stats.damage+' sát thương','Tự tiến đường giữa'].filter(Boolean).join(' · ')
   if(d.lumber||d.coins)return d.name
   const choices=scrolls.get(g.id)
@@ -135,6 +130,7 @@ const meshes={
   nsnp:'nssn',nnrg:'nskm',nrdk:'nrwm',ndqt:'ndqv',ngsp:'nplg',hrif:'hrif',
   nmrm:'ucry',nwgs:'ngrd',efdr:'ngrd',hdhw:'nbzd',echm:'ngrd',otbr:'nrwm',ugar:'nbzd'
 }
+import {initTroop39} from './creepSkills39.js'
 function hire(s,h,g,api){
   const worker=isChief(g.id)
   const [x,y]=worker?BASES[h.team]:LANES[1].at(h.team?-1:0)
@@ -151,6 +147,7 @@ function hire(s,h,g,api){
   if(worker)u.worker=true
   if(g.id==='nC09')u.scout30=true
   if(g.base==='ngsp')u.sapper30=true
+  initTroop39(s,u)
   api.emit('msg',h,h.name+' thuê '+g.name)
 }
 
@@ -163,7 +160,7 @@ export function market30(s,h,a,api){
   if(err)return err
   if(oldOffers.has(d.id))return buyClassicArticle(s,h,d,api,true)
   const key=resource(d.id)
-  if(key||isGuard(d.id)||isHeal(d.id)||g.unit){
+  if(key||isGuard(d.id)||g.unit){
     h.gold-=d.gold
     h.wood-=d.wood
     if(key){
@@ -171,7 +168,6 @@ export function market30(s,h,a,api){
       h[key]+=held[key]
       held[key]=0
     }else if(isGuard(d.id))guards(s,h,api)
-    else if(isHeal(d.id))api.heal(h,h,5000)
     else hire(s,h,g,api)
   }else{
     const failure=transact(s,h,order(s,h,d.id),api,true)

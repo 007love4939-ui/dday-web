@@ -1,6 +1,7 @@
 import * as T from './vendor/three.js';
 import {elevations,groves,decor} from './terrainData.js';
 
+import {atGuardPost36} from './guardPosts36.js'
 import {addVegetation} from './vegetation.js';
 
 import {scenery,seaAndStreams,crossingHeight} from './envScenery.js';
@@ -114,7 +115,9 @@ export function createTerrain(scene){
     const stores=addShopModels(group,sites30,ground);
     let shopsLoaded=false;
     stores.ready.then(loaded=>{shopsLoaded=loaded!==false});
-    const plants=addVegetation(group,groves.map(([x,y,size],i)=>({x,y:ground(x,y)-6,z:-y,size,seed:i*719+13})));
+    // Keep the defensive posts visible beneath the foreground canopy.
+    const plants=addVegetation(group,groves.map(([x,y,size],i)=>({x,y:ground(x,y)-6,z:-y,size,seed:i*719+13}))
+        .filter(tree=>!atGuardPost36(tree.x,-tree.z)));
     scene.add(group);
     return {
         height,ready:Promise.all([ready,stores.ready]),

@@ -1,6 +1,7 @@
 // Economy for Classic only. sim.reward applies the phase handicap and tracks
 // fractional experience. Capture the whole group before any hero levels up.
 import { classicLoot, classicXp } from './classicLoot19.js'
+import { summonUnits42 } from './summonData42.js'
 
 export const CLASSIC_START = Object.freeze({ gold: 800, wood: 0 }) // Trig_HeroInit
 const maxHero = classicXp.GrantHeroXP.length - 1
@@ -45,7 +46,7 @@ export function classicKill(s, u, killer, owner, nearby, reward, emit) {
   // Named wave variants reuse another mesh. For summons without a map ID
   // the model is only a visual stand-in, never a source of lane bounties.
   const code = u.mapCode || (u.owner ? '' : u.code)
-  const row = u.worker ? [15,5,3,100,1] : classicLoot[code]
+  const row = u.worker ? [15,5,3,100,1] : classicLoot[code]??summonUnits42[code]?.loot
   shareXp(s, u, killer, owner, nearby, reward, code, row)
   if (!owner || owner.team !== killer.team) return
 

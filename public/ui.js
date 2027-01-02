@@ -34,6 +34,7 @@ export const path = {
   reload:'M21 4v6h-6M3 20v-6h6M21 10a9 9 0 0 0-17-2m-1 6a9 9 0 0 0 17 2',
   save:'M4 3h13l4 4v14H3V3h1m3 0v6h10V3M7 21v-8h10v8',
   book:'M12 6Q7 3 2 5v14Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20M5 9l4 1m6 0 4-1M5 13l4 1m6 0 4-1',
+  heal35:'M20.3 5.7a5 5 0 0 0-7.1 0L12 7l-1.2-1.3a5 5 0 0 0-7.1 7.1L12 21l8.3-8.2a5 5 0 0 0 0-7.1M12 10v6m-3-3h6',
   stop:'M5 5h14v14H5z', plus:'M4 12h16M12 4v16',minus:'M4 12h16',
   check:'M3 12l6 6 12-12',shield:'M3 5l9-3 9 3v7q0 6-9 10-9-4-9-10z',
   lock:'M4 11h16v10H4zM7 11V7a5 5 0 1 1 10 0v4',
@@ -71,12 +72,13 @@ export const manual = `<div class="manual">
 <dt>Học nhanh</dt><dd>Chạm dấu ＋ vàng ở góc chiêu để dùng 1 điểm. Dấu ＋ cạnh chân dung tăng cả ba chỉ số. Chấm vàng là bậc đã học.</dd>
 <dt>Xem kỹ năng</dt><dd>Rê chuột, giữ 0,4 giây hoặc chạm chiêu chưa học để xem thông tin. Thả sau khi xem sẽ không tung chiêu. Nhấn K hoặc chạm hình quyển sách để xem mọi bậc và thử hiệu ứng. Shift + Q/W/E/R mở đúng chiêu trong sách.</dd>
 <dt>Q W E R</dt><dd>Chiêu dùng trên bản thân hoặc đánh quanh người có tầm “Bản thân”. Bấm một lần để tung chiêu. Với chiêu cần ngắm, chọn mục tiêu hoặc bấm lần hai để tự chọn. Chạm vào chiêu chưa học để xem thông tin.</dd>
-<dt>F · X</dt><dd>Tự đánh · Dừng. Di chuyển sẽ hủy tự đánh.</dd>
+<dt>F · H · X</dt><dd>Auto đánh theo đường · Đi bộ về đài hồi máu · Dừng. Di chuyển hủy Auto, dùng chiêu vẫn giữ Auto.</dd>
+<dt>Giữ AUTO</dt><dd>Bật tự rút lui, chỉnh ngưỡng máu. Tướng ra lại đường cũ khi hồi đủ 95%. Bấm MÁU để về và đứng chờ.</dd>
 <dt>Về căn cứ</dt><dd>Đi bộ, dùng Cuộn dịch chuyển trong túi hoặc dùng kỹ năng riêng của tướng. Ở chế độ Cổ điển, cuộn giá 400 vàng và cần 1 giây để niệm.</dd>
 <dt>B · Tab · Esc</dt><dd>Cửa hàng · Bảng điểm · Menu hoặc hủy chọn. Chạm trang bị để xem chi tiết. Khi có sương mù, trang bị địch chỉ cập nhật trong tầm nhìn của đội.</dd>
 <dt>Kéo · Mũi tên</dt><dd>Di chuyển camera. Dùng hai ngón hoặc con lăn để thu phóng.</dd>
 <dt>Space</dt><dd>Bám theo tướng. Chạm chân dung để bật lại.</dd>
 </dl>
 <h3>Chơi chung</h3>
-<p>Trên PC cùng mạng, mở CHOI_LAN_V34.cmd và bấm Tạo phòng hoặc Tham gia. Trên điện thoại, quét mã trong Mời · QR rồi bấm Tham gia. Online dùng chung địa chỉ máy chủ công khai. Chọn phe rồi bấm Sẵn sàng. Chủ phòng thêm Bot nếu cần và bấm Bắt đầu. Bạn có 60 giây để chọn và khóa tướng. Khi hết giờ, máy chủ giữ tướng đang chọn nếu còn trống hoặc chọn ngẫu nhiên cho bạn. Mỗi đội được cấm một tướng đối thủ trong 20 giây nếu bật Cấm chọn.</p>
+<p>Trên PC cùng mạng, mở CHOI_LAN_V46.cmd và bấm Tạo phòng hoặc Tham gia. Trên điện thoại, quét mã trong Mời · QR rồi bấm Tham gia. Online dùng chung địa chỉ máy chủ công khai. Chọn phe rồi bấm Sẵn sàng. Chủ phòng thêm Bot nếu cần và bấm Bắt đầu. Bạn có 60 giây để chọn và khóa tướng. Khi hết giờ, máy chủ giữ tướng đang chọn nếu còn trống hoặc chọn ngẫu nhiên cho bạn. Mỗi đội được cấm một tướng đối thủ trong 20 giây nếu bật Cấm chọn.</p>
 <p class="muted">Bản đồ DDay Judgement 19.9b của Dh-Neo và DDay Team. Bản chuyển thể dùng luật và chỉ số đã điều chỉnh.</p></div>`

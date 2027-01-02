@@ -1,6 +1,7 @@
 // Classic data shared by the simulation and skill previews. Numeric object
 // overrides come from war3map.w3a. Scripted skills are keyed by rawcode since
 // their base abilities often have intentionally empty or zero-valued fields.
+import {summonRank42} from './summons42.js'
 export function applyClassicRank20(d,r,get){
   switch(d.type){
     case 'chain':case 'chainHeal':case 'fork':{
@@ -105,6 +106,7 @@ export function applyClassicRank20(d,r,get){
       break
   }
   if(d.kind==='summon'&&d.type!=='infernal'&&d.unitDuration>0)d.lifetime=d.unitDuration
+  if(d.kind==='summon')summonRank42(d,r)
   switch(d.id){
     // Trig_Plunder_{1..4}, Fulmination, Oscillation, Impaler (dummy A080),
     // Deadfall, Sagacity and Serenity_Aura in map.j.

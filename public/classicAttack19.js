@@ -2,9 +2,11 @@ import {attackRate25} from './status25.js'
 // Primary weapons in JDay Classic. Persist pending attacks as IDs and plain
 // numbers so a saved game or host transfer can resume on the next tick.
 import { timing } from './attackTiming19.js'
+import { summonUnits42 } from './summonData42.js'
+import {uphill45} from './day45.js'
 
 const fallback = [.35, .45, .5, 60, 0, 0, 1.19, 0]
-const profile = u => timing[u.mapCode] || timing[u.code] || fallback
+const profile = u => timing[u.mapCode] || summonUnits42[u.mapCode]?.timing || timing[u.code] || fallback
 const distance = (a,b) => Math.hypot(a.x-b.x, a.y-b.y)
 const clock = t => Math.round(t*1e6)/1e6
 const radians = Math.PI/180
@@ -70,7 +72,7 @@ export function classicHitDelay(s,u,v) {
   return wait + row[0]*scale*(u.form?.period??1)/rate + travel
 }
 
-export function classicAttack(s,u,v,dt,delay,roll,impact,emit) {
+export function classicAttack(s,u,v,dt,delay,roll,impact,emit,arrowFor) {
   if (!ready(s,u) || !valid(u,v) || distance(u,v)>classicReach(u,v)) return cancelAttack(u)
   if (u.windup && u.windup.target!==v.id) cancelAttack(u)
   const aligned = turnClassic(u,v,dt)
@@ -92,13 +94,19 @@ export function classicAttack(s,u,v,dt,delay,roll,impact,emit) {
   // after this instant cannot reset cooldown or retract a launched missile.
   u.attackAt = u.windup.nextAt
   delete u.windup
-  const amount = roll(s,u,v)
+  const amount = roll(s,u,v),arrow=arrowFor?.(s,u,v)
   const row = profile(u)
   const speed = missileSpeed(u,row)
-  if (!speed || (u.x===v.x && u.y===v.y)) return impact(s,u,v,amount)
+  const missed=uphill45(s,u,v)
+  if (!speed || (u.x===v.x && u.y===v.y)) {
+    if(missed)return emit(s,'miss',v,'Trượt',u,{reason45:'cliff'})
+    return impact(s,u,v,amount,arrow)
+  }
 
   const flight = distance(u,v)/speed
   const shot = {source:u.id,target:v.id,amount,speed,x:u.x,y:u.y,expires:clock(s.time+6)}
+  if(arrow)shot.arrow39=arrow
+  if(missed)shot.miss45=true
   // Straight shots travel to the launch-time aim point. Homing missiles
   // follow their victim even if the attacker moves away or dies.
   if (row[7]) {
@@ -108,6 +116,7 @@ export function classicAttack(s,u,v,dt,delay,roll,impact,emit) {
   // A minion can expire or be removed from the unit table before contact.
   if (u.kind==='creep') {
     shot.origin={id:u.id,kind:u.kind,team:u.team,code:u.code,range:u.range,x:u.x,y:u.y,hp:0}
+    if(u.troop39)Object.assign(shot.origin,{troop39:u.troop39,mapCode:u.mapCode})
     if (u.owner) shot.origin.owner=u.owner
     if (u.attackType) shot.origin.attackType=u.attackType
   }
@@ -116,7 +125,7 @@ export function classicAttack(s,u,v,dt,delay,roll,impact,emit) {
   emit(s,'shot',v,'',u,{team:u.team,source:u.id,target:v.id,flight})
 }
 
-export function classicProjectiles(s,dt,units,impact) {
+export function classicProjectiles(s,dt,units,impact,emit) {
   const shots=s.projectiles
   if (!shots?.length) return
   let kept=0
@@ -128,7 +137,13 @@ export function classicProjectiles(s,dt,units,impact) {
     const dx=(shot.aimX??v.x)-shot.x, dy=(shot.aimY??v.y)-shot.y
     const d=Math.hypot(dx,dy), step=shot.speed*dt
     if (d<=step+1e-6) {
-      if (!(v.spawnUntil>s.time)) impact(s,u,v,shot.amount)
+      if (!(v.spawnUntil>s.time)) {
+        // The launch-time point is fixed for non-homing arrows. Permit the
+        // collision radius plus one simulation step at top speed.
+        const escaped=shot.aimX!=null&&Math.hypot(v.x-shot.aimX,v.y-shot.aimY)>Math.max(16,profile(v)[9]||0)+24
+        if(shot.miss45||escaped)emit?.(s,'miss',v,'Trượt',u,{reason45:shot.miss45?'cliff':'dodge'})
+        else impact(s,u,v,shot.amount,shot.arrow39)
+      }
       continue
     }
     shot.x+=dx*step/d

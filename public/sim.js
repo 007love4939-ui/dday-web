@@ -1,11 +1,14 @@
 import { tick25,clear25,slow25,stun25,attackRate25,attackDamage25,armor25 } from './status25.js'
 import { auraOnAttack25,auraPulse25 } from './classicAura25.js'
+import { tickTimeStop41 } from './timeStop41.js'
 // JDay 19.9b battlefield. All state that affects the next tick survives JSON.
 // No client clocks, DOM, network, or per-frame renderer state are used here.
 import { HEROES, ITEMS } from './data.js'
 import { BASES, LANES, TOWERS, BOUNDS, walkable } from './world.js'
 import { recoverAtFountain, fountainFootprint } from './fountains28.js'
+import { placeCommanders36,defend36 } from './commanders36.js'
 import { heroSpawn } from './heroSpawn27.js'
+import { autoTurn,autoOrder,laneTurn,clearAuto } from './auto35.js'
 import { think, learnBotSkills } from './aiStrategy.js'
 import { learning, pointBudget, migrateSkills } from './learningRules.js'
 import { rules as heroRules } from './heroData19.js'
@@ -13,6 +16,7 @@ import { MAX_HERO_LEVEL, xpToNext, classicRate, rollDamage, migrateStats } from 
 import { findPath } from './nav.js'
 import { steerClassic } from './classicMove19.js'
 import { workerTurn } from './classicRepair19.js'
+import { order44, boarding44, turn44 } from './squad44.js'
 
 import { prepareHeroes,initStats,levelStats,afterSpell,abilityTick,proc,passiveHit,defendHit,incoming,clearAbilities,tickClassicMines,tickClassicBolts } from './abilities.js'
 import { prepareItems,transact,gearTick,gearHit,ruleItem,useAnkh30 } from './equipment.js'
@@ -24,6 +28,10 @@ import { classicShop, classicAtShop } from './classicShop19.js'
 import { market30 } from './trade30.js'
 import { classicAttack, classicProjectiles, classicReach, cancelAttack, turnClassic } from './classicAttack19.js'
 
+import {troopTick39,detonate39,arrow39,power39,hit39,defend39,onDeath39,manaFlare39} from './creepSkills39.js'
+import {concealed36} from './guardPosts36.js'
+import {migrateWaves42} from './summons42.js'
+import {summonBlocked46,summonFull46} from './abilities.js'
 import { seenBy, botView } from './vision22.js'
 export const DEFAULT_BOT_LEVEL = 4
 
@@ -32,6 +40,10 @@ prepareItems(ITEMS)
 export const MODES = ['classic','fast','mid','random','training','botbattle','custom','survival']
 const heroes = new Map(HEROES.map(h => [h.id, h]))
 export function migrateGame(state) {
+  migrateWaves42(state)
+  state.autoVersion35=true
+  state.summonLimit46=true
+  placeCommanders36(state,make)
   if(state.settings)state.settings.speed=1
   return migrateStats(migrateSkills(state),heroes,new Map(ITEMS.map(d=>[d.id,ruleItem(state.rules,d)])))
 }
@@ -132,7 +144,7 @@ export function createGame(config = {}) {
     score: [0, 0], lanes, units: [], events: [], uid: 0, eventId: 0, orders: [null, null],
     // Count60 starts the classic 20 s spawner at t=55, first regular tick at t=60.
     wave: 0, nextWave: fast ? 4 : 15, nextRegular: fast ? 12 : 60,
-    fountainMap28:true, nextIncome: 1, special: 0, phase: 0, bounty: 1
+    autoVersion35:true, summonLimit46:true, fountainMap28:true, nextIncome: 1, special: 0, phase: 0, bounty: 1
   }
   const scale = (fast ? 0.72 : 1) * (1 + (size - 1) * 0.12)
   for (const t of [0, 1]) {
@@ -153,10 +165,12 @@ export function createGame(config = {}) {
     s.units=s.units.filter(u=>u.kind==='hero')
     s.nextWave=0
   }else initEvents(s,apiFor(s))
+  placeCommanders36(s,make)
   return s
 }
 
 function practiceReset(s,h){
+  clearAuto(h)
   Object.assign(h,{x:h.team?265:-265,y:-1952,hp:h.maxHp,mp:h.maxMp,respawn:0,stun:0,slow:0,anim:'stand',castAt:0,auto:false,gold:99999,wood:9999})
   h.cd.fill(0)
   resetAim(h,h.dummy?'stop':'guard')
@@ -201,6 +215,9 @@ function apiFor(s){
       h.animUntil=h.portalAt
     },
     damage:(from,target,amount)=>hurt(s,from,target,amount,true),
+    physical:(from,target,n)=>hurt(s,from,target,n),
+    proc:(u,chance)=>proc(s,u,chance),
+    digest:(u,v,n)=>applyLoss(s,u,v,n,false),
     emit:(...a)=>emit(s,...a),
     create:(...a)=>make(s,...a),
     wave:(...a)=>newWave(s,...a),
@@ -260,8 +277,10 @@ export function command(s, slotId, action) {
   return issue(s, h, action, false)
 }
 function issue(s, h, a, ai) {
+  if(h.stopUntil41>s.time&&(a.type==='cast'||a.type==='use'))return 'Đang bị dừng thời gian'
   switch (a.type) {
     case 'training': return practice(s,h,a)
+    case 'squad44': return order44(s,h,a,apiFor(s),valid,resetAim)
     case 'classicShop': return classicShop(s,h,a,apiFor(s))
     case 'market30': return market30(s,h,a,apiFor(s))
     case 'buy': case 'sell': case 'craft':
@@ -274,7 +293,9 @@ function issue(s, h, a, ai) {
       s.orders[h.team] = { order: a.order, slot: h.slot, until: s.time + 18 }
       emit(s, 'msg', h, h.name + ' • ' + orders.get(a.order))
       return
+    case 'retreat35': case 'heal35': return autoOrder(s,h,a,resetAim)
     case 'auto':
+      if(s.autoVersion35)return autoOrder(s,h,a,resetAim)
       h.auto = !h.auto
       h.thinkAt = 0
       resetAim(h)
@@ -292,7 +313,7 @@ function issue(s, h, a, ai) {
     }
     case 'attack': {
       const u = byId(s, a.target)
-      if (!u || u.invulnerable || u.team === h.team || u.hp <= 0 || hidden(s,u) || !seenBy(s,h.team,u)) return 'Hãy chọn một kẻ địch'
+      if (!u || u.invulnerable || u.team === h.team || u.hp <= 0 || concealed36(s,h.team,u) || !seenBy(s,h.team,u)) return 'Hãy chọn một kẻ địch'
       if (a.only!==undefined && !((a.only==='creep' && u.kind==='creep') ||
           (a.only==='tower' && structure(u)))) return 'Sai loại mục tiêu'
       if(h.windup && h.target!==u.id)cancelAttack(h)
@@ -307,7 +328,7 @@ function issue(s, h, a, ai) {
       return cast(s, h, a)
     default: return 'Lệnh không hợp lệ'
   }
-  if (!ai) h.auto = false
+  if (!ai) clearAuto(h)
 }
 // Run the same fixed-size slices for a local match, autosave replay or server tick.
 export function step(s, dt) {
@@ -351,6 +372,7 @@ function reward(s, h, amount) {
 }
 function die(s, u, killer) {
   u.hp = 0
+  if(s.rules==='classic')onDeath39(s,u,apiFor(s))
   recordCorpse30(s,u)
   if(u.windup)cancelAttack(u)
   if(u.root)u.root=0
@@ -358,11 +380,13 @@ function die(s, u, killer) {
   u.anim = 'death'
   if (u.kind === 'base') {
     s.winner = 1 - u.team
+    for(const g of s.units)if(g.commander&&g.team===u.team){g.hp=0;g.anim='death';g.target=0;cancelAttack(g)}
     emit(s, 'msg', u, s.winner ? 'Bóng Tối chiến thắng!' : 'Ánh Sáng chiến thắng!')
     return
   }
   const isHero = u.kind === 'hero', tower = u.kind === 'tower'
-  const owner = killer.kind === 'hero' ? killer : killer.owner ? byId(s, killer.owner) : null
+  const master = killer.kind === 'hero' ? killer : killer.owner ? byId(s, killer.owner) : null
+  const owner = master?.kind === 'hero' ? master : null
   if(isHero){clearAbilities(u);delete u.lightning30}
   else clear25(u)
   if(isHero&&!(u.reincarnate>s.time)&&useAnkh30(s,u)){
@@ -405,7 +429,7 @@ function die(s, u, killer) {
     u.streak=0
     u.killUntil=0
     if(s.rules==='training')u.respawn=2
-    const name = owner?.name || (structure(killer) ? 'Trụ' : 'Lính')
+    const name = owner?.name || (killer.commander?killer.name:structure(killer) ? 'Trụ' : 'Lính')
     emit(s, 'kill', u, name + '  ⚔  ' + u.name, killer, {team:killer.team,victim:u.code})
   } else if (tower) emit(s, 'msg', u, 'Trụ ' + (u.team ? 'Bóng Tối' : 'Ánh Sáng') + ' đã bị phá!')
   else u.removeAt = s.time + 0.85
@@ -492,12 +516,12 @@ function applyLoss(s,from,u,dmg,magic){
   u.hp = Math.max(0, u.hp - dmg)
   if (dmg > 0 && (u.kind === 'hero' || from.kind === 'hero' || magic || structure(u)))
     emit(s,'hit',u,'-' + dmg,from,{target:u.id,magic})
+  if(u.channel39&&['Acan','Acn2'].includes(u.channel39.k))delete u.channel39
   if (u.hp <= 0) die(s,u,from)
 }
 function face(u,target) {
   if (u.x !== target.x || u.y !== target.y) u.facing = Math.atan2(target.y - u.y,target.x - u.x)
 }
-function hidden(s,u){return u.cloakUntil>s.time}
 function cast(s,h,a) {
   const i = a.index
   if (!Number.isInteger(i) || i < 0 || i > 3) return 'Kỹ năng không hợp lệ'
@@ -505,9 +529,10 @@ function cast(s,h,a) {
   if (!rank) return 'Chưa học kỹ năng'
   const d=classicSkill(s,heroes.get(h.code).skills[i],rank), kind=d.kind
   if(h.hexUntil>s.time)return 'Đang bị hóa thú'
-  if(h.silenceUntil>s.time)return 'Đang bị câm lặng'
+  if(h.silenceUntil>s.time||h.doom39)return 'Đang bị câm lặng'
   if (kind === 'passive') return 'Kỹ năng bị động'
   if (h.stun > 0) return 'Đang bị choáng'
+  if (summonBlocked46(s,h,d)) return summonFull46
   if (h.cd[i] > 0 || h.castAt > s.time) return 'Kỹ năng đang hồi'
   const manaCost=s.freeCast||(d.toggle&&h.immolate)?0:d.cost
   if (h.mp < manaCost) return 'Thiếu năng lượng'
@@ -523,7 +548,7 @@ function cast(s,h,a) {
   const heal = kind === 'heal'
   const legal = u => !!u && u.hp > 0 && (d.targetsStructures||!structure(u)) &&
     (s.rules!=='classic'||!u.invulnerable) &&
-    (d.allyTarget ? u.team===h.team&&!u.judge&&(d.id!=='A064'||!u.mechanical) : heal ? u.team === h.team && u.kind === 'hero' : u.team !== h.team && !hidden(s,u) && seenBy(s,h.team,u))
+    (d.allyTarget ? u.team===h.team&&!u.judge&&(d.id!=='A064'||!u.mechanical) : heal ? u.team === h.team && u.kind === 'hero' : u.team !== h.team && !concealed36(s,h.team,u) && seenBy(s,h.team,u))
   if (a.target != null && !target && !self) return 'Mục tiêu không tồn tại'
   if(target&&target.team!==h.team&&!seenBy(s,h.team,target))return 'Ngoài tầm nhìn'
   if (lock && target && !legal(target)) return 'Sai mục tiêu'
@@ -556,6 +581,7 @@ function cast(s,h,a) {
   const event=emit(s,'skill',h,d.name,h,{x:p.x,y:p.y,index:i,skill:kind,skillId:d.id,element,source:h.id,
     target:self?h.id:target?.id,rank,radius:d.radius,hops:d.type==='chain'||d.type==='chainHeal'})
   afterSpell(s,h,d,rank,target,p,apiFor(s),event)
+  if(s.rules==='classic')manaFlare39(s,h,manaCost,apiFor(s))
 }
 
 function newWave(s,count,codes,special) {
@@ -574,7 +600,7 @@ function newWave(s,count,codes,special) {
       u.mode = 'lane'
       u.waypoint = 1
       u.formation = (i - (count-1)/2)*124
-      u.expires = s.time + 135
+      if(s.rules!=='classic')u.expires = s.time + 135
       if (siege) u.siege = true
     }
   }
@@ -597,7 +623,9 @@ function walk(s,u, dest, dt) {
   if (!u.route?.length || dist2(u.route.at(-1),dest)>95*95) {
     const p = open(dest.x,dest.y) ? dest : snap(dest.x,dest.y)
     if (!p) return true
-    u.route = findPath(u.x,u.y,p.x,p.y)
+    // Flying units may cross WPM obstacles, but land and unload on legal cells.
+    u.route = s.rules==='classic'&&u.flying&&!(u.net39>s.time)
+      ? [{x:p.x,y:p.y}] : findPath(u.x,u.y,p.x,p.y)
     if (!u.route.length) return true
   }
   const next = u.route[0]
@@ -606,7 +634,10 @@ function walk(s,u, dest, dt) {
   }else face(u,next)
   const d = Math.sqrt(dist2(u,next))
   const adjusted=(u.hexUntil>s.time?100:u.speed)*Math.max(.01,1+(u.fx25?.speed||0))*(u.slow>0 ? 1-(u.moveSlow??.45) : 1)*(u.buff>0 ? 1.17 : 1)*(1+(u.windSpeed||0))
-  const length = Math.min(adjusted,u.kind==='hero'?heroRules.MaxUnitSpeed:550)*dt
+  // Hex replaces normal movement with its own 100-unit speed.
+  const length = (s.rules==='classic'&&adjusted>0&&!(u.hexUntil>s.time)
+    ? Math.max(150,Math.min(adjusted,heroRules.MaxUnitSpeed))
+    : Math.min(adjusted,u.kind==='hero'?heroRules.MaxUnitSpeed:550))*dt
   if (d<=length) {
     u.x = next.x
     u.y = next.y
@@ -629,10 +660,11 @@ function acquire(s,u) {
   const radius = stationary ? u.range : u.acquisition ?? (u.kind === 'hero' ? 665 : 595)
   let focus, best = Infinity
   for (const enemy of s.units) {
-    if (enemy.invulnerable || hidden(s,enemy) || enemy.team===u.team || enemy.hp<=0 || (stationary && structure(enemy))) continue
+    if (enemy.invulnerable || concealed36(s,u.team,enemy) || enemy.team===u.team || enemy.hp<=0 || (stationary && structure(enemy))) continue
     if (s.rules==='classic' && enemy.kind==='tower' && u.range+65 < enemy.approach) continue
     const d = dist2(u,enemy)
     if (d>radius**2 || (s.fog && !seenBy(s,u.team,enemy))) continue
+    if (u.mode==='follow'&&u.owner&&d>classicReach(u,enemy)**2)continue
     // Towers prioritize creeps, defending heroes protect their own team.
     const cost = d + (stationary && enemy.kind==='hero' ? radius**2 : 0) -
       (u.kind==='hero' && enemy.kind==='hero' ? 200*200 : 0)
@@ -652,7 +684,7 @@ function attack(s,u,v,dt) {
     : u.cooldown??(structure(u) ? .98 : 1.19)
   if(s.rules==='classic'){
     const period=delay*(u.form?.period??1)/attackRate25(u)
-    return classicAttack(s,u,v,dt,period,attackRoll,impact,emit)
+    return classicAttack(s,u,v,dt,period,attackRoll,impact,emit,arrow39)
   }
   face(u,v)
   if (u.attackAt > s.time || u.castAt > s.time) return
@@ -663,12 +695,13 @@ function attack(s,u,v,dt) {
   if (u.range>300) emit(s,'shot',v,'',u,{team:u.team,source:u.id,target:v.id})
   impact(s,u,v,amount)
 }
-function impact(s,u,v,amount) {
+function impact(s,u,v,amount,arrow) {
   if(s.rules!=='classic'&&u.fx25?.power)amount*=1+u.fx25.power
   if(s.rules==='classic'){
     if(v.hp<=0||v.invulnerable||v.immuneUntil>s.time||v.liftUntil>s.time||v.spawnUntil>s.time)return
     if(u.hazeUntil>s.time&&proc(s,u,u.missChance??32))return
-    amount=attackDamage25(u,amount)
+    if(defend39(s,u,v,apiFor(s)))return
+    amount=power39(s,u,v,attackDamage25(u,amount),arrow,apiFor(s))
   }
   if (u.kind==='hero' && u.hp>0) {
     amount=passiveHit(s,u,v,amount,apiFor(s))
@@ -685,6 +718,7 @@ function impact(s,u,v,amount) {
   const hp=v.hp
   const {frost,voodoo,reflect}=v.fx25||{}
   hurt(s,u,v,amount)
+  if(s.rules==='classic'&&hp>v.hp&&(u.troop39||v.troop39||arrow))hit39(s,u,v,amount,hp-v.hp,arrow,apiFor(s))
   if(s.rules==='classic'&&hp>v.hp&&!structure(u)&&!structure(v)&&u.hp>0){
     const dealt=hp-v.hp
     if(u.range<=300&&u.fx25?.leech)apiFor(s).heal(u,u,dealt*u.fx25.leech)
@@ -700,6 +734,8 @@ function impact(s,u,v,amount) {
     hurt(s,v,u,(hp-v.hp)*0.2,true)
 }
 function act(s,u,dt,units) {
+  if(u.stopUntil41>s.time)return
+  if(u.order39||u.channel39||u.bind39>s.time||u.troop39&&u.castAt>s.time)return
   if (u.spawner || u.dummy || (structure(u)&&u.damage<=0)) return
   if (u.stun>0) {if(u.windup)cancelAttack(u);u.anim='stand';return}
   if (u.animUntil<=s.time || !u.animUntil) u.anim='stand'
@@ -709,8 +745,17 @@ function act(s,u,dt,units) {
     if(u.mode==='move'&&walk(s,u,u.goal,dt))resetAim(u)
     return
   }
+  if (u.commander)return defend36(s,u,dt,units,attack)
+  if(s.rules==='classic'&&u.owner){
+    if(turn44(s,u,dt,units,walk,resetAim,apiFor(s)))return
+    if(u.worker&&u.mode==='lane')return push(s,u,dt)
+  }
   if (u.worker)return workerTurn(s,u,dt,units,walk)
   if (u.scout30)return push(s,u,dt)
+  if(u.sapper30&&u.troop39){
+    if(!detonate39(s,u,apiFor(s)))push(s,u,dt)
+    return
+  }
   if (u.sapper30){
     const victims=s.units.filter(v=>v.team!==u.team&&v.hp>0&&!v.invulnerable&&!v.flying&&dist2(u,v)<=240**2)
     if(victims.some(v=>dist2(u,v)<=(structure(v)?190:90)**2)){
@@ -724,13 +769,15 @@ function act(s,u,dt,units) {
     return push(s,u,dt)
   }
   if (u.mode==='move') {
-    if (walk(s,u,u.goal,dt)) resetAim(u)
+    if (walk(s,u,u.goal,dt)) resetAim(u,u.heal35?'stop':'guard')
     return
   }
-  const fixed = structure(u)
+  const pilot=u.auto&&!u.bot&&s.autoVersion35
+  if(pilot&&laneTurn(s,u,units,()=>paths[u.lane][u.team][u.waypoint],resetAim,advance,walk,dt))return
+  const fixed = structure(u)||!!(u.summonedBy&&u.mapCode&&!u.speed)
   let v=units.get(u.target)
   const leash=fixed?(v && u.windup?classicReach(u,v):u.range):Math.max(900,u.acquisition||0)
-  if (!v || v.invulnerable || v.hp<=0 || hidden(s,v) || (s.fog && !seenBy(s,u.team,v)) || (u.mode!=='attack' && dist2(u,v)>leash**2)) {
+  if (!v || v.invulnerable || v.hp<=0 || concealed36(s,u.team,v) || (s.fog && !seenBy(s,u.team,v)) || (u.mode!=='attack' && dist2(u,v)>leash**2)) {
     if(u.windup)cancelAttack(u)
     // A dedicated strike must not turn into a guard attack on a different type.
     // While held, the client can issue another matching order on the next scan.
@@ -744,13 +791,23 @@ function act(s,u,dt,units) {
   }
   // Only the bot planner may choose a new victim. Otherwise guard acquisition
   // immediately chases the nearest hero between decisions after a last hit.
-  if (!v && !u.bot && u.scanAt<=s.time) v=acquire(s,u)
+  if (!v && !u.bot && !pilot && u.scanAt<=s.time) v=acquire(s,u)
   if (v) {
     const reach=s.rules==='classic'?classicReach(u,v):u.range+(v.kind==='base'?165:v.kind==='tower'?65:0)
     if (dist2(u,v)<=reach**2) attack(s,u,v,dt)
     else {
       if(u.windup)cancelAttack(u)
-      if(!fixed)walk(s,u,v,dt)
+      if(u.mode==='follow'&&u.owner)u.target=0
+      else if(!fixed){
+        const reached=walk(s,u,v,dt)
+        // Old waves no longer time out in Classic. If the target is on a
+        // cliff or behind an impassable tile, resume the lane instead of
+        // repeatedly rebuilding the same impossible route every tick.
+        if(reached&&s.rules==='classic'&&u.kind==='creep'&&u.mode==='lane'&&dist2(u,v)>reach**2){
+          u.target=0
+          u.scanAt=s.time+.6
+        }
+      }
     }
   } else if (u.mode==='lane') push(s,u,dt)
 }
@@ -797,6 +854,7 @@ function updateHero(s,h,dt,income) {
     }
     if(s.rules!=='classic')reward(s,h,s.rules==='fast'?7:3)
   }
+  if(h.stopUntil41>s.time)return
   if(h.portalAt){
     if(h.stun>0 || h.root>0 || h.hexUntil>s.time)resetAim(h)
     else if(s.time+1e-7>=h.portalAt){
@@ -805,7 +863,9 @@ function updateHero(s,h,dt,income) {
       emit(s,'msg',h,'Đã dịch chuyển về nhà')
     }
   }
-  if ((h.bot||h.auto) && h.thinkAt<=s.time) {
+  if (!h.bot && (h.heal35||h.auto&&s.autoVersion35)) {
+    autoTurn(s,h,resetAim,advance)
+  } else if ((h.bot||h.auto) && h.thinkAt<=s.time) {
     h.thinkAt=s.time+[1.1,0.65,0.4,0.23,0.17][h.difficulty]
     think(botView(s,h.team),h,a=>issue(s,h,a,true),lane=>advance(h,lane))
   }
@@ -813,8 +873,13 @@ function updateHero(s,h,dt,income) {
 function tick(s,dt) {
   s.time=Math.round((s.time+dt)*1e6)/1e6
   if(s.rules!=='training')eventTick(s,dt,apiFor(s))
+  if(s.sunHold41!=null||s.fields41)tickTimeStop41(s,dt)
   const income=s.nextIncome<=s.time
   s.units=s.units.filter(u=>!(u.removeAt<=s.time || u.expires<=s.time))
+  if(s.rules==='classic'){
+    boarding44(s,apiFor(s),resetAim)
+    troopTick39(s,apiFor(s))
+  }
   const units=new Map()
   const first=(Math.round(s.time*20)+s.seed)%2
   const countAtStart=s.units.length
@@ -825,8 +890,9 @@ function tick(s,dt) {
     if(s.rules==='classic'||u.mod25)tick25(s,u)
     if(income&&u.hp>0&&(u.kind==='hero'||u.healingWard30))pulse30(s,u,apiFor(s))
     if(income&&s.rules!=='classic'&&u.hp>0&&u.fx25?.unholy)u.hp=Math.min(u.maxHp,u.hp+u.fx25.unholy)
+    if(income&&u.troop39&&u.hp>0&&u.mpRegen>0)u.mp=Math.min(u.maxMp,Math.round((u.mp+u.mpRegen)*1e6)/1e6)
     if (u.kind==='hero') updateHero(s,u,dt,income)
-    else if(income && u.kind==='creep')recoverAtFountain(s,u)
+    else if(income && (u.kind==='creep'||u.commander))recoverAtFountain(s,u)
     if (!structure(u)||s.rules==='classic') {
       cool(u,'root',dt)
       if(!controlled&&!u.control25){cool(u,'stun',dt);cool(u,'slow',dt)}
@@ -842,7 +908,7 @@ function tick(s,dt) {
   }
   if (income) s.nextIncome++
   for (let t=0;t<2;t++) if (s.orders[t]?.until<=s.time) s.orders[t]=null
-  if(s.rules==='classic')classicProjectiles(s,dt,units,impact)
+  if(s.rules==='classic')classicProjectiles(s,dt,units,impact,emit)
   if(s.winner!==null)return
   // Alternate initiative to avoid giving one faction all simultaneous last hits.
   const count=s.units.length, reverse=(Math.floor(s.time*20)+s.seed)%2

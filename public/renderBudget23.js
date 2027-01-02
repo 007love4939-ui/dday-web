@@ -65,8 +65,8 @@ export function createBudget23(small,deviceMemory){
 // A conservative bound for models, health bars and projected shadows. Keep the
 // last position briefly for camera panning without building new off-screen actors.
 export function culled23(p,width,height,px,unit){
-  const fixed=unit.kind==='base'||unit.kind==='tower'||unit.boss
-  const radius=(fixed?455:unit.kind==='hero'?305:230)*px*Math.max(1,unit.formScale||1)
-  const top=(fixed?690:unit.kind==='hero'?455:315)*px*Math.max(1,unit.formScale||1)+42
+  const fixed=unit.kind==='base'||unit.kind==='tower'||unit.boss||unit.commander||unit.special||unit.invasion
+  const radius=(fixed?455:(unit.kind==='hero'||unit.illusion)?305:230)*px*Math.max(1,unit.formScale||1)
+  const top=(fixed?690:(unit.kind==='hero'||unit.illusion)?455:315)*px*Math.max(1,unit.formScale||1)+42
   return p.x< -radius||p.x>width+radius||p.y< -radius||p.y>height+top
 }

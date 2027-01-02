@@ -32,7 +32,7 @@ async function check(url){
   },{state:s})
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000})
   await page.waitForSelector('#start')
-  assert.match(await page.title(),/V34$/)
+  assert.match(await page.title(),/V39$/)
   await click('[data-rules="custom"]')
   assert.equal(await page.locator('[data-custom]').count(),4)
   assert.equal(await page.locator('[data-custom="speed"]').count(),0)
@@ -87,7 +87,7 @@ async function check(url){
   await page.tap('#close')
   await page.waitForSelector('#veil',{state:'hidden'})
   assert.deepEqual(issues,[])
-  await save(prefix+'results',{version:34,images:report,speed,issues})
+  await save(prefix+'results',{version:37,images:report,speed,issues})
  }catch(e){await snap('failed').catch(()=>{});console.log(issues);throw e}
  finally{await page.close()}
 }

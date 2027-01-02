@@ -109,6 +109,14 @@ export function spellPlan(e,units=[],preview=false){
     }
   }
   const strike=(a,delay=0,opts={})=>put(d.h,a,{delay,...opts})
+  if(e.stop41){
+    if(e.skillId==='A078')strike(from,.5,{owner:e.source,z:185*scale,life:3})
+    else{
+      put(d.f,to,{life:.3})
+      strike(to,.3,{z:65*scale})
+    }
+    return result
+  }
   const beam=(a,b,delay=0)=>result.push({beam:d.l,x:a.x,y:a.y,z:92*scale,end:b,delay,life:k==='siphon'?2.96:.36,owner:a.id,follow:b.id})
   const speed=clamp(d.speed||1100,300,3200)
   const shoot=(a,b,delay=0,options={})=>{

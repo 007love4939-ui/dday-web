@@ -27,6 +27,12 @@ test('V34 · A teammate is current, an enemy updates only in team vision and nev
  s.time=74
  assert.deepEqual(view(5).items,['I000','wswd'])
  enemy.cloakUntil=90
+ // The fountain guard can see the cloaked buyer at spawn. Walk both
+ // heroes outside detection before the enemy changes their inventory.
+ assert.deepEqual(view(5).items,['I000','wswd'])
+ me.x=-4400
+ enemy.x=me.x+10
+ assert.equal(view(5).h,undefined)
  enemy.items[0]='I02A'
  enemy.charges30[1]=1
  ally.items[0]='hlst'

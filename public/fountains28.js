@@ -16,7 +16,7 @@ export function fountainFootprint(x,y){
   return x>=f.x-128 && x<f.x+128 && y>=f.y-128 && y<f.y+128
 }
 export function atFountain(s,u){
-  if(!(u.hp>0)||(u.kind!=='hero'&&u.kind!=='creep'))return false
+  if(!(u.hp>0)||(u.kind!=='hero'&&u.kind!=='creep'&&!u.commander))return false
   const f=fountainsFor(s)[u.team]
   return !!f && (u.x-f.x)**2+(u.y-f.y)**2<=fountainRadius**2
 }
@@ -27,7 +27,7 @@ export function recoveryPoint(team){
 const add=(value,max,base)=>Math.min(max,Math.round((value+base+max*fountainRate)*1000)/1000)
 export function recoverAtFountain(s,u){
   if(!atFountain(s,u))return false
-  const hero=u.kind==='hero'
+  const hero=u.kind==='hero'||u.commander
   u.hp=add(u.hp,u.maxHp,hero?u.hpRegen||0:0)
   if(u.maxMp>0)u.mp=add(u.mp||0,u.maxMp,hero?u.mpRegen||0:0)
   return true
