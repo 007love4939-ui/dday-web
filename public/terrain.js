@@ -1,6 +1,7 @@
 import * as T from './vendor/three.js';
 import {elevations,groves,decor} from './terrainData.js';
 
+import {ritualGround50} from './ritualView50.js'
 import {atGuardPost36} from './guardPosts36.js'
 import {addVegetation} from './vegetation.js';
 
@@ -110,6 +111,7 @@ export function createTerrain(scene){
     const ready=new Promise(done=>{loaded=done});
     const land=island(loaded);
     group.add(land.bank);
+    const ritual=ritualGround50(land.bank);
     const water=seaAndStreams(group,elevations);
     const props=scenery(group,decor,ground);
     const stores=addShopModels(group,sites30,ground);
@@ -120,7 +122,8 @@ export function createTerrain(scene){
         .filter(tree=>!atGuardPost36(tree.x,-tree.z)));
     scene.add(group);
     return {
-        height,ready:Promise.all([ready,stores.ready]),
+        height:(x,y)=>height(x,y)+ritual.height(x,y),
+        deform:ritual.update,ready:Promise.all([ready,stores.ready]),
         get shopsLoaded(){return shopsLoaded},
         quality(q){
             land.quality(q);

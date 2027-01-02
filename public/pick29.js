@@ -1,3 +1,4 @@
+import {trim50,tag50} from './flair50.js'
 import { HEROES } from './data.js'
 import { teams, role, pic, esc, keys, $ } from './ui.js'
 import { stageMarkup, preview } from './showcase.js'
@@ -117,7 +118,7 @@ export function initPick29({room,slot,send,toast,onExit}){
      const name=mine?'Bạn':p.name
      const text=h?h.name:banning()?(room.captains[t]===p.id?'Đội trưởng':'Chờ đội trưởng'):p.bot?'Chờ chọn':'Đang chọn'
      const state=showAll?(room.phase==='reveal'?'':p.loaded?'✓':room.phase==='loading'?'…':''):p.locked?svg('lock',18):mine?'◆':''
-     return '<article data-seat29="'+p.id+'" class="p29-person '+(mine?'p29-self':'')+(p.locked?' p29-ready':'')+'"><div class="p29-avatar">'+(h?pic(h):'<span class="p29-question">?</span>')+'</div><div class="p29-who"><strong><span>'+esc(name)+'</span>'+(room.captains[t]===p.id?svg('crown',16):'')+'</strong><span>'+esc(!p.connected&&!p.bot?'Mất kết nối':text)+'</span></div><small class="p29-state">'+state+'</small></article>'
+     return '<article data-seat29="'+p.id+'" class="p29-person '+(mine?'p29-self':'')+(p.locked?' p29-ready':'')+'"><div class="p29-avatar"'+trim50(p.fame50)+'>'+(h?pic(h):'<span class="p29-question">?</span>')+'</div><div class="p29-who"><strong><span>'+esc(name)+'</span>'+(room.captains[t]===p.id?svg('crown',16):'')+'</strong>'+tag50(p.fame50)+'<span>'+esc(!p.connected&&!p.bot?'Mất kết nối':text)+'</span></div><small class="p29-state">'+state+'</small></article>'
    }).join('')
  }
  function actions(){

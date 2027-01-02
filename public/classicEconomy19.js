@@ -50,6 +50,10 @@ export function classicKill(s, u, killer, owner, nearby, reward, emit) {
   shareXp(s, u, killer, owner, nearby, reward, code, row)
   if (!owner || owner.team !== killer.team) return
 
+  // JASS Update_LeaderBoard_*_Add counts enemy army heroes as five.
+  // The personal leaderboard is independent from PvP kills and account rank.
+  const points = u.team<2 && s.ritual50!=null ? (u.kind==='hero'||u.illusion||/^[A-Z]/.test(code) ? 5 : 1) : 0
+  if(points)owner.classicPoints=(owner.classicPoints||0)+points
   let gold = 0, wood = 0
   if (u.kind === 'hero') {
     // Trig_HeroBounty / Trig_HeroBounty2, switched by DdayWarning3 at 2355s.
@@ -66,5 +70,8 @@ export function classicKill(s, u, killer, owner, nearby, reward, emit) {
   owner.earned += gold
   owner.wood += wood
   const text = (gold ? '+' + gold : '') + (wood ? (gold ? ' · ' : '') + '+' + wood + ' gỗ' : '')
+  const leader = points===5 && (u.giant50||code==='Ecen'||code==='Nmag')
   emit(s, 'gold', u, text, null, { team: owner.team, slot: owner.slot, gold, wood })
+  if(leader)emit(s,'msg',u,owner.name+' nhận +'+gold+' vàng · +'+wood+' gỗ · +5 điểm',null,
+    {team:owner.team,slot:owner.slot,points})
 }

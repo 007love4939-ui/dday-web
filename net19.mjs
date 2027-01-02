@@ -48,7 +48,7 @@ function permitted(req,proxy) {
   try{return hostLocal(new URL(headers.origin).host)}catch{return false}
 }
 
-export function createNetwork({options={},getRooms}={}) {
+export function createNetwork({options={},getRooms,rank}={}) {
   const file=options.accountFile===false?null:resolve(options.accountFile||process.env.JUDGEMENT_ACCOUNTS||resolve(homedir(),'.judgement-v19','users.json'))
   const proxy=options.trustTlsProxy??process.env.TRUST_TLS_PROXY==='1'
   const mode=options.mode||process.env.GAME_MODE||'both'
@@ -77,7 +77,7 @@ export function createNetwork({options={},getRooms}={}) {
       friends:a.friends.map(id=>({name:users.get(id).name,online:!!sessions(id).length})),
       pending:a.pending.map(id=>users.get(id).name)
     }:null
-    say(ws,{op:'profile',account:list,secure:p.secure,available:users!==null,message})
+    say(ws,{op:'profile',account:list,secure:p.secure,available:users!==null,message,...(p.key50?{rankKey:p.key50,claimed50:!!p.claimed50}:{})})
   }
   function changed(user){
     const a=users?.get(user)
@@ -112,6 +112,10 @@ export function createNetwork({options={},getRooms}={}) {
       }else if(!a||!timingSafeEqual(result,Buffer.from(a.hash,'hex'))){
         return fail(ws,'Sai tên đăng nhập hoặc mật khẩu.')
       }
+      if(m.rank50===true&&rank){
+        p.key50=rank.login(users.get(id),m.guest50,register)
+        p.claimed50=register&&!!m.guest50
+      }
       p.user=id
       profile(ws,register?'Đã tạo tài khoản.':'Đã đăng nhập.')
       changed(id)
@@ -135,6 +139,7 @@ export function createNetwork({options={},getRooms}={}) {
     const user=p.user,a=users.get(user)
     if(!a)return fail(ws,'Hãy đăng nhập trước.')
     if(m.op==='logout'){
+      if(p.key50){rank?.revoke(p.key50);p.key50=null}
       p.user=null
       profile(ws,'Đã đăng xuất.')
       changed(user)
@@ -182,6 +187,7 @@ export function createNetwork({options={},getRooms}={}) {
     for(const client of online)profile(client,m.op==='request'?a.name+' muốn kết bạn.':undefined)
   }
   return {
+    rankFriends(name){if(users===undefined)users=load(file);return users?.get(accountKey(name))?.friends?.map(id=>users.get(id)?.name).filter(Boolean)||[]},
     attach(ws,req) {
       const ip=req.socket.remoteAddress||''
       const local=loopback(ip)

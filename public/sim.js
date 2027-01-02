@@ -7,6 +7,7 @@ import { HEROES, ITEMS } from './data.js'
 import { BASES, LANES, TOWERS, BOUNDS, walkable } from './world.js'
 import { recoverAtFountain, fountainFootprint } from './fountains28.js'
 import { placeCommanders36,defend36 } from './commanders36.js'
+import {blast50} from './ritual50.js'
 import { heroSpawn } from './heroSpawn27.js'
 import { autoTurn,autoOrder,laneTurn,clearAuto } from './auto35.js'
 import { think, learnBotSkills } from './aiStrategy.js'
@@ -43,6 +44,9 @@ export function migrateGame(state) {
   migrateWaves42(state)
   state.autoVersion35=true
   state.summonLimit46=true
+  state.laneChase50=true
+  // A pre-update save past the blast must never explode the map retroactively.
+  if(state.rules==='classic'&&state.time<blast50)state.ritual50??=0
   placeCommanders36(state,make)
   if(state.settings)state.settings.speed=1
   return migrateStats(migrateSkills(state),heroes,new Map(ITEMS.map(d=>[d.id,ruleItem(state.rules,d)])))
@@ -144,7 +148,7 @@ export function createGame(config = {}) {
     score: [0, 0], lanes, units: [], events: [], uid: 0, eventId: 0, orders: [null, null],
     // Count60 starts the classic 20 s spawner at t=55, first regular tick at t=60.
     wave: 0, nextWave: fast ? 4 : 15, nextRegular: fast ? 12 : 60,
-    autoVersion35:true, summonLimit46:true, fountainMap28:true, nextIncome: 1, special: 0, phase: 0, bounty: 1
+    autoVersion35:true, summonLimit46:true, laneChase50:true, fountainMap28:true, nextIncome: 1, special: 0, phase: 0, bounty: 1
   }
   const scale = (fast ? 0.72 : 1) * (1 + (size - 1) * 0.12)
   for (const t of [0, 1]) {
@@ -218,6 +222,7 @@ function apiFor(s){
     physical:(from,target,n)=>hurt(s,from,target,n),
     proc:(u,chance)=>proc(s,u,chance),
     digest:(u,v,n)=>applyLoss(s,u,v,n,false),
+    explode50:u=>die(s,u,{team:2,kind:'ritual',x:u.x,y:u.y}),
     emit:(...a)=>emit(s,...a),
     create:(...a)=>make(s,...a),
     wave:(...a)=>newWave(s,...a),
@@ -429,9 +434,11 @@ function die(s, u, killer) {
     u.streak=0
     u.killUntil=0
     if(s.rules==='training')u.respawn=2
-    const name = owner?.name || (killer.commander?killer.name:structure(killer) ? 'Trụ' : 'Lính')
+    const name = owner?.name || (killer.kind==='ritual'?'Triệu hồi':killer.commander||killer.giant50?killer.name:structure(killer) ? 'Trụ' : 'Lính')
     emit(s, 'kill', u, name + '  ⚔  ' + u.name, killer, {team:killer.team,victim:u.code})
-  } else if (tower) emit(s, 'msg', u, 'Trụ ' + (u.team ? 'Bóng Tối' : 'Ánh Sáng') + ' đã bị phá!')
+  } else if (tower) {
+    if(killer.kind!=='ritual')emit(s, 'msg', u, 'Trụ ' + (u.team ? 'Bóng Tối' : 'Ánh Sáng') + ' đã bị phá!')
+  }
   else u.removeAt = s.time + 0.85
   const nearby = s.units.filter(h => h.kind === 'hero' && h.team === killer.team && h.hp > 0 &&
     (h === owner || dist2(h, u) <= 1220 ** 2))
@@ -655,7 +662,20 @@ function push(s,u,dt) {
   const dest = u.formation && open(p.x,p.y+u.formation) ? {x:p.x,y:p.y+u.formation} : p
   if (walk(s,u,dest,dt)) u.waypoint = Math.min(u.waypoint+1,path.length-1)
 }
-function acquire(s,u) {
+// Attack-move approximations for the web simulation. Include the last leg
+// from each side lane to the opposing castle when measuring lateral drift.
+const chaseRadius50=650, chaseSeconds50=3, laneWidth50=500
+function onMarchRoute(u){
+  const path=paths[u.lane][u.team]
+  for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i],dx=b.x-a.x,dy=b.y-a.y
+    const px=u.x-a.x,py=u.y-a.y
+    const t=clamp((px*dx+py*dy)/(dx*dx+dy*dy),0,1)
+    if((px-t*dx)**2+(py-t*dy)**2<=laneWidth50**2)return true
+  }
+  return false
+}
+function scanTarget(s,u,interceptDist2=0) {
   const stationary = structure(u)
   const radius = stationary ? u.range : u.acquisition ?? (u.kind === 'hero' ? 665 : 595)
   let focus, best = Infinity
@@ -663,6 +683,10 @@ function acquire(s,u) {
     if (enemy.invulnerable || concealed36(s,u.team,enemy) || enemy.team===u.team || enemy.hp<=0 || (stationary && structure(enemy))) continue
     if (s.rules==='classic' && enemy.kind==='tower' && u.range+65 < enemy.approach) continue
     const d = dist2(u,enemy)
+    // During a pursuit only consider nearby troops that can intercept it.
+    if(interceptDist2 && (enemy.kind!=='creep' || d>interceptDist2))continue
+    if(enemy.kind==='hero' && d>u.range**2 &&
+       (u.regroup50>s.time || u.dropHero50===enemy.id))continue
     if (d>radius**2 || (s.fog && !seenBy(s,u.team,enemy))) continue
     if (u.mode==='follow'&&u.owner&&d>classicReach(u,enemy)**2)continue
     // Towers prioritize creeps, defending heroes protect their own team.
@@ -671,8 +695,42 @@ function acquire(s,u) {
     if (cost<best) {focus=enemy;best=cost}
   }
   u.scanAt=s.time+0.22
+  return focus
+}
+function acquire(s,u){
+  const focus=scanTarget(s,u)
   u.target=focus?.id || 0
   return focus
+}
+function pursueHero(s,u,v){
+  // Never redirect a swing that is still in reach, including its range buffer.
+  const d=dist2(u,v)
+  if(d<=(s.rules==='classic'?classicReach(u,v):u.range)**2)return v
+  if(u.windup)cancelAttack(u)
+  const blocked=u.dropHero50===v.id || u.regroup50>s.time
+  const start=u.chase50??={x:u.x,y:u.y,until:s.time+chaseSeconds50}
+  if(blocked || s.time>=start.until || dist2(u,start)>=chaseRadius50**2 || !onMarchRoute(u)){
+    // Keep moving along the original route. A hero still next to the wave
+    // may be hit, but hovering just outside melee reach cannot restart a chase.
+    if(!blocked){
+      u.dropHero50=v.id
+      u.regroup50=s.time+2
+    }
+    u.target=0
+    delete u.chase50
+    delete u.route
+    return acquire(s,u)
+  }
+  if(u.scanAt<=s.time){
+    const closer=scanTarget(s,u,Math.min(d,Math.max(360,u.range+120)**2))
+    if(closer){
+      u.target=closer.id
+      delete u.route
+      delete u.chase50
+      return closer
+    }
+  }
+  return v
 }
 function attackRoll(s,u,v) {
   if(u.hide30>s.time&&u.cloakUntil===u.hide30)delete u.cloakUntil
@@ -789,9 +847,20 @@ function act(s,u,dt,units) {
     u.target=0
     v=null
   }
+  const wave=s.laneChase50 && u.kind==='creep' && u.mode==='lane' && u.team<2 &&
+    !u.boss && !u.owner && !u.summonedBy && !u.hired && !u.survivalWave
+  if(wave){
+    if(!v && u.chase50){delete u.chase50;delete u.route}
+    if(u.dropHero50){
+      const old=units.get(u.dropHero50)
+      if(!old || old.hp<=0 || dist2(u,old)>(u.acquisition??595)**2)delete u.dropHero50
+    }
+    if(u.regroup50<=s.time)delete u.regroup50
+  }
   // Only the bot planner may choose a new victim. Otherwise guard acquisition
   // immediately chases the nearest hero between decisions after a last hit.
   if (!v && !u.bot && !pilot && u.scanAt<=s.time) v=acquire(s,u)
+  if(wave && v?.kind==='hero')v=pursueHero(s,u,v)
   if (v) {
     const reach=s.rules==='classic'?classicReach(u,v):u.range+(v.kind==='base'?165:v.kind==='tower'?65:0)
     if (dist2(u,v)<=reach**2) attack(s,u,v,dt)

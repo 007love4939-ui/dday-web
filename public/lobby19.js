@@ -1,3 +1,4 @@
+import {tag50} from './flair50.js'
 import {HEROES} from './data.js'
 import {BOUNDS} from './world.js'
 import {$,esc,pic,icon,iconBtn,options,teamTabs} from './ui.js'
@@ -88,7 +89,7 @@ function lobby19({room:r,slot,send,modal,close}){
   const portrait=observer?pic(d):'<i class="waiting29" aria-hidden="true">?</i>'
   const chooseBot=observer&&p?.bot&&host
   const detail=observer?d?.name:p?.bot?(host?'Tự chọn tướng':ranks[p.level]):!p?.connected?'Mất kết nối':id===r.host?'Chủ phòng':p.ready?'Sẵn sàng':'Chưa sẵn sàng'
-  const info=p?`<b title="${esc(p.name)}">${esc(p.name)}${id===slot?' · Bạn':''}</b><small class="${!observer&&!p.bot&&p.connected?(p.id===r.host?'owner29':p.ready?'ready29':''):''}">${esc(detail)}</small>`:''
+  const info=p?`<b title="${esc(p.name)}">${esc(p.name)}${id===slot?' · Bạn':''}</b>${tag50(p.fame50)}<small class="${!observer&&!p.bot&&p.connected?(p.id===r.host?'owner29':p.ready?'ready29':''):''}">${esc(detail)}</small>`:''
   const title=chooseBot?`<button class="pick19" data-bot19="${id}" title="Chọn tướng cho ${esc(p.name)}">${portrait}<span>${info}</span></button>`:
    p?`${portrait}<span>${info}</span>`:`<span class="open19">${locked?icon('lock')+' Đã khóa':'Trống'}</span>`
   const state=!p?'':p.bot?(observer&&!host?`<small>${ranks[p.level]}</small>`:''):!p.connected?'…':p.id===r.host?icon('medal'):p.ready?icon('check'):'○'

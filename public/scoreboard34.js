@@ -1,3 +1,4 @@
+import {trim50,tag50} from './flair50.js'
 import {esc,pic,cost,clock,icon,iconBtn,teams} from './ui.js'
 import {HEROES} from './data.js'
 import {inventoryItem30,ruleItem} from './equipment.js'
@@ -67,16 +68,17 @@ export function describeGear(entry,i,rules){
  </div>${iconBtn('clear34','close','Đóng chi tiết')}`
 }
 
-function rowHTML({row},self){
+function rowHTML({row},self,badges){
+ const badge=badges?.[row.slot]
  const d=heroes.get(row.code)
- return `<div class="rankRow${row.slot===self?' self34':''}" data-slot34="${row.slot}">
+ return `<div class="rankRow${row.slot===self?' self34':''}" data-slot34="${row.slot}"${trim50(badge)}>
    ${pic(d,'face34')}
    <div class="identity34">
      <div><strong>${esc(row.name)}</strong>${row.slot===self?'<em>Bạn</em>':''}</div>
-     <small>${esc(d?.name)} · Cấp <span class="level34"></span></small>
+     ${tag50(badge)}<small>${esc(d?.name)} · Cấp <span class="level34"></span></small>
      <small class="stats34"></small>
    </div>
-   <div class="money34"><b></b><div></div></div>
+   <div class="money34"><b></b><div></div><small class="classicPoints" hidden></small></div>
    <div class="items34" role="group" aria-label="Trang bị của ${esc(row.name)}"></div>
  </div>`
 }
@@ -123,7 +125,7 @@ export function createScoreboard(){
        btn.scrollIntoView({block:'nearest'})
    }
  }
- function mount(el,s,self){
+ function mount(el,s,self,badges){
    unmount()
    root=el
    rules=s.rules
@@ -131,14 +133,14 @@ export function createScoreboard(){
    const sections=[0,1].map(t=>{
      const team=entries.filter(e=>e.row.team===t)
      return `<section class="side34 faction${t}"><h3>${icon(t?'moon':'sun')}${teams[t]} <span id="points34-${t}"></span></h3>
-     ${team.map(e=>rowHTML(e,self)).join('')}</section>`
+     ${team.map(e=>rowHTML(e,self,badges)).join('')}</section>`
    }).join('')
    root.innerHTML=`<div class="teams34">${sections}</div><div class="detail34" aria-live="polite" hidden></div>`
    detail=root.querySelector('.detail34')
    for(const node of root.querySelectorAll('[data-slot34]')){
      const get=s=>node.querySelector(s)
      elements.set(Number(node.dataset.slot34),{node,stats:get('.stats34'),level:get('.level34'),
-       score:get('.money34 b'),gold:get('.money34 div'),bag:get('.items34')})
+       score:get('.money34 b'),points:get('.classicPoints'),gold:get('.money34 div'),bag:get('.items34')})
    }
    root.addEventListener('click',inspect)
    refresh(s)
@@ -155,6 +157,8 @@ export function createScoreboard(){
      if(!el)continue
      setText(el.level,row.level)
      setText(el.score,row.kills+' / '+row.deaths)
+     el.points.hidden=rules!=='classic'||s.ritual50==null
+     if(!el.points.hidden)setText(el.points,(row.classicPoints||0)+' điểm')
      const gold=h?Math.floor(h.gold):null
      if(gold!==el.amount){
        el.gold.innerHTML=h?cost(gold,0):'—'

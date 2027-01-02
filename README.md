@@ -1,13 +1,72 @@
-[Cách bot di chuyển và kết quả V31](BOT_V31.md)
-
 [Kết quả kiểm tra hiệu ứng V25](KET_QUA_V25.md)
 
-# DDay Judgement 19.9b · V31
-Trên Windows 64 bit, giải nén toàn bộ gói rồi mở **CHOI_V31.cmd** ở cạnh thư mục Judgement-V31. Chọn Solo → Cổ điển → Bắt đầu. Giữ cửa sổ máy chủ mở khi chơi và nhấn Ctrl+C khi muốn dừng.
+# DDay Judgement 19.9b · V50
 
-Để chơi cùng mạng, mở **CHOI_LAN_V31.cmd** trên một máy. Các máy khác dùng địa chỉ LAN mà cửa sổ đó in ra. Vào cùng phòng, chọn phe, nhấn Sẵn sàng rồi để chủ phòng bắt đầu. Dùng cùng phiên bản. Nút Online cần máy chủ có thể truy cập từ các máy cùng chơi. Gói này không triển khai máy chủ Internet.
+[Thay đổi đến V46](../Kiem-tra-V46/bao-cao.md) · [Chiến thuật bot V40](BOT_V40.md)
+
+- V41 · Garan và Sobe dừng thời gian
+- V42 · Quân triệu hồi và lính đi đường
+- V43 · Kho cửa hàng chung cho từng phe
+- V44 · Chọn nhóm quân và vận chuyển bằng Zeppelin
+- V45 · Tầm nhìn ngày đêm, quân bay và đạn bắn lên dốc
+- V46 · Khi đủ 14 quân, kỹ năng chỉ gọi quân hiện **Đầy**. Bấm chiêu sẽ giữ nguyên mana và không kích hoạt hồi chiêu. Nếu chỉ còn một chỗ cho hai quân, nút hiện **1/2**. Dùng chiêu sẽ gọi một quân và tính đủ mana, thời gian hồi. Quân trên Zeppelin vẫn chiếm chỗ.
+
+Trong Cổ điển, nhấn **G** hoặc bấm nút ô vuông cạnh camera để điều quân.
+
+[Kỹ năng quái V39](KY_NANG_QUAI_V39.md) · [Thông báo hạ gục và giọng đọc V38](THONG_BAO_V38.md)
+
+[Tỷ lệ 78 tướng và ảnh trong trận](TUONG_V37.md)
+
+[Lính và chỉ huy trong V36](QUAN_V36.md) · [Hướng dẫn mở game](BAT_DAU.md)
+
+[Cách bot di chuyển và kết quả so sánh với V30](BOT_V31.md)
+
+Trên Windows 64 bit, giải nén toàn bộ gói rồi mở **CHOI_V50.cmd** ở cạnh thư mục Judgement-V50. Chọn Solo → Cổ điển → Bắt đầu. Giữ cửa sổ máy chủ mở khi chơi và nhấn Ctrl+C khi muốn dừng.
+
+Để chơi cùng mạng, mở **CHOI_LAN_V50.cmd** trên một máy. Các máy khác dùng địa chỉ LAN mà cửa sổ đó in ra. Vào cùng phòng, chọn phe, nhấn Sẵn sàng rồi để chủ phòng bắt đầu. Dùng cùng phiên bản. Nút Online cần máy chủ có thể truy cập từ các máy cùng chơi. Gói này không triển khai máy chủ Internet.
 
 Mỗi bản tích hợp các thay đổi của những bản trước. Trình duyệt phân biệt bản lưu theo địa chỉ và cổng. Dùng lại đúng địa chỉ để tiếp tục trận. Cổng mặc định của trình mở là 2024.
+
+[V47–V50 · Vinh danh, điểm mùa và tài khoản](VINH_DANH_V50.md)
+
+## V29 · Chọn tướng sau phòng chờ
+
+Trong Online hoặc LAN, chọn phe và vị trí trong phòng chờ. Ô người chơi và Bot hiện dấu hỏi. Khách bấm **Sẵn sàng** rồi chủ phòng bấm **Bắt đầu**. Từ đó phòng chỉ cho phép người đã tham gia kết nối lại. Solo và Bot đấu Bot giữ cách vào trận cũ.
+
+- **Tự do** cho cả hai phe 60 giây chọn cùng lúc. Tìm theo tên tướng hoặc kỹ năng, lọc vai trò, kéo để xoay mô hình và bấm Q, W, E, R hoặc chạm biểu tượng để thử chiêu. Bấm ảnh tướng hoặc **Ngẫu nhiên** để báo lựa chọn cho đồng đội. **Khóa tướng** xác nhận không thể đổi lại.
+- **Cấm chọn** cho mỗi đội trưởng 20 giây cấm một tướng đối phương trước 60 giây chọn. Biểu tượng vương miện đánh dấu đội trưởng. Máy chủ tự cấm khi hết giờ hoặc khi phe chỉ có Bot.
+- **Ngẫu nhiên** bốc tướng hợp lệ cho mọi người và hiện hai đội hình trong 5 giây.
+
+Trong lúc chọn, chỉ đồng đội thấy lựa chọn và tin nhắn của nhau. Nếu hai người cùng chọn một tướng, ai khóa trước sẽ giữ tướng. Khi hết giờ máy chủ khóa lựa chọn còn hợp lệ hoặc bốc tướng còn trống. Bot tự khóa trong 10 giây cuối hoặc khi tất cả người chơi đã khóa.
+
+Máy chủ chờ tối đa 35 giây cho các máy tải trận, rồi đếm ngược 3 giây. Đồng hồ trận và đợt lính đầu tiên bắt đầu sau đếm ngược. Nếu mất mạng, mở lại đúng địa chỉ và bấm **Vào lại** trong thời hạn giữ chỗ (mặc định 90 giây).
+
+## V28 · Đài hồi phục
+
+Đài Máu của Ánh Sáng ở (-5760, -1728). Đài Sự Sống Ô Uế của Bóng Tối ở (6528, -2112). Dấu cộng xanh trên bản đồ nhỏ chỉ vị trí hai đài. Khi cần hồi phục, hãy đưa tướng về phía sau nhà chính, gần điểm xuất hiện. Vòng tròn hiện khi tướng của bạn đang hồi hoặc khi trỏ chuột vào đài.
+
+Mỗi giây, tướng và lính đồng minh còn sống trong phạm vi 700 được hồi thêm 2% máu tối đa và 2% mana tối đa nếu có mana. Tướng vẫn hồi tự nhiên theo chỉ số. Đứng cạnh nhà chính ngoài vòng chỉ hồi tự nhiên. Hai đài bất tử. Bot bị thương biết đi từ nhà chính tới đài. Sinh tồn chỉ có đài Ánh Sáng. Tập luyện giữ sân giữa và không có đài.
+
+## V27 · Vị trí xuất hiện và hồi sinh
+
+Sau khi chọn tướng, mỗi phe tập trung sau nhà chính. Tâm vùng theo JDay 19.9b là (-5280, -1792) cho Ánh Sáng và (6128, -2176) cho Bóng Tối. Tướng đầu tiên đứng ở tâm, các đồng đội đứng xung quanh. Nếu vị trí cũ có người đứng, tướng hồi sinh sẽ tìm chỗ trống trong vùng.
+
+Có thể mua đồ và hồi phục ngay tại đây. Nhà chính, đường lính và đích của cuộn dịch chuyển giữ nguyên. Chế độ Tập luyện vẫn bắt đầu ở đường giữa. Trong Cổ điển, kỹ năng Tái sinh của Cairne vẫn đưa tướng trở lại tại chỗ.
+
+Hãy bắt đầu trận mới để xem đội hình. Trận đã lưu giữ vị trí hiện tại và áp dụng vùng mới từ lần hồi sinh thông thường tiếp theo.
+
+## V26 · Bấm một lần để tung chiêu
+
+Sau khi học, nhấn phím tương ứng hoặc chạm nút chiêu một lần. Không cần chọn mục tiêu hay kéo hướng. Giữ nút 0,4 giây vẫn cho phép xem mô tả.
+
+| Phím | Tướng và kỹ năng |
+|---|---|
+| Q | Muradin dùng Thunder Clap, Maiev dùng Fan of Knives |
+| W | Takada dùng Fan of Knives, Wolverine dùng RegenX |
+| E | Cairne dùng War Stomp, Mur Slimemouth dùng Cannibalize, Hell'nar dùng Rest In Hell |
+| R | Stoner dùng Ravage, Blake dùng Blackstorm |
+
+Các chiêu này vẫn cần đủ mana và hết thời gian hồi. Shockwave, Impale và các chiêu định hướng khác vẫn cho ngắm. Rejuvenation của Medivh vẫn chọn được đồng minh.
 
 ## V25 · Hiệu ứng trong chế độ Cổ điển
 
@@ -15,7 +74,7 @@ Hào quang tự hoạt động sau khi học. Với Frost Armor, Spirit Link và
 
 ## V24 · Hồ sơ và xem lại
 
-Nút cúp mở hồ sơ, lịch sử đấu và thống kê theo tướng. Điểm xếp hạng lưu trên trình duyệt này. Thắng cộng 20, thua trừ tối đa 12, điểm thấp nhất là 0. Tùy chỉnh không đổi điểm. Luyện tập và Bot đấu Bot không ghi thành tích. Nút mũi tên tròn ở sảnh mở 5 bản ghi Solo gần nhất. Trong trận, mở menu và lưu hoặc chơi đến cuối để có bản ghi. Khi xem có thể đổi tướng, tua hoặc tạm dừng. Xem lại không cộng điểm và không thay bản lưu.
+Trong V50, nút hình người mở hồ sơ cá nhân, lịch sử đấu và thống kê tướng trên trình duyệt. Điểm cá nhân cũ vẫn theo luật V24. Nút cúp mở [Vinh danh và xếp hạng Online](VINH_DANH_V50.md). Solo, LAN, Online và dự đoán Bot đấu Bot được tính điểm mùa. Chơi thử, luyện tập, tùy chỉnh, xem Bot Cổ điển và xem lại không nhận điểm, XP hay thành tích. Nút mũi tên tròn ở sảnh mở 5 bản ghi Solo gần nhất. Trong trận, mở menu và lưu hoặc chơi đến cuối để có bản ghi. Khi xem có thể đổi tướng, tua hoặc tạm dừng. Xem lại không cộng điểm và không thay bản lưu.
 
 ## V23 · Đồ họa và kết nối
 
@@ -39,7 +98,7 @@ Bot dự đoán sát thương, phối hợp khống chế, hỗ trợ đồng đ
 
 ## Kiểm tra lại
 
-Chạy CHOI_V31.cmd --check để kiểm tra HTTP. Trong thư mục Judgement-V31, chạy node --test --test-concurrency=1 tests/*.test.mjs với Node.js 22 trở lên. Kiểm thử trình duyệt trong qa cần Playwright, Chromium và pngjs.
+Chạy CHOI_V50.cmd --check để kiểm tra HTTP. Trong thư mục Judgement-V50, chạy node --test --test-concurrency=2 tests/*.test.mjs với Node.js 24. Kiểm thử trình duyệt trong qa cần Playwright, Chromium và pngjs.
 
 ---
 
@@ -47,7 +106,7 @@ Chạy CHOI_V31.cmd --check để kiểm tra HTTP. Trong thư mục Judgement-V3
 
 ## Cổ điển 19.9b
 
-Mở **CHOI_V19.cmd** ở thư mục cha, chọn **Solo → Cổ điển** và bắt đầu trận mới. Có thể chọn cùng bộ luật khi tạo phòng LAN. Trận cũ giữ các đơn vị và tài nguyên đã lưu, nên bố trí trụ và chỉ số của trận cũ có thể khác.
+Mở **CHOI_V50.cmd** ở thư mục cha, chọn **Solo → Cổ điển** và bắt đầu trận mới. Có thể chọn cùng bộ luật khi tạo phòng LAN. Trận cũ giữ các đơn vị và tài nguyên đã lưu, nên bố trí trụ và chỉ số của trận cũ có thể khác.
 
 - Khởi đầu với **800 vàng, 0 gỗ**. Đứng yên không tự nhận tiền hoặc kinh nghiệm. Người kết liễu nhận vàng và gỗ. Tướng đồng minh đủ điều kiện trong phạm vi 1.200 chia kinh nghiệm.
 - Chờ qua thời điểm ra đòn rồi mới di chuyển. Đi quá sớm sẽ hủy cú đánh. Đạn đã phóng vẫn bay. Dùng nút lính để ưu tiên kết liễu.
@@ -99,14 +158,14 @@ Nhấn **K** hoặc chạm **quyển sách** để xem mọi bậc và thử hi�
 
 ## Chơi ngay
 
-Trên máy Windows của dự án, mở [CHOI_V19.cmd](../CHOI_V19.cmd) để chơi Solo. Mở [CHOI_LAN_V19.cmd](../CHOI_LAN_V19.cmd) trên từng PC muốn chơi cùng mạng nội bộ. Giữ cửa sổ máy chủ mở suốt trận. Nếu trình duyệt không tự mở, dùng địa chỉ in trong cửa sổ. Bản V8 và bản đồ gốc vẫn giữ riêng.
+Trên máy Windows của dự án, mở [CHOI_V50.cmd](../CHOI_V50.cmd) để chơi Solo. Mở [CHOI_LAN_V50.cmd](../CHOI_LAN_V50.cmd) trên từng PC muốn chơi cùng mạng nội bộ. Giữ cửa sổ máy chủ mở suốt trận. Nếu trình duyệt không tự mở, dùng địa chỉ in trong cửa sổ. Bản V8 và bản đồ gốc vẫn giữ riêng.
 
 Để thử nhanh, chọn **Solo → Đấu nhanh → Ánh Sáng → 1v1 → Bắt đầu**. Chọn **3v3** để đánh cùng hai Bot. Mục tiêu là phá nhà chính của phe kia. Nhấp đất để di chuyển, nhấp địch để tấn công. Nhấn **Q W E R** để chọn chiêu, **B** để mở cửa hàng và **Esc** để mở menu. Khi lưu và tiếp tục trận Solo, hãy dùng cùng trình duyệt, địa chỉ và cổng.
 
-Trình khởi chạy dùng Node.js đi kèm thư mục V8 nếu có. Khi tách thư mục V19 khỏi dự án, cần có Node.js 22 trở lên và thư viện ws trong node_modules. Cổng ưu tiên là 2019, sau đó 2029 hoặc một cổng còn trống.
+Trình khởi chạy dùng Node.js đi kèm thư mục V8 nếu có. Khi tách thư mục V19 khỏi dự án, cần có Node.js 24 và thư viện ws trong node_modules. Cổng ưu tiên là 2024, sau đó 2034 hoặc một cổng còn trống.
 
 - **Solo.** Chọn phe, số lượng mỗi đội, tướng và độ khó. Bạn điều khiển một tướng. Bot lấp các ô còn lại. Chọn **Bot đấu Bot** nếu muốn xem cả hai đội tự đánh.
-- **LAN trên PC** — Mở **CHOI_LAN_V19.cmd** trên các máy cùng mạng. Một người bấm **Tạo phòng**. Trên các máy còn lại, bấm **Tham gia** cạnh tên chủ phòng. Máy chủ tự xếp đội. Có thể đổi phe hoặc tướng rồi bấm **Sẵn sàng** để chủ phòng bắt đầu.
+- **LAN trên PC** — Mở **CHOI_LAN_V50.cmd** trên các máy cùng mạng. Một người bấm **Tạo phòng**. Trên các máy còn lại, bấm **Tham gia** cạnh tên chủ phòng. Máy chủ tự xếp đội. Có thể đổi phe hoặc tướng rồi bấm **Sẵn sàng** để chủ phòng bắt đầu.
 - **Điện thoại hoặc PC chưa có game** — Chọn **Mời · QR** trong phòng chờ. Thiết bị cùng Wi-Fi quét mã hoặc mở liên kết rồi bấm **Tham gia** ở phòng được mời. Chỉ nhập mật khẩu nếu phòng có khóa.
 - **Tùy chỉnh phòng** cho phép đổi luật, số người, Bot và mật khẩu trước khi tạo. Nếu không thấy phòng, thử **Làm mới** hoặc dùng liên kết QR. Mục **Kết nối nâng cao** vẫn cho phép nhập địa chỉ và mã phòng. Khi Windows hỏi quyền mạng, chọn mạng riêng tin cậy.
 - **Online.** Dùng địa chỉ máy chủ HTTPS/WSS của bạn. Có hướng dẫn tự triển khai, tên miền và cổng mạng trong [DEPLOY.md](DEPLOY.md). Dự án chưa cung cấp máy chủ Internet công cộng.
@@ -133,4 +192,4 @@ Tướng, trang bị, công trình và một phần địa hình dùng dữ li�
 
 [Báo cáo cân bằng](qa/CAN_BANG_V19.md) · [Ảnh và kiểm thử trình duyệt](QA19.md) · [Phương pháp đo cân bằng và Android](qa/stress19.md). Các phép đo cảm ứng trên Chromium chưa thay thế kiểm tra trên điện thoại thật.
 
-![Giao tranh ở đường giữa](qa/results/render19-high.png)
+![Cảnh báo khi đã đủ 14 quân](qa/results/limit46-after-14.png)

@@ -26,6 +26,8 @@
 #board .identity34 .stats34{color:#b2cbdb;font-size:11.5px}
 #board .hidden34 .stats34{color:#ebbf84}
 .money34{font-variant-numeric:tabular-nums;text-align:center}
+#board .classicPoints{color:#ffdb88;font:600 11px system-ui;white-space:nowrap}
+#board .classicPoints[hidden]{display:none}
 .money34>b{color:#f4f6ff;white-space:nowrap}
 .money34>div{font-size:13px;color:var(--muted);margin-top:4px}
 #board .gold{justify-content:center;min-width:0}

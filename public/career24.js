@@ -53,14 +53,14 @@ export function careerName(){return load().name}
 
 export function recordResult({state,slot,matchId,online=false,replayId=null}={}){
  if(![0,1].includes(state?.winner)||!Array.isArray(state.units)||
-   ['training','botbattle'].includes(state.rules)||!Number.isInteger(slot))return false
+   ['training','botbattle','custom'].includes(state.rules)||state.watchClassic40||state.freeCast||state.cheat||state.test||state.debug||state.replay||state.testMode||state.testing||state.practice||state.cheats||state.playback||state.sandbox||state.training||state.spectator||state.dummy||state.units.some(h=>h.dummy)||!Number.isInteger(slot))return false
  const id=String(matchId??'').trim()
  const players=state.units.filter(u=>u.kind==='hero')
  const h=players.find(u=>u.slot===slot)
  if(!id||!h||h.bot||h.dummy||!heroes.has(h.code)||![0,1].includes(h.team))return false
  const data=load()
  if(data.seen.includes(id))return false
- const win=h.team===state.winner,rated=state.rules!=='custom'
+ const win=h.team===state.winner,rated=true
  const delta=rated?(win?20:-Math.min(12,data.points)):0
  data.points+=delta
  data.streak=win?data.streak+1:0
@@ -104,7 +104,7 @@ function overview(data){
  return `<div class="ca-rank">
    <div class="ca-crest">${icon('medal')}</div>
    <div><small>Hạng trên máy này</small><div class="ca-tier">${label} <span>${n(data.points)} điểm</span></div>${progress}</div>
-   <p>Thắng +20 điểm, thua −12 điểm. Điểm thấp nhất là 0. Trận tùy chỉnh không tính điểm.</p>
+   <p>Điểm cá nhân chỉ lưu trên máy này. Thắng +20, thua −12, tối thiểu 0. Mở cúp Vinh danh ở sảnh để xem điểm mùa Online.</p>
  </div>
  <div class="ca-stats">
    ${stat(n(all.games),'Tổng trận')}${stat(n(all.wins),'Thắng')}${stat(winRate(all),'Tỉ lệ thắng')}${stat(ratio(all),'KDA')}
@@ -149,7 +149,7 @@ export function openCareer({onReplay,hasReplay,onName}={}){
  const box=document.createElement('dialog')
  box.id='career24'
  box.setAttribute('aria-labelledby','ca-title')
- box.innerHTML=`<header><h2 id="ca-title">Hồ sơ người chơi</h2>
+ box.innerHTML=`<header><h2 id="ca-title">Hồ sơ trên máy</h2>
    <form><input aria-label="Tên người chơi" maxlength="22" required autocomplete="off" placeholder="Tên người chơi" value="${esc(data.name||'Người chơi')}">
    <button type="submit">${icon('save')}Lưu tên</button></form>
    <button data-close class="square" aria-label="Đóng hồ sơ" autofocus>${icon('close')}</button></header>

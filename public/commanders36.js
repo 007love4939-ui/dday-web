@@ -7,11 +7,23 @@ import {cancelAttack,turnClassic} from './classicAttack19.js'
 import {posts,concealed36} from './guardPosts36.js'
 
 const level=25, dice=2, sides=6
-const byTeam=[1.8,4.5].map(intGain=>heroStats({
+const statsAt=level=>[1.8,4.5].map(intGain=>heroStats({
   primary:'str',str:120,agi:120,int:40,strGain:3,agiGain:2,intGain,
   baseHp:3000,baseMp:0,baseDamage:110,baseArmor:2,baseSpeed:300,
   baseHpRegen:1,baseMpRegen:.25,dice,sides,range:550
 },level))
+const byTeam=statsAt(level)
+const fieldStats=statsAt(20) // Huth and Utic ulev, separate from the two level 25 preplaced guards.
+
+export function summonCommander50(api,site){
+  const {team}=site,p=posts[team],stats=fieldStats[team]
+  const u=api.create('creep',team,p.code,site,1,stats.maxHp,stats.damage,stats.range,stats.speed,stats.armor)
+  // The ritual removes AInv. Neither the guard's gem nor its immunity is inherited.
+  return Object.assign(u,{giant50:true,boss:true,mapCode:p.mapCode,name:p.name,level:20,
+    mode:'stop',waypoint:2,formation:0,baseLife50:stats.maxHp,mp:stats.maxMp,maxMp:stats.maxMp,
+    hpRegen:stats.hpRegen,mpRegen:stats.mpRegen,weapon:'magic',dice,sides,
+    attackType:'chaos',armorType:'hero',acquisition:750,cooldown:1.9*stats.attackFactor})
+}
 
 export function placeCommanders36(s,make){
   if(s.commanders36||s.winner!=null)return

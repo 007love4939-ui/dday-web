@@ -26,6 +26,8 @@ export const path = {
   next:'M8 5l7 7-7 7', back:'M16 5l-7 7 7 7',
   close:'M5 5l14 14M19 5 5 19',
   roster:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  cup50:'M7 3h10v6c0 8-10 8-10 0zM7 5H3v2q0 5 5 5m9-7h4v2q0 5-5 5m-4 4v4m-4 1h8',
+  profile50:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a6 5 0 0 1 6-5h4a6 5 0 0 1 6 5v2z',
   medal:'M6 3h12v6q0 8-6 8t-6-8zM6 5H2q0 7 4 7m12-7h4q0 7-4 7M12 17v4m-4 0h8',
   store:'M4 8h16l1 13H3zM8 10V6a4 4 0 1 1 8 0v4',
   flag:'M5 22V3l14 1-4 4 4 5H5', menu:'M4 5h16M4 12h16M4 19h16',
@@ -79,6 +81,8 @@ export const manual = `<div class="manual">
 <dt>Kéo · Mũi tên</dt><dd>Di chuyển camera. Dùng hai ngón hoặc con lăn để thu phóng.</dd>
 <dt>Space</dt><dd>Bám theo tướng. Chạm chân dung để bật lại.</dd>
 </dl>
+<h3>Vinh danh</h3>
+<p>Mở cúp ở sảnh để xem bảng mùa, thành tích, thông thạo và phần thưởng. Solo, LAN và Online dùng chung điểm trên cùng máy chủ xếp hạng. Khi Bot đấu Bot, chọn phe dự đoán trước trận. Chế độ thử, Luyện tập, Tùy chỉnh, Xem bot và xem lại không nhận điểm, XP hay huy chương.</p>
 <h3>Chơi chung</h3>
-<p>Trên PC cùng mạng, mở CHOI_LAN_V46.cmd và bấm Tạo phòng hoặc Tham gia. Trên điện thoại, quét mã trong Mời · QR rồi bấm Tham gia. Online dùng chung địa chỉ máy chủ công khai. Chọn phe rồi bấm Sẵn sàng. Chủ phòng thêm Bot nếu cần và bấm Bắt đầu. Bạn có 60 giây để chọn và khóa tướng. Khi hết giờ, máy chủ giữ tướng đang chọn nếu còn trống hoặc chọn ngẫu nhiên cho bạn. Mỗi đội được cấm một tướng đối thủ trong 20 giây nếu bật Cấm chọn.</p>
+<p>Trên PC cùng mạng, mở CHOI_LAN_V50.cmd và bấm Tạo phòng hoặc Tham gia. Trên điện thoại, quét mã trong Mời · QR rồi bấm Tham gia. Online dùng chung địa chỉ máy chủ công khai. Chọn phe rồi bấm Sẵn sàng. Chủ phòng thêm Bot nếu cần và bấm Bắt đầu. Bạn có 60 giây để chọn và khóa tướng. Khi hết giờ, máy chủ giữ tướng đang chọn nếu còn trống hoặc chọn ngẫu nhiên cho bạn. Mỗi đội được cấm một tướng đối thủ trong 20 giây nếu bật Cấm chọn.</p>
 <p class="muted">Bản đồ DDay Judgement 19.9b của Dh-Neo và DDay Team. Bản chuyển thể dùng luật và chỉ số đã điều chỉnh.</p></div>`

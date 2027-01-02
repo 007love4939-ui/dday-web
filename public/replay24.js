@@ -18,7 +18,9 @@ export function recorder(state,slot,saved){
  if(saved&&state.autoVersion35&&!data.initial.autoVersion35)data.autoFrom35??={tick:data.ticks,index:data.orders.length}
  if(saved&&state.commanders36&&!data.initial.commanders36)data.guardsFrom36??={tick:data.ticks,index:data.orders.length}
  if(saved&&state.summonLimit46&&!data.initial.summonLimit46)data.summonsFrom46??={tick:data.ticks,index:data.orders.length}
+ if(saved&&state.laneChase50&&!data.initial.laneChase50)data.chaseFrom50??=data.ticks
  if(saved&&recordedInterval(saved)!==.05)data.fixedFrom??=data.ticks
+ if(saved&&state.ritual50!=null&&data.initial.ritual50==null)data.ritualFrom50??=data.ticks
  const checkpoints=[]
  return {
   data,
@@ -53,8 +55,11 @@ export function player(data){
    if(guards&&tick===guards.tick&&!s.commanders36){
      while(index<guards.index&&data.orders[index]?.[0]===tick)command(s,data.slot,data.orders[index++][1])
      const hadLimit=s.summonLimit46
+     const hadChase=s.laneChase50,hadRitual=s.ritual50!=null
      migrateGame(s)
      if(!hadLimit)delete s.summonLimit46
+     if(!hadChase)delete s.laneChase50
+     if(!hadRitual)delete s.ritual50
    }
    // Previously accepted orders in the same tick retain the original spell costs.
    const summons=data.summonsFrom46
@@ -62,6 +67,9 @@ export function player(data){
      while(index<summons.index&&data.orders[index]?.[0]===tick)command(s,data.slot,data.orders[index++][1])
      s.summonLimit46=true
    }
+   // Old saves only change how the next simulation step pursues a hero.
+   if(tick===data.chaseFrom50)s.laneChase50=true
+   if(tick===data.ritualFrom50)s.ritual50??=0
    while(index<data.orders.length&&data.orders[index][0]===tick)command(s,data.slot,data.orders[index++][1])
  }
  function seek(target){

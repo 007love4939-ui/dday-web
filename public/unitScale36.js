@@ -18,6 +18,7 @@ export const modelScale36=Object.freeze({
 })
 
 export function sourceScale36(u){
+  if(u.giant50)return 3*modelScale36[u.mapCode]
   if(u.commander)return modelScale36[u.mapCode]
   // Mirror images are simulated as creeps but display the caster's mesh.
   if(u.kind==='hero'||u.illusion){

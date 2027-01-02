@@ -1,3 +1,4 @@
+import {createRank50} from './rank50.mjs'
 import {validLimit,clearAuto} from './public/auto35.js'
 import {parseSquad44} from './public/squad44.js'
 import { voiceChannel } from './voice32.mjs'
@@ -39,7 +40,7 @@ async function serve(req, res) {
   if (url === '/health') {
     res.setHeader('Content-Type','application/json')
     res.setHeader('Cache-Control','no-store')
-    return finish(200, JSON.stringify({ok:true,game:'Judgement',version:'0.46.0'}))
+    return finish(200, JSON.stringify({ok:true,game:'Judgement',version:'0.50.0'}))
   }
   if (url === '/') url = '/index.html'
   if (!url.startsWith('/') || /[\\:\u0000-\u001f]/.test(url) ||
@@ -115,6 +116,7 @@ function send(ws, msg) {
 function error(ws, message) { send(ws, {type:'error', message}) }
 function plain(s) {
   return {id:s.id, team:s.team, hero:s.hero, locked:!!s.locked, loaded:!!s.loaded,
+    fame50:s.rankIdentity?.badge(s.hero),
     name:s.name, level:s.level, bot:s.bot, ready:s.ready, connected:s.connected}
 }
 function parseAction(a) {
@@ -172,8 +174,9 @@ export function createServer(options = {}) {
   const botLeadMs = options.botLeadMs ?? Math.min(10000, phaseMs.pick/6)
   const heartbeatMs = options.heartbeatMs ?? 5000
   const staleMs = options.staleMs ?? 15000
-  const server = http.createServer(serve)
-  const network = createNetwork({options,getRooms:lanDirectory})
+  const rank=createRank50({...options,rankFriends:name=>network.rankFriends(name)})
+  const network = createNetwork({options,getRooms:lanDirectory,rank})
+  const server=http.createServer((req,res)=>req.url.startsWith('/rank50/')?rank.handle(req,res):serve(req,res))
   const wss = new WebSocketServer({ noServer:true, maxPayload:4096,
     perMessageDeflate:{ threshold:1024, serverNoContextTakeover:true, zlibDeflateOptions:{level:2} } })
   const allowed = new Set(['http://127.0.0.1:18789', ...(process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean)])
@@ -273,7 +276,7 @@ export function createServer(options = {}) {
       autoFill:r.autoFill, level:r.level, settings:r.settings, bans:r.bans, captains:[captain(r,0),captain(r,1)],
       swap:r.swap || null}
     const blind=r.phase==='pick'||r.phase==='ban'
-    const views=blind ? [0,1].map(team=>({...room,slots:room.slots.map(p=>p.team===team?p:{...p,hero:null})})) : [room,room]
+    const views=blind ? [0,1].map(team=>({...room,slots:room.slots.map(p=>p.team===team?p:{...p,hero:null,fame50:undefined})})) : [room,room]
     for (const s of r.slots.values()) send(s.ws, {type:'room',room:s.observer?room:views[s.team],slot:s.id})
     if (r.phase==='lobby'||r.phase==='playing') notifyLists()
   }
@@ -297,6 +300,7 @@ export function createServer(options = {}) {
   }
   function takeover(s, enabled, temporary=false) {
     if (!s.r.state || s.observer) return
+    record50(s.r,s.id,{type:"takeover50",enabled,temporary})
     s.bot = enabled
     const hero = s.r.state.units.find(h => h.kind === 'hero' && h.slot === s.id)
     if (hero) {
@@ -309,6 +313,7 @@ export function createServer(options = {}) {
   }
   function dispose(r) {
     voice.stop(r)
+    if(r.rank50)rank.detach(r.rank50.match)
     rooms.delete(r.code)
     for (const s of r.slots.values()) {
       sessions.delete(s.token)
@@ -416,7 +421,7 @@ export function createServer(options = {}) {
       if (id>=26) return error(ws,'Đã đủ 16 khán giả.')
       if (m.type==='create') for (const t of [0,1]) for (let i=t*5; i<t*5+r.size; i++) r.slots.set(i,bot(r,i,r.level))
     } else if (id === undefined) return error(ws,'Phe này đã đầy. Hãy chọn phe khác hoặc nhờ chủ phòng bỏ Bot.')
-    const s = {r,id,team,observer,hero:null,name:name(m.name),level:r.level,ready:observer}
+    const s = {r,id,team,observer,pick50:m.pick50===1?1:0,late50:r.phase!=='lobby',hero:null,name:name(m.name),level:r.level,ready:observer}
     r.slots.set(id,s)
     if (r.host == null) { r.host = id; rooms.set(r.code,r) }
     auth(s,ws)
@@ -457,6 +462,19 @@ export function createServer(options = {}) {
     const s = ws.slot
     if (!s) return m.type === 'leave' ? send(ws,{type:'left'}) : error(ws,'Bạn chưa tham gia phòng.')
     const r = s.r
+    if(m.type==='identity50'){
+      if(!s.rankIdentity&&r.rules!=='custom'&&r.phase!=='playing'&&!s.late50){
+        const identity=rank.identify(m.key)
+        if(identity&&![...r.slots.values()].some(p=>p.rankIdentity?.id===identity.id)){
+          s.rankIdentity=identity
+          roomUpdate(r)
+        }
+      }
+      return
+    }
+    if(m.type==='pick50' && r.rules==='botbattle' && r.phase==='lobby' && s.observer && [0,1].includes(m.pick)){
+      s.pick50=m.pick;send(ws,{type:'picked50',pick:m.pick});return
+    }
     if (m.type === 'leave') { release(s,true); return send(ws,{type:'left'}) }
     // Enforce the deadline even for messages received between two server ticks.
     if (r.deadline) advancePhase(r,Date.now())
@@ -468,6 +486,7 @@ export function createServer(options = {}) {
       if (!action) return error(ws,'Lệnh không hợp lệ.')
       const msg = sim.command(r.state,s.id,action)
       if (msg) error(ws,msg)
+      else record50(r,s.id,action)
       return
     }
     if (r.phase==='ban' && m.type==='ban') {
@@ -632,9 +651,16 @@ export function createServer(options = {}) {
     if (!done) return roomUpdate(r)
     beginLoading(r)
   }
+  function record50(r,id,action){
+    if(!r.rank50||r.state?.winner!=null)return
+    if(r.rank50.orders.length>=100000){rank.detach(r.rank50.match);r.rank50=null;return}
+    r.rank50.orders.push([r.tick,id,action])
+  }
   function makeWorld(r) {
-    r.state = sim.createGame({size:r.activeSize, rules:r.rules, settings:r.settings, slots:fighters(r).map(plain),
-      fog:r.fog,seed:randomInt(1,0x7fffffff)})
+    const slots=fighters(r).map(({id,team,hero,level,bot,name})=>({id,team,hero,level,bot:!!bot,name}))
+    const config={mode:r.mode,size:r.activeSize,rules:r.rules,slots,fog:!!r.fog,seed:randomInt(1,0x7fffffff)}
+    r.state=sim.createGame({...config,settings:r.settings})
+    r.rank50=r.rules==='custom'?null:{config,orders:[],match:randomBytes(16).toString('hex')}
     r.frame = 0
     r.tick = 0
     for (const p of fighters(r)) {
@@ -657,6 +683,7 @@ export function createServer(options = {}) {
     roomUpdate(r)
   }
   function play(r) {
+    if(r.rank50)rank.attach(r.rank50.match,r.slots.values())
     setPhase(r,'playing')
     r.next = performance.now() + 50
     roomUpdate(r)
@@ -687,6 +714,12 @@ export function createServer(options = {}) {
       if (ws?.readyState !== WebSocket.OPEN) continue
       if (ws.bufferedAmount > hardLimit) { ws.terminate(); continue }
       if (!mandatory && (ws.sendingState || ws.bufferedAmount >= stateLimit)) continue
+      if(!s.late50&&r.rank50&&(!r.tick||seat||r.state.winner!=null)){
+        const {config,match,orders}=r.rank50
+        const proof={config,slot:s.observer?-1:s.id,pick:s.observer?(s.pick50??0):null,ticks:0,orders:[]}
+        send(ws,{type:'start50',match,proof})
+        if(r.state.winner!=null)send(ws,{type:'finish50',match,orders,ticks:r.tick})
+      }
       const key=s.observer ? 'observer' : s.team
       if (!packets.has(key)) {
         packets.set(key,JSON.stringify({type:'state',tick:r.tick,state:viewForSeat(r,s)}))
@@ -797,6 +830,7 @@ export function createServer(options = {}) {
       clearTimeout(listTimer)
       for (const ws of wss.clients) { ws.slot = null; ws.terminate() }
       network.close()
+      rank.close()
       wss.close()
       rooms.clear(); sessions.clear()
       await new Promise(resolve => {server.close(resolve); server.closeAllConnections()})

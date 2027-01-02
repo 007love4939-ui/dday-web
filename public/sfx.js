@@ -254,6 +254,7 @@ function announceKill(name,e){
 }
 
 export function soundEvent(e,pan=0,flight){
+  if(e.ritualFx50)play('howlofterror',.82,1500,4,pan)
   if(e.kind==='announce'){
     const name=callFor(e)
     if(name)return announceKill(name,e)

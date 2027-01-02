@@ -9,7 +9,7 @@ Bản đối chiếu dùng tệp ../Judgement/source/map.j đã trích từ JDay
 | 200, 400 | Hai đợt đại bác |
 | 350, 500, 700 | Ba đợt viện binh |
 | 855, 860 | Nâng cấp ba bậc vũ khí cho quân có Rhme hoặc Rume, chuyển dần sang lính tinh nhuệ, hai chỉ huy ra đường giữa |
-| 900, 1100, 1300 | Lính mạnh hơn, Cenarius và Mannoroth, viện binh cuối chặng đầu |
+| 900, 1100, 1300 | Lính mạnh hơn, Cenarius và Magtheridon (Cổ điển), viện binh cuối chặng đầu |
 | 1500, 1515 | Cảnh báo rồi xuất hiện 30 quân trung lập chia làm sáu nhóm tấn công hai phe |
 | 1725, 1755 | Báo trước, sau đó có Long điện và lính rồng theo chu kỳ |
 | 1800, 1805, 1815 | Cảnh báo, tăng 30% máu cho lính và công trình hai phe, 18 người đá tấn công |
@@ -42,3 +42,27 @@ Một số nhịp có số lượng lính khác bản gốc. Đường đi, cơ 
 **Sinh tồn.** Giữ nhà chính Ánh Sáng trước các đợt tấn công Bóng Tối. Các đợt mở rộng từ một lên ba đường, xuất hiện sau mỗi 12–23 giây. Cứ năm đợt xuất hiện một thủ lĩnh, cứ 15 đợt có Judge. Dọn hết một đợt nhận 120 vàng và hai gỗ cho mỗi tướng đồng đội. Các đợt tiếp tục đến khi nhà chính bị phá.
 
 **Kiểm tra.** Chạy `node --test tests/classicUnits19.test.mjs tests/events19.test.mjs` từ thư mục Judgement-V19. Các bài kiểm tra đối chiếu trụ, quân, hệ số sát thương, cờ, Judge và Sky Tear. Bài kiểm tra lịch sự kiện tua qua từng mốc và loại bỏ lính sau khi kiểm tra. Dùng `node qa/stress19.mjs --help` để xem công cụ chạy trận liên tục. Mô hình bổ sung được dựng bằng `tools/events-assets.py` và công cụ của V8 từ kho tệp WC3 mà người chơi cung cấp.
+
+## Triệu hồi chỉ huy trong chế độ Cổ điển V50
+
+| Đồng hồ trận | Sự kiện |
+| --- | --- |
+| 14:20 | Cenarius và Magtheridon ra đường giữa. |
+| 18:20 | Mỗi phe có thêm một tướng cùng loại ở mỗi đường. |
+| 30:00 | Đếm ngược 120 giây. Hai vùng triệu hồi hiện trên mặt đất và bản đồ nhỏ. |
+| 32:00 | Camera hướng về vùng triệu hồi của phe mình. Kéo bản đồ để lấy lại quyền điều khiển. |
+| 32:02 | Cả hai vùng phát nổ. Mọi đơn vị còn sống có tâm nằm trong vùng, kể cả tướng và trụ của hai phe, đều bị hạ. Uther và Tichondrius cấp 20 xuất hiện sau vụ nổ. |
+| 32:12 | Chỉ huy còn sống tiến theo đường giữa về căn cứ địch và giao chiến trên đường đi. |
+
+Hai chỉ huy mới có kích thước gấp ba lần mẫu gốc. Họ tách biệt với hai tướng cấp 25 canh suối. Chỉ huy triệu hồi không mang ngọc phát hiện tàng hình hoặc trang bị của tướng canh suối.
+
+| Mục tiêu | Vàng khi kết liễu | Gỗ | Điểm cá nhân | Kinh nghiệm cơ bản |
+| --- | ---: | ---: | ---: | ---: |
+| Cenarius hoặc Magtheridon | 2.008–2.024 | 1 | 5 | 800 |
+| Uther hoặc Tichondrius triệu hồi | 5.008–5.024 | 1 | 5 | 1.800 |
+
+Người kết liễu hoặc chủ của lính triệu hồi nhận vàng, gỗ và điểm. Kinh nghiệm chia đều cho tướng đồng đội còn sống, chưa đạt cấp tối đa, trong bán kính 1.200. Hệ số kinh nghiệm từng giai đoạn áp dụng sau khi chia. Điểm hiển thị trong bảng điểm của trận. Hạ tướng sự kiện không tăng số mạng PvP, không tính First Blood và không nhận thêm tiền thưởng hạ người chơi.
+
+V50 dùng lại mô hình và hiệu ứng có sẵn trong dự án. Độ sâu hố được giới hạn để mặt biển không che mô hình. Khi bật chế độ giảm chuyển động của hệ thống, camera bỏ qua cảnh chuyển hướng và rung. Bản lưu cũ đã qua 32:02 sẽ bỏ qua sự kiện để tránh phá trụ hồi tố.
+
+Các mốc dựa trên GLaser, DLaser, LightCommander, DarkCommander và DDay_start3 trong bản đồ JDay199b. Chạy `node --test tests/ritual50.test.mjs` để kiểm tra các mốc và tiền thưởng. Hai bài kiểm tra trình duyệt `node qa/ritual50.mjs` và `node qa/ritualHud50.mjs` tạo ảnh trong `qa/results` bằng trạng thái thử nghiệm tua đến sự kiện.

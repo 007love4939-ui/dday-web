@@ -63,7 +63,9 @@ export function drawAura(c,a,selected,t){
     }
   }
   c.restore()
-  if(u.invulnerable){
+  // At close zoom the camera can look past a building's base. Its projected
+  // roof is then below the base and there is no upright halo to draw.
+  if(u.invulnerable && tall>0){
     c.save()
     c.strokeStyle='#80f5ff';c.lineWidth=1.3;c.globalAlpha=.6
     c.setLineDash([7,4]);c.lineDashOffset=-t*12
@@ -124,7 +126,9 @@ export function drawTimeFields41(c,s,project){
 export function drawBars(c,a,me,small,t){
   const u=a.u,hero=u.kind==='hero'||u.commander,rank=rank36(u),base=u.kind==='base',creep=u.kind==='creep'
   const width=hero?(small?68:80):u.boss?112:base?96:creep?clip(a.radius*2,18,37):53
-  const y=Math.floor(a.bar??(a.y-a.tall-(hero?10:5))),x=Math.floor(a.x-width/2),h=hero||base||u.boss?6:creep?3:4
+  // Keep both labels and the bar together when the wings extend past the top edge.
+  const top=Math.floor(a.bar??(a.y-a.tall-(hero?10:5)))
+  const y=u.giant50?Math.max(44,top):top,x=Math.floor(a.x-width/2),h=hero||base||u.boss?6:creep?3:4
   const ally=u.team===me?.team
   const color=a.own?'#90f862':tint[u.team]
   c.save()
@@ -143,7 +147,10 @@ export function drawBars(c,a,me,small,t){
     c.stroke();c.fill()
     if(gold){c.fillStyle='#684315';c.fillRect(a.x-2,y-8,4,2)}
   }
-  if(u.boss)word(c,u.name||'Judge',a.x,y-7,'#ffcf70',14)
+  if(u.giant50){
+    word(c,'♛ '+u.name+' · '+u.level,a.x,y-20,'#ffdf8c',small?13:15)
+    word(c,Math.ceil(u.hp)+' / '+u.maxHp,a.x,y-5,'#fff4d9',11)
+  }else if(u.boss)word(c,u.name||'Judge',a.x,y-7,'#ffcf70',14)
   if(u.spawner)word(c,u.invulnerable?'Đang bảo vệ':'Nhà lính',a.x,y-6,u.invulnerable?'#91eaf4':'#ffd687',11)
   c.fillStyle='#090b0eec';c.fillRect(x-1,y-1,width+2,h+(hero?6:u.troop39&&u.maxMp>0?4:2))
   const frac=clip(u.hp/u.maxHp,0,1)

@@ -1,4 +1,6 @@
 import {slow25} from './status25.js'
+import {summonCommander50} from './commanders36.js'
+import {sites50,inside50,warning50,pan50,blast50,march50,countdown50} from './ritual50.js'
 import {initTroop39,judgeCast39} from './creepSkills39.js'
 import {spells39,troops39} from './creepData39.js'
 // Classic timers and unit codes from source/map.j. See EVENTS.md for the
@@ -26,9 +28,9 @@ export function applyClassicHandicap(s,team) {
   if(s.rules!=='classic'||team>1)return
   for(const u of s.units) {
     if(u.team!==team||u.hp<=0||u.owner||u.kind==='hero')continue
-    const row=unitRows[u.mapCode]
-    if(!row)continue
-    const max=classicHp(s,u,row[0])
+    const base=u.baseLife50??unitRows[u.mapCode]?.[0]
+    if(!base)continue
+    const max=classicHp(s,u,base)
     u.hp=Math.max(1,Math.round(max*u.hp/u.maxHp))
     u.maxHp=max
   }
@@ -140,7 +142,10 @@ export function initEvents(s,api) {
   }
   if(s.rules==='custom') s.nextWave=s.nextRegular=interval(s)
   s.nextWave=Math.min(s.nextRegular,deadline(s,waves[0][0]))
-  if(s.rules==='classic')classicDefenses(s,api)
+  if(s.rules==='classic'){
+    s.ritual50=0
+    classicDefenses(s,api)
+  }
   else if (longGame(s)) {
     // The random and bot-battle variants retain their previous pacing.
     for(const u of s.units) {
@@ -199,7 +204,7 @@ function special(s,api,[at,n,light,dark,hp,damage,range]) {
     u.siege=cannon||at>=2300
     u.special=true
     applyClassicUnit(s,u)
-    if(at===1100)boss(u,u.team?'Mannoroth':'Cenarius',240,s.time)
+    if(at===1100)boss(u,u.team?(s.rules==='classic'?'Magtheridon':'Mannoroth'):'Cenarius',240,s.time)
   }
   if((at===2300||at===2500)&&s.lanes.includes(1)) {
     for(const t of [0,1]) {
@@ -286,6 +291,7 @@ function invasion(s,api,first) {
   s.wave++
 }
 function milestone(s,api,[at,text]) {
+  if(at===860&&s.rules==='classic')text='Cenarius và Magtheridon tiến ra đường giữa'
   notify(api,at===2600&&s.rules==='classic'?'Mưa sao băng · Toàn bản đồ chịu sát thương mỗi 10 giây':text)
   if(at===855&&s.rules==='classic') {
     for(const u of s.units)if(u.team<2&&!u.owner&&u.hp>0&&unitRows[u.mapCode]?.[12]) {
@@ -296,7 +302,7 @@ function milestone(s,api,[at,text]) {
     for(const t of [0,1]) {
       const u=march(s,api,t,1,t?'Nmag':'Ecen',0,1,t?3300:3000,t?70:50,350,
         {origin:t?[1776,-1920]:[-1520,-1952],waypoint:3})
-      boss(u,t?'Mannoroth':'Cenarius',300,s.time)
+      boss(u,t?(s.rules==='classic'?'Magtheridon':'Mannoroth'):'Cenarius',300,s.time)
     }
   } else if(at===1515||at===1815) invasion(s,api,at===1515)
   else if(at===1755) {
@@ -421,6 +427,38 @@ function survivalWave(s,api) {
   s.nextRegular=s.nextWave=s.nextWave+Math.max(12,23-Math.floor(w/3))
 }
 
+// Independent of phase and wave indices so old saves keep their next wave.
+// Snapshot both rectangles before firing deaths or creating either commander.
+function ritualTick50(s,api){
+  if(s.ritual50===0&&s.time>=warning50){
+    s.ritual50=1
+    api.emit('msg',center,'Bắt đầu triệu hồi Uther và Tichondrius · 120 giây',null,{global50:true})
+  }
+  if(s.ritual50===1&&s.time>=pan50){
+    s.ritual50=2
+    api.emit('msg',center,'Rời vùng đánh dấu ở đường giữa!',null,{global50:true})
+  }
+  if(s.ritual50===2&&s.time>=blast50){
+    s.ritual50=3
+    const victims=s.units.filter(u=>u.hp>0&&inside50(u))
+    for(const u of victims)if(u.hp>0)api.explode50(u)
+    for(const site of sites50){
+      const u=summonCommander50(api,site)
+      u.hp=u.maxHp=classicHp(s,u,u.baseLife50)
+      api.emit('skill',site,'',site,{skill:'aoe',skillId:'AHfs',element:'fire',radius:512,ritualFx50:true})
+      api.emit('skill',site,'',site,{skill:'aoe',skillId:'AOws',element:'earth',radius:512})
+    }
+    api.emit('msg',center,'Uther và Tichondrius đã xuất hiện!',null,{global50:true})
+  }
+  if(s.ritual50===3&&s.time>=march50){
+    s.ritual50=4
+    for(const u of s.units)if(u.giant50&&u.hp>0){
+      u.mode='lane'
+      api.emit('msg',u,u.name+' tiến công căn cứ địch',null,{global50:true})
+    }
+  }
+}
+
 export function eventTick(s,dt,api) {
   if(s.rules==='training')return
   if(s.rules==='survival') {
@@ -448,6 +486,7 @@ export function eventTick(s,dt,api) {
       s.nextWave=s.special<waves.length?Math.min(s.nextRegular,deadline(s,waves[s.special][0])):s.nextRegular
     }
   }
+  if(s.rules==='classic'&&s.ritual50<4&&s.time>=warning50)ritualTick50(s,api)
   if(s.time>=s.nextPulse) {
     s.nextPulse=Math.floor(s.time)+1
     pulse(s,api)
@@ -486,6 +525,8 @@ export function eventDeath(s,u,killer,api) {
 export function getEventStatus(s) {
   if(s.rules==='training')return 'Luyện tập'
   const time=Math.max(0,Math.ceil(s.nextWave-s.time))
+  const ritual=countdown50(s)
+  if(ritual)return ritual
   if(s.judgeId)return 'Judge · Cầu giữa'
   if(s.survival)return 'Đợt '+s.wave+' · Hạ '+s.survival.kills+' · '+time+'s'
   return 'Đợt '+s.wave+' · '+time+'s'+(s.bounty===2?' · ×2':'')

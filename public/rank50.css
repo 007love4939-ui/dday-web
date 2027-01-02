@@ -1,0 +1,43 @@
+#rankReceipt50{padding:10px 14px;margin:4px 0 10px;background:#112a32;border:1px solid #45645e;color:#f7d294;line-height:1.5;text-align:center;font-size:14px}
+.rankForm50{display:grid;gap:12px;font-size:14px;line-height:1.45}
+.rankForm50 p{margin:0;color:#bbcbd3}
+.rankForm50 b,.rankForm50 summary{color:#ffd795;font-size:16px}
+.rankForm50 summary{cursor:pointer}
+.rankForm50 label,.rankForm50 details[open]{display:grid;gap:6px}
+.rankForm50 input,.rankForm50 button{width:100%;min-width:0}
+.rankForm50 small{color:#a5ced5;overflow-wrap:anywhere}
+#r50status{color:#ffbd8c}
+#r50status:empty{display:none}
+#openFame50{border-color:#c29246;color:#ffe2a5;background:linear-gradient(160deg,#574121,#151c24)}
+.pickRank50{display:flex;gap:4px;align-items:center;font-size:12px;color:#dbbe8a;justify-content:center}
+.pickRank50 button{font-size:12px;min-height:28px;padding:3px 7px}
+.pickRank50 button[aria-pressed=true]{border-color:#ddb065;background:#47361d;color:#ffdfa5}
+@media(max-height:455px) and (orientation:landscape){#home.menu19 #utility:has(#openFame50) button{height:min(33px,9.5vh);width:min(33px,9.5vh)}}
+
+
+#modal.fame50 .f50-mine{order:5;flex:none;margin-top:6px;margin-bottom:3px}
+.podium50{display:flex;align-items:end;justify-content:center;isolation:isolate;padding:14px 0 9px;gap:3px;background:radial-gradient(ellipse at center bottom,#38495a60,transparent 75%)}
+.champ50{--metal:#d8e7fb;--face:3.1em;position:relative;text-align:center;width:30%;padding:8px 5px;background:linear-gradient(transparent,color-mix(in srgb,var(--metal) 12%,transparent));border-bottom:2px solid var(--metal);color:var(--metal)}
+.champ50.n1{--metal:#ffdc85;--face:3.65em;padding-bottom:17px}
+.champ50.n3{--metal:#ffb183}
+.champ50 .crest50{display:inline-grid;position:relative;margin-bottom:.6em;place-items:center}
+#modal.fame50 .champ50 .f50-avatar{width:var(--face);height:var(--face);border-color:var(--metal);box-shadow:0 0 16px color-mix(in srgb,var(--metal) 43%,transparent)}
+.champ50 .crest50>strong{position:absolute;bottom:-.65em;right:-.55em;border:1px solid #422e11;background:var(--metal);color:#17191e;border-radius:100%;font:bold 1.05em/1.5 Georgia;width:1.6em;z-index:2}
+#modal.fame50 .crest50 .f50-emblem{position:absolute;width:7.7em;max-width:none;height:5.7em;opacity:.94;z-index:-1}
+.champ50>b,.champ50>small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.champ50>b{padding-block:3px;font:bold 1.08em Georgia,serif}
+.medal50{display:inline-flex;align-items:center;gap:4px;border:1px solid #b59149;padding:3px 6px;color:#ffe3a4;margin:6px 5px 0 0}
+#sc-results #rankReceipt50{flex:none;max-height:16vh;overflow:auto;padding:5px 10px;margin:0 0 6px;touch-action:pan-y;font-variant-numeric:tabular-nums}
+#rankReceipt50[data-earned]{border-color:#b88d49;background:linear-gradient(90deg,#131f2b,#44351f,#131f2b);color:#ffe2a6}
+.rankRow .identity34 .tag50,.seat .tag50,.p29-who .tag50{display:block;color:#edd095;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 clamp(9px,1.38vh,13px)/1.12 "Segoe UI",sans-serif}
+#portrait[data-fame],.p29-avatar[data-fame],.rankRow[data-fame] img.face34{border:2px solid var(--mastery50,#ebc17b);box-shadow:0 0 0 1px #110d07,0 0 0 3px var(--rim50,#a18453),0 0 13px var(--mastery50,#c0884a)}
+.p29-avatar[data-fame]{margin-inline:3px}
+#fx50{position:absolute;pointer-events:none;z-index:30;left:50%;top:17%;max-width:84%;transform:translateX(-50%);text-align:center;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#fff2c9;background:linear-gradient(90deg,transparent,#0d1826ed 17% 83%,transparent);padding:.48em 2.7em;font:600 clamp(13px,2.8vh,21px)/1.25 Georgia,serif;text-shadow:0 1px 5px black;border-image:linear-gradient(90deg,transparent,#dfa851,transparent) 1;border-block:1px solid;opacity:0}
+#fx50 small{display:block;font:500 .76em/1.45 "Segoe UI",sans-serif;color:#f6c77d}
+@keyframes sheen50{from{filter:brightness(1)}to{filter:brightness(1.27) drop-shadow(0 0 5px #ffe18e85)}}
+@media(prefers-reduced-motion:no-preference){.champ50 .crest50{animation:sheen50 2.3s ease-in-out infinite alternate}.champ50.n2 .crest50{animation-delay:-.6s}.champ50.n3 .crest50{animation-delay:-1.2s}}
+@media(max-height:480px){.podium50{padding:4px 0 7px}.champ50{--face:2em;padding-block:3px;font-size:11px}.champ50.n1{--face:2.55em;padding-bottom:9px}#modal.fame50 .crest50 .f50-emblem{width:5.1em;height:3.8em}#sc-results #rankReceipt50{font-size:11px;padding:2px 5px}.p29-who .tag50{font-size:8px}}
+@media(max-width:430px){.champ50{font-size:11px;width:32%}#sc-results #rankReceipt50{font-size:12px}.p29-who .tag50{font-size:8px}}
+
+@media(max-height:480px){#modal.fame50 .f50-help:not([hidden])~.f50-mine{display:none}}
+#modal.rankAccount50{width:min(520px,96vw)}

@@ -9,10 +9,10 @@ export const modes19 = [
   ['fast','Đấu nhanh','Lính ra nhanh hơn. Đánh một đường khi chơi 1v1, hai đường khi chơi 2v2 và ba đường ở đội lớn.','M14 2 4 14h7l-1 8 10-12h-7l1-8Z'],
   ['random','Ngẫu nhiên','Cả hai phe nhận tướng ngẫu nhiên khi vào trận. Thử phối hợp với một đội hình mới.','M3 5h3c5 0 7 14 12 14h3m-4-4 4 4-4 3M3 19h3q2 0 4-4m4-7q2-3 4-3h3m-4-3 4 3-4 4'],
   ['mid','Đường giữa','Tất cả lính và tướng tập trung giao tranh ở đường giữa. Đẩy thẳng vào căn cứ đối phương.','M4 6h10V3l7 9-7 9v-3H4m0-6h13M2 9h4m-4 6h4'],
-  ['training','Luyện tập','Thử tướng, kỹ năng và trang bị với hình nhân trong sân tập.','M21 12a9 9 0 1 1-9-9m6 9a6 6 0 1 1-6-6m0 6 9-9m-1 1v4l-4 .1V4l4-2Z'],
-  ['botbattle','Bot đấu Bot','Theo dõi hai đội Bot tự thi đấu. Chọn số tướng mỗi bên và độ khó trước khi quan sát.','M2 12q10-15 20 0Q12 27 2 12Zm14 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z'],
+  ['training','Luyện tập','Thử tướng, kỹ năng và trang bị với hình nhân. Không ghi thành tích hay điểm.','M21 12a9 9 0 1 1-9-9m6 9a6 6 0 1 1-6-6m0 6 9-9m-1 1v4l-4 .1V4l4-2Z'],
+  ['botbattle','Bot đấu Bot','Chọn phe trước khi hai đội Bot giao chiến. Dự đoán đúng được cộng điểm mùa, sai bị trừ điểm.','M2 12q10-15 20 0Q12 27 2 12Zm14 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z'],
   ['survival','Sinh tồn','Bảo vệ nhà chính của Ánh Sáng trước các đợt quái mạnh dần. Trụ càng lâu càng tốt.','M3 5l9-3 9 3v6q0 7-9 11-9-4-9-11V5Zm9 1v11m-5-6h10'],
-  ['custom','Tùy chỉnh','Đặt luật riêng cho cả hai đội.','M3 6h3m4 0h11M3 12h10m4 0h4M3 18h5m4 0h9M6 4h4v4H6zm7 6h4v4h-4zm-5 6h4v4H8z']
+  ['custom','Tùy chỉnh','Đặt luật riêng cho cả hai đội. Không ghi thành tích hay điểm.','M3 6h3m4 0h11M3 12h10m4 0h4M3 18h5m4 0h9M6 4h4v4H6zm7 6h4v4h-4zm-5 6h4v4H8z']
 ]
 const noNetwork = ['training','survival']
 const tiers = ['Dễ','Thường','Khó','Chuyên gia','Huyền thoại']

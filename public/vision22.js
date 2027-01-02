@@ -37,7 +37,7 @@ export function seenBy(s,team,v){
 function visibleEvents(s,team,ids){
   const events=[]
   for(const e of s.events){
-    if(e.kind==='announce'||e.kind==='kill'){
+    if(e.global50||e.kind==='announce'||e.kind==='kill'){
       events.push({kind:e.kind,id:e.id,t:e.t,text:e.text,team:e.team,x:0,y:0})
       continue
     }
@@ -66,11 +66,11 @@ export function teamView(s,team){
   const units=s.units.filter(v=>seenBy(s,team,v))
   const ids=new Set(units.map(v=>v.id))
   const roster=s.units.filter(u=>u.kind==='hero').map(u=>({
-    slot:u.slot,team:u.team,code:u.code,name:u.name,level:u.level,kills:u.kills,deaths:u.deaths,assists:u.assists
+    slot:u.slot,team:u.team,code:u.code,name:u.name,level:u.level,kills:u.kills,deaths:u.deaths,assists:u.assists,...(u.classicPoints!=null?{classicPoints:u.classicPoints}:{})
   }))
   const visible=units.map(u=>{
     if(u.team===team)return u
-    const {goal,route,mines,portalGoal,aim,bolts,windup,pause40,step31,stepAttack31,lureAfter31,limit35,anchor35,lane35,cargo39,bodies39,order39,dots39,doom39,channel39,ready39,full39,repair44,...view}=u
+    const {goal,route,mines,portalGoal,aim,bolts,windup,pause40,step31,stepAttack31,lureAfter31,limit35,anchor35,lane35,cargo39,bodies39,order39,dots39,doom39,channel39,ready39,full39,repair44,chase50,regroup50,dropHero50,...view}=u
     if(!ids.has(u.target))view.target=0
     return view
   })
@@ -79,7 +79,7 @@ export function teamView(s,team){
   return {rules:s.rules,settings:s.settings,size:s.size,seed:s.seed,time:s.time,dayDelay41:s.dayDelay41||0,winner:s.winner,
     score:s.score,wave:s.wave,nextWave:s.nextWave,lanes:s.lanes,eventId:s.eventId,
     classicStock:s.classicStock,flagCount:s.flagCount,noRepair:s.noRepair,
-    judgeId:s.judgeId,bounty:s.bounty,survival:s.survival,orders,...visibleFields41(s,team),
+    judgeId:s.judgeId,bounty:s.bounty,ritual50:s.ritual50,survival:s.survival,orders,...visibleFields41(s,team),
     units:visible,events:visibleEvents(s,team,ids),fog:true,viewTeam:team,roster}
 }
 

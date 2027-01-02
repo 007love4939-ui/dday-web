@@ -6,3 +6,7 @@
 /windows/runtime/
 /tools/models_tmp/
 **/__pycache__/
+
+/data/
+*.sqlite*
+/qa/results/

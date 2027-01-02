@@ -1,3 +1,5 @@
+import {honorEffects50} from './flair50.js'
+import {rankClient50} from './rankClient50.js'
 import {hour45,night45} from './day45.js'
 import {teamVoice} from './voice32.js'
 import {initPick29} from './pick29.js'
@@ -38,6 +40,7 @@ function seekReplay(tick){
 }
 import {watchTransport,retryDelay} from './transport23.js'
 let retries=0
+import {markRitual50} from './ritualView50.js'
 import {markFountains} from './fountainUI28.js'
 import {concealed36} from './guardPosts36.js'
 import {teamView,drawFog} from './vision22.js'
@@ -102,6 +105,13 @@ function onlineServer(){
  }
  return savedURL||serverDefault
 }
+const effects50=honorEffects50()
+function badges50(){
+ const badges=Object.fromEntries((room?.slots||[]).filter(s=>s.fame50).map(s=>[s.id,s.fame50]))
+ if(!spectator()&&ranks50.badge)badges[slot]??=ranks50.badge
+ return badges
+}
+const ranks50=rankClient50({modal,close,toast,name:()=>opts.name})
 const listRequest=()=>mode==='lan'?{type:'list',lan:true}:{type:'list'}
 const lanMenu=lanBrowser({modal,close,toast,enter(row,password){
  if(!opts.name.trim())return toast('Nhập tên người chơi.')
@@ -186,16 +196,20 @@ function chooseHero(id){
  else home()
 }
 const install=installer({modal,close,toast,icon,current:()=>dialog})
+function prediction50(){return '<div class="pickRank50">Dự đoán '+['Ánh Sáng','Bóng Tối'].map((s,i)=>'<button data-pick50="'+i+'" aria-pressed="'+(i===(opts.pick50===1?1:0))+'">'+s+'</button>').join('')+'</div>'}
 function home(){
  if(state||selection)return
  if(mode!=='solo'&&['training','survival'].includes(opts.rules))setting('rules','classic')
  if(opts.rules==='survival'&&opts.team!==0)setting('team',0)
  if(room)$('utility').innerHTML=toolbar(opts.muted)+iconBtn('options33','options33','Tùy chọn')
  $('home').className=room?'lobby':mode==='solo'?'single':'multi'
- if(room){lobby();return}
+ if(room){lobby();if(room.rules==='botbattle'&&room.phase==='lobby'){
+  const bar=document.querySelector('.watchers19');if(bar)bar.innerHTML=prediction50()
+ }return}
  renderHome({mode,opts,endpoint,code,pass,connected,connecting,addresses,rooms,chosen,saved,setting,home})
+ if(mode==='solo'&&opts.rules==='botbattle'){const row=document.querySelector('.m19-special');if(row)row.outerHTML=prediction50()}
  $('utility').insertAdjacentHTML('beforeend',iconBtn('options33','options33','Tùy chọn'))
- $('utility').insertAdjacentHTML('afterbegin',iconBtn('profile24','medal','Hồ sơ và xếp hạng')+iconBtn('replays24','reload','Xem lại trận Solo'))
+ $('utility').insertAdjacentHTML('afterbegin',iconBtn('openFame50','cup50','Vinh danh · Xếp hạng Online và thành tích')+iconBtn('profile24','profile50','Hồ sơ trên máy')+iconBtn('replays24','reload','Xem lại trận Solo'))
  if(mode!=='solo')list()
 }
 function list(){
@@ -251,7 +265,7 @@ function disconnect(){
  if(old){old.close();network.receive({type:'offline'})}
 }
 function send(msg){
- if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(msg))
+ if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(ranks50.enrich(msg,socket.url)))
  else toast('Đang chờ kết nối lại…')
 }
 function connect(request=listRequest()){
@@ -281,16 +295,18 @@ function connect(request=listRequest()){
   if(ws!==socket)return
   const m=JSON.parse(data)
   switch(m.type){
+   case 'start50':case 'finish50':ranks50.network(m);break
    case 'voice32':voice.receive(m);break
    case 'list':
     rooms=m.rooms;addresses=m.addresses||[]
     if(mode==='lan')lanMenu.receive(m,endpoint)
     network.receive(m);list();break
-   case 'net19':network.receive(m);break
+   case 'net19':ranks50.link(m,ws.url);network.receive(m);break
    case 'chat':case 'pingMap':case 'pong':if(selection)selection.receive(m);else if(chat)chat.receive(m);else receiveLobby(m);break
    case 'session':slot=m.slot;session={mode,token:m.token,endpoint,code:m.code||room?.code||code,graceMs:m.graceMs};save('session',session);break
    case 'room':
     resuming=false;retries=0;room=m.room;slot=m.slot??slot
+    if(room.phase==='lobby'&&room.rules!=='custom')void ranks50.identify(ws)
     if(session){session.code=room.code;save('session',session)}
     if(['ban','pick','reveal','loading','countdown'].includes(room.phase))showSelection()
     else if(room.phase==='playing')finishSelection()
@@ -342,10 +358,10 @@ function join(create,password=pass){
  if(!create&&!code.trim())return toast('Điền mã hoặc chọn phòng.')
  if(!opts.name.trim())return toast('Nhập tên người chơi.')
  const {name,size,rules,team,autoFill,level}=opts
- const user={name:name.trim(),team,password}
+ const user={name:name.trim(),team,password,pick50:opts.pick50===1?1:0}
  if(!create&&mode==='lan'){
    // Omit the side so the server can balance teams and select the last free seat.
-   return connect({type:'join',mode,name:user.name,password,code:code.trim().toUpperCase()})
+   return connect({type:'join',mode,name:user.name,pick50:user.pick50,password,code:code.trim().toUpperCase()})
  }
  connect(create?{...user,type:'create',size,rules,mode,fog:opts.fog,autoFill,level,pickMode:rules==='random'?'random':rules==='botbattle'?'free':opts.pickMode,settings:rules==='custom'?opts.custom:undefined}:{...user,type:'join',mode,code:code.trim().toUpperCase()})
 }
@@ -362,7 +378,9 @@ function solo(watchClassic=false){
    slots.push({team:t,id,hero:data.id,level,bot,name:bot?(rules==='training'?'Mục tiêu':'Bot '+data.name):name.trim()||'Bạn'})
   }
  }
- const game=createGame({size,rules,slots,fog:opts.fog,settings:opts.custom,seed:Math.floor(Math.random()*2147483000)})
+ const config={mode:'solo',size,rules,slots,fog:!!opts.fog,seed:Math.floor(Math.random()*2147483000)}
+ const game=createGame({...config,settings:opts.custom})
+ if(watchClassic)ranks50.reset();else ranks50.solo(config,slot,opts.pick50===1?1:0)
  if(watchClassic)game.watchClassic40=true
  begin(game,false)
 }
@@ -422,6 +440,7 @@ let elapsed=0,tickClock=0,frame=0,last=0,ended=false,inventory='',directions=new
 const mini=new Image()
 mini.src='assets/minimap.jpg'
 function begin(s,net,journal){
+ effects50.reset()
  board.reset()
  vision=null
  prepared=false
@@ -522,7 +541,7 @@ function run(t){
    while(elapsed>=(replay?.tickDuration??.05)){
      elapsed-=replay?.tickDuration??.05
      if(replay)state=replay.seek(replay.tick+1)
-     else if(state.winner==null){step(state,.05);recording?.tick()}
+     else if(state.winner==null){step(state,.05);recording?.tick();ranks50.tick()}
      if(replay?.done||state.winner!=null)break
    }
    updateReplay?.()
@@ -551,12 +570,15 @@ function run(t){
   if(online){save('session',null);session=null}
   else if(!state.watchClassic40&&saved('solo')?.state?.seed===state.seed)save('solo',null)
   const replayId=storeRecording()
-   if(!spectator())recordResult({state,slot,online,replayId,matchId:online?'net-'+room?.code+'-'+state.seed+'-'+slot:replayId})
+   if(!spectator()&&state.rules!=='custom'&&state.rules!=='training')recordResult({state,slot,online,replayId,matchId:online?'net-'+room?.code+'-'+state.seed+'-'+slot:replayId})
    openResults({state,slot:displaySlot(),spectator:spectator(),modal})
+   ranks50.result(state,online)
  }
  frame=requestAnimationFrame(run)
 }
 function exit(notify=true){
+ effects50.reset()
+ ranks50.reset()
  voice.reset()
  selection?.dispose()
  selection=null
@@ -599,6 +621,7 @@ function updateHud(){
  updatePlayerEffects($('playerEffects'),h,state.time)
  $('lv').textContent=h.level
  $('portrait').classList.toggle('fallen',h.hp<=0)
+ if(!spectator()&&state.rules!=='custom'&&state.rules!=='training')effects50.update(h,mySlot()?.fame50||ranks50.badge,!selection&&state.time>0)
  $('ls').textContent=state.score[0]
  $('rs').textContent=state.score[1]
  $('timer').textContent=clock(state.time)
@@ -675,14 +698,19 @@ function drawMap(){
  const snap=visibleState()
  drawFog(ctx,snap,(a,b)=>({x:x(a),y:y(b)}),c.width,c.height,sx,true)
  markFountains(ctx,snap,x,y)
+ markRitual50(ctx,snap,x,y)
  const units=snap.units.filter(u=>u.hp>0&&
   (state.rules!=='classic'||u.team===team||!concealed36(snap,team,u)))
  for(const u of units.sort((a,b)=>(a.kind==='hero')-(b.kind==='hero'))){
-  const me=u.kind==='hero'&&u.slot===displaySlot(),size=me?10:u.kind==='hero'?8:u.kind==='base'?10:u.commander?6:u.kind==='tower'?5:2.5
+  const me=u.kind==='hero'&&u.slot===displaySlot(),size=me?10:u.giant50?10:u.kind==='hero'?8:u.kind==='base'?10:u.commander?6:u.kind==='tower'?5:2.5
   ctx.beginPath()
   ctx.fillStyle=me?'#fff6a1':u.team===2?'#e9bcff':u.team?'#ff4d3f':'#51caff'
   ctx.strokeStyle='#111';ctx.lineWidth=2
-  if(['hero','creep'].includes(u.kind))ctx.arc(x(u.x),y(u.y),size,0,2*Math.PI)
+  if(u.giant50){
+    const a=x(u.x),b=y(u.y)
+    ctx.strokeStyle='#ffe18f';ctx.lineWidth=3
+    ctx.moveTo(a,b-13);ctx.lineTo(a+10,b);ctx.lineTo(a,b+13);ctx.lineTo(a-10,b);ctx.closePath()
+  }else if(['hero','creep'].includes(u.kind))ctx.arc(x(u.x),y(u.y),size,0,2*Math.PI)
   else ctx.rect(x(u.x)-size,y(u.y)-size,size*2,size*2)
   ctx.stroke();ctx.fill()
   if(squad?.selected(u.id)){
@@ -723,6 +751,7 @@ function issue(action){
  const err=online?send({type:'action',action}):command(state,slot,action)
  if(err)return toast(err)
  if(capacity&&!capacity.blocked)toast(capacity.message)
+ if(!online)ranks50.order(action,slot)
  recording?.accepted(action)
  const cue={market30:'buy',classicShop:'buy',buy:'buy',sell:'buy',upgrade:'upgrade',order:'order',squad44:'order',auto:'order',heal35:'order'}[action.type]
  if(cue)sound(cue)
@@ -780,7 +809,7 @@ function shop(){
 function scores(){
  if(dialog==='board')return close()
  modal('board','Bảng điểm · Hạ / Chết','<div id="board"></div>')
- board.mount($('board'),visibleState(),displaySlot())
+ board.mount($('board'),visibleState(),displaySlot(),badges50())
 }
 function orders(){
  const options={group:'Tập trung',attack:'Tấn công',defend:'Phòng thủ',back:'Rút lui',follow:'Theo tôi',push:'Đẩy đường'}
@@ -850,7 +879,7 @@ function menu(){
 }
 function saveGame(){
  if(!state||online||ended||replay||state.watchClassic40)return
- const ok=save('solo',{state,slot,journal:recording?.data})
+ const ok=save('solo',{state,slot,journal:recording?.data,rank50:ranks50.snapshot()})
  if(ok)storeRecording()
  toast(ok?'Đã lưu trận Solo.':'Không đủ chỗ để lưu trận.')
 }
@@ -890,6 +919,7 @@ document.addEventListener('click',e=>{
   else {setting('team',team);home()}
   return
  }
+ if(d.pick50!=null){setting('pick50',+d.pick50);if(room)send({type:'pick50',pick:opts.pick50});home();return}
  if(d.size){setting('size',+d.size);home();return}
  if(d.rules){setting('rules',d.rules);home();return}
  if(d.hero)return chooseHero(d.hero)
@@ -908,6 +938,7 @@ document.addEventListener('click',e=>{
   case 'mix33':audioPanel();break
   case 'sound33':toggleSound(!opts.muted);homeOptions();break
   case 'help33':modal('help','Hướng dẫn',manual);break
+  case 'openFame50':ranks50.open();break
   case 'profile24':openCareer({onName:name=>{setting('name',name);home()},onReplay:playReplay,hasReplay});break
   case 'replays24':library(modal,playReplay,hero);break
   case 'input19':mobile?.settings();break
@@ -949,7 +980,7 @@ document.addEventListener('click',e=>{
    if(state)close()
    else{
     const copy=saved('solo')
-    if(copy?.state){slot=copy.slot;migrateGame(copy.state);begin(copy.state,false,copy.journal)}
+    if(copy?.state){slot=copy.slot;migrateGame(copy.state);ranks50.resume(copy.rank50,copy.state);begin(copy.state,false,copy.journal)}
    }
    break
   }

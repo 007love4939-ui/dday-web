@@ -1,3 +1,4 @@
+import {drawRitual50,ritualCamera50} from './ritualView50.js'
 import {sourceScale36} from './unitScale36.js'
 import {concealed36} from './guardPosts36.js'
 import { drawFog } from './vision22.js'
@@ -156,7 +157,7 @@ export function createRenderer(canvas,{onPick,onPan,noticeClearance}={}) {
         if(squad.op==='repair'&&(u.team!==me?.team||!['base','tower'].includes(u.kind)))continue
         if(!squad.op&&!squad.owned.has(u.id))continue
       }
-      const r=Math.max(touch?23:12,a.radius)
+      const r=Math.max(touch?23:12,a.radius,u.giant50?a.tall*.38:0)
       const d=Math.hypot(a.x-x,(a.y-a.tall*.42-y)*.82)/r
       const bias=!squad&&u.team===me?.team ? 0.29 : 0
       if(d<1.1&&d+bias<best){best=d+bias;p.target=u.id}
@@ -180,7 +181,9 @@ export function createRenderer(canvas,{onPick,onPan,noticeClearance}={}) {
   function zoom(factor){
     if(factor>0)desired=clamp(desired/factor,1350,6500)
   }
+  const ritualCam=ritualCamera50()
   function pan(dx,dy){
+    ritualCam.cancel()
     if(!Number.isFinite(dx+dy))return
     cx=clamp(cx+dx,L+100,R-100)
     cy=clamp(cy+dy,B+100,U-100)
@@ -264,7 +267,10 @@ export function createRenderer(canvas,{onPick,onPan,noticeClearance}={}) {
     ;[dist,zoomSpeed]=spring(dist,zoomSpeed,desired,19,dt)
     worldW=dist*scaleY*w/h
     worldH=dist*scaleY/sin
-    if(follow&&me&&me.hp>0){
+    const cut=ritualCam.frame(current,me,cx,cy)
+    if(cut){
+      cx=cut.x;cy=cut.y;vx=vy=0
+    }else if(follow&&me&&me.hp>0){
       const x=me.x+(me.team?-1:1)*Math.min(180,worldW*.042),y=me.y-worldH*.073
       if(!focusSet||me.slot!==previousSlot||Math.abs(cx-x)>worldW||Math.abs(cy-y)>worldH){
         cx=x;cy=y;cz=elev(x,y);vx=vy=vz=0;focusSet=true
@@ -473,6 +479,7 @@ export function createRenderer(canvas,{onPick,onPan,noticeClearance}={}) {
   function resetTimeline(eventId=-1){
     for(const a of actors.values())cleanupActor(a)
     actors.clear()
+    ritualCam.reset()
     notices.clear();lastSeen=eventId;lastTime=0;fx=[];ping=null;spells?.clear();stopAudio('battle')
     focusSet=false;vx=vy=vz=0;shopSpots=[]
   }
@@ -490,6 +497,7 @@ export function createRenderer(canvas,{onPick,onPan,noticeClearance}={}) {
       warmAudio(me.code,ids)
       if(spells)spellReady=Promise.all([warmSpells(ids),warmLevelUp()])
     }
+    terrain?.deform(s)
     track(camTime)
     process(s,dt)
     ctx.clearRect(0,0,w,h)
@@ -511,6 +519,7 @@ export function createRenderer(canvas,{onPick,onPan,noticeClearance}={}) {
     fountainSound(vol,near?clamp((near.x-cx)/worldW*2,-1,1):0)
     drawFountains(ctx,s,me,project,elev,w/worldW,cursor,spells?.canShow)
     drawFog(ctx,s,project,w,h,w/worldW)
+    drawRitual50(ctx,s,project,elev)
     if(s.fields41)drawTimeFields41(ctx,s,project)
     if(selection)drawRange(selection)
     else if(aim!=null&&cursor&&me){
@@ -537,7 +546,7 @@ export function createRenderer(canvas,{onPick,onPan,noticeClearance}={}) {
     }
     // Keep nearby health bars apart, giving the player's bar first choice.
     const heads=[]
-    for(const a of visible.filter(a=>a.u.kind==='hero'||a.u.commander).sort((a,b)=>Number(b.own)-Number(a.own))){
+    for(const a of visible.filter(a=>a.u.kind==='hero'||a.u.commander||a.u.giant50).sort((a,b)=>Number(b.own)-Number(a.own))){
       let top=a.y-a.tall-10
       for(let n=0;n<6;n++){
         const other=heads.find(o=>Math.abs(o.x-a.x)<109&&Math.abs(o.top-top)<32)
@@ -584,7 +593,7 @@ export function createRenderer(canvas,{onPick,onPan,noticeClearance}={}) {
         models:models?.stats(),calls:renderer?.info.render.calls,triangles:renderer?.info.render.triangles}
     },
     focus(x,y){if(Number.isFinite(x+y)){cx=x;cy=y;pan(0,0)}},
-    follow(){follow=true;focusSet=false},
+    follow(){ritualCam.cancel();follow=true;focusSet=false},
     target(i){aim=i},
     quality:qualityMode,
     camera(){return {x:cx,y:cy,w:worldW||3000,h:worldH||1900,follow}},

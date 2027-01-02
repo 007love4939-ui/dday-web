@@ -1,10 +1,14 @@
+# Máy chủ V50
+
+Dùng Node.js 24 và một tiến trình ghi vào ổ đĩa bền vững. Đọc [cấu hình xếp hạng V50](VINH_DANH_V50.md) trước khi phát hành. Cần sao lưu cả tài khoản lẫn cơ sở dữ liệu xếp hạng.
+
 # Tự chạy máy chủ DDay Judgement
 
-Máy chủ dùng Node.js 22 trở lên và thư viện `ws`. Cần `server.mjs`, `net19.mjs`, `net19lan.mjs`, `package.json`, thư mục `public` và thư viện đã cài. Máy chủ quản lý phòng, quyền điều khiển, Bot và diễn biến trận. Mỗi phiên có một kết nối điều khiển. Trạng thái trận được cập nhật 20 bước và gửi khoảng 10 lần mỗi giây. Phòng và trận lưu trong bộ nhớ, khởi động lại máy chủ sẽ kết thúc phiên.
+Máy chủ dùng Node.js 24 và thư viện `ws`. Cần `rank50.mjs`, `rankProof50.mjs`, `voice32.mjs`, `server.mjs`, `net19.mjs`, `net19lan.mjs`, `package.json`, thư mục `public` và thư viện đã cài. Máy chủ quản lý phòng, quyền điều khiển, Bot và diễn biến trận. Mỗi phiên có một kết nối điều khiển. Trạng thái trận được cập nhật 20 bước và gửi khoảng 10 lần mỗi giây. Phòng và trận lưu trong bộ nhớ, khởi động lại máy chủ sẽ kết thúc phiên.
 
 ## Chơi cùng mạng LAN
 
-Trên Windows, chạy [CHOI_LAN_V19.cmd](../CHOI_LAN_V19.cmd) trên từng PC cùng mạng và giữ cửa sổ mở. Trình khởi chạy mở thẳng thẻ LAN, ưu tiên cổng 2019, tiếp theo là 2029 hoặc cổng trống. Chủ phòng bấm **Tạo phòng**. Khách chọn **Tham gia** theo tên chủ phòng. Phòng thường tự xếp phe còn chỗ. Với phòng có khóa, nhập mật khẩu khi được hỏi. Khách bấm **Sẵn sàng** sau khi chọn tướng, chủ phòng bấm **Bắt đầu**.
+Trên Windows, chạy [CHOI_LAN_V50.cmd](../CHOI_LAN_V50.cmd) trên từng PC cùng mạng và giữ cửa sổ mở. Trình khởi chạy mở thẳng thẻ LAN, ưu tiên cổng 2024, tiếp theo là 2034 hoặc cổng trống. Chủ phòng bấm **Tạo phòng**. Khách chọn **Tham gia** theo tên chủ phòng. Phòng thường tự xếp phe còn chỗ. Với phòng có khóa, nhập mật khẩu khi được hỏi. Khách bấm **Sẵn sàng** sau khi chọn tướng, chủ phòng bấm **Bắt đầu**.
 
 Bản chạy trên PC dùng mDNS (UDP 5353) để thông báo các phòng LAN trên mạng nội bộ. Thông báo công bố mã phòng, tên chủ phòng, luật, quy mô, số người, sức chứa và trạng thái khóa hoặc đang đấu. Không kèm mật khẩu hoặc mã phiên. Chỉ dùng trên mạng tin cậy. Danh sách thường cập nhật sau vài giây. Khi nhiều máy có cùng tên, nên đổi tên người chơi trước khi tạo phòng.
 
@@ -37,8 +41,8 @@ node server.mjs
 4. Kiểm tra `https://game.example.com/health` trả về `ok: true`. Mở trang HTTPS từ hai mạng khác nhau, tạo phòng Online và tham gia bằng cùng mã. Kết nối trò chơi sử dụng `wss://game.example.com/ws`.
 
 ```sh
-docker build -t judgement:0.19 .
-docker run -d --name judgement --restart unless-stopped -p 127.0.0.1:1999:1999 judgement:0.19
+docker build -t judgement:0.50 .
+docker run -d --name judgement --restart unless-stopped -p 127.0.0.1:1999:1999 -v judgement-data:/game/data judgement:0.50
 ```
 
 Khi chạy trang trò chơi từ một tên miền khác, đặt `ALLOWED_ORIGINS` thành danh sách nguồn chính xác, ngăn cách bằng dấu phẩy, ví dụ `https://play.example.com,https://games.example.com`. Tránh cho phép nguồn công cộng không kiểm soát. Có thể đặt `GAME_MODE=lan` để giới hạn loại phòng LAN. Chế độ này không thay thế cấu hình tường lửa.
@@ -47,7 +51,7 @@ Khi chạy trang trò chơi từ một tên miền khác, đặt `ALLOWED_ORIGIN
 
 Đăng ký và đăng nhập yêu cầu kết nối an toàn hoặc localhost. Với Caddy đặt trên cùng máy, chỉ bật `TRUST_TLS_PROXY=1` khi Node lắng nghe trên địa chỉ loopback và proxy đáng tin cậy ghi đè cả X-Forwarded-Proto và X-Forwarded-For. Không cho máy khách kết nối trực tiếp tới cổng phía sau proxy. Khi proxy trong container không truy cập qua loopback, chỉ dùng chế độ khách. Máy chủ LAN thông thường vẫn chơi được ở chế độ khách.
 
-Mặc định hồ sơ nằm ở `~/.judgement-v19/users.json`. Đặt biến `JUDGEMENT_ACCOUNTS` để chọn tệp riêng ngoài thư mục public. Trong container, cấp cho người dùng node quyền ghi vào thư mục dữ liệu riêng và gắn ổ lưu trữ bền vững. Ví dụ đặt `JUDGEMENT_ACCOUNTS=/data/users.json` và gắn ổ ghi được vào /data. Chỉ một tiến trình được ghi vào cùng tệp. Không chia sẻ tệp này với người khác.
+Mặc định hồ sơ nằm ở `~/.judgement-v19/users.json`. Đặt biến `JUDGEMENT_ACCOUNTS` để chọn tệp riêng ngoài thư mục public. Trong container, cấp cho người dùng node quyền ghi vào thư mục dữ liệu riêng và gắn ổ lưu trữ bền vững. Ví dụ đặt `JUDGEMENT_ACCOUNTS=/game/data/users.json` và `JUDGEMENT_RANK_FILE=/game/data/rank50.sqlite` rồi gắn ổ ghi được vào `/game/data`. Chỉ một tiến trình được ghi vào cùng tệp. Không chia sẻ tệp này với người khác.
 
 ## Kiểm tra trước khi cho bạn bè vào
 

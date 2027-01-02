@@ -181,7 +181,7 @@ export function laneTurn(s,h,units,next,reset,advance,walk,dt){
   h.wait35=true
   if(distance(h,danger)<=danger.range+15){
     const path=paths[h.lane],sign=h.team?-1:1
-    const behind=path.filter(p=>(h.x-p.x)*sign>160).sort((a,b)=>distance(a,h)-distance(b))
+    const behind=path.filter(p=>(h.x-p.x)*sign>160).sort((a,b)=>distance(a,h)-distance(b,h))
     walk(s,h,behind[0]||bases[h.team],dt)
   }
   return true

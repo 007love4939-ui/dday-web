@@ -13,7 +13,7 @@ import {cancelAttack} from './classicAttack19.js'
 const round=n=>Math.round(n*1e6)/1e6
 const dist=(u,v)=>(u.x-v.x)**2+(u.y-v.y)**2
 const building=u=>u.kind==='tower'||u.kind==='base'
-const hero=u=>u.kind==='hero'||u.commander||!!u.troop39&&/^[A-Z]/.test(u.mapCode)
+const hero=u=>u.kind==='hero'||u.commander||u.giant50||!!u.troop39&&/^[A-Z]/.test(u.mapCode)
 const duration=(d,v)=>hero(v)||v.resistant39?d.hero:d.duration
 const invalid=(s,v)=>!v||v.hp<=0||v.invulnerable||v.spawnUntil>s.time||v.immuneUntil>s.time||v.liftUntil>s.time
 const muted=(s,u)=>u.liftUntil>s.time||u.sleepUntil>s.time||u.silenceUntil>s.time||u.hexUntil>s.time||u.stun>0||u.doom39

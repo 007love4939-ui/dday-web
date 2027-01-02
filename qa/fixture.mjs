@@ -32,7 +32,7 @@ export async function withServer(run, { lan = false } = {}) {
   const url = 'http://127.0.0.1:' + port
   const onLan = lan && ip ? 'http://' + ip + ':' + port : null
   const child = spawn(process.execPath, ['server.mjs'], {
-    env: { ...process.env, HOST: lan ? '0.0.0.0' : '127.0.0.1', PORT: String(port) },
+    env: { ...process.env, JUDGEMENT_RANK_URL:'', JUDGEMENT_RANK_FILE:':memory:', HOST: lan ? '0.0.0.0' : '127.0.0.1', PORT: String(port) },
     cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']
   })
   let log = ''
